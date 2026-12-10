@@ -1,0 +1,75 @@
+---
+import { type Post, postUrl, fmtDate, yearOf, themeOf } from "../lib/posts";
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const years = [...new Set(posts.map((p) => yearOf(p.data.date)))];
+---
+<div class="archive">
+  {years.map((y) => {
+    const list = posts.filter((p) => yearOf(p.data.date) === y);
+    return (
+      <section>
+        <h2 class="year"><span>{y}</span><small class="mono">{list.length} posts</small></h2>
+        <ul>
+          {list.map((p) => (
+            <li>
+              <a href={postUrl(p)}>
+                <time class="mono">{fmtDate(p.data.date, "md")}</time>
+                <i class="dot" style={`background:linear-gradient(135deg,${themeOf(p).from},${themeOf(p).to})`}></i>
+                <span>{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+</div>
+<style>
+  .year {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 40px 0 10px;
+    font-size: 26px;
+    color: var(--fg-strong);
+    letter-spacing: -0.02em;
+  }
+  .year small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 56px 12px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: 0 10px 10px 0;
+  }
+  li a:hover {
+    background: var(--surface);
+  }
+  li a:hover span {
+    color: var(--fg-strong);
+  }
+  time {
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  span {
+    line-height: 1.6;
+  }
+</style>

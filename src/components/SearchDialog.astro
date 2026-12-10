@@ -1,0 +1,82 @@
+---
+import Icon from "./Icon.astro";
+---
+<dialog class="search-dialog" id="search-dialog" aria-label="サイト内検索">
+  <div class="search-input-row">
+    <Icon name="search" />
+    <input id="search-input" type="search" placeholder="記事・タグを検索（例: claude, security）" autocomplete="off" spellcheck="false" />
+    <kbd class="k">Esc</kbd>
+  </div>
+  <ul class="search-results" id="search-results" role="listbox"></ul>
+</dialog>
+
+<script>
+  type PF = {
+    init: () => Promise<void>;
+    debouncedSearch: (q: string, opts?: object, ms?: number) => Promise<{ results: { data: () => Promise<any> }[] } | null>;
+  };
+  const dialog = document.getElementById("search-dialog") as HTMLDialogElement;
+  const input = document.getElementById("search-input") as HTMLInputElement;
+  const list = document.getElementById("search-results") as HTMLUListElement;
+  let pagefind: PF | null = null;
+  let selected = -1;
+
+  async function load(): Promise<PF | null> {
+    if (pagefind) return pagefind;
+    try {
+      const url = "/pagefind/pagefind.js";
+      pagefind = (await import(/* @vite-ignore */ url)) as PF;
+      await pagefind.init();
+    } catch {
+      pagefind = null;
+    }
+    return pagefind;
+  }
+
+  function open() {
+    if (!dialog.open) dialog.showModal();
+    input.select();
+    load();
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function render(items: { url: string; title: string; excerpt: string }[], q: string) {
+    selected = -1;
+    if (!q) { list.innerHTML = ""; return; }
+    if (!items.length) { list.innerHTML = `<li class="search-empty">「${esc(q)}」に一致する記事はありません</li>`; return; }
+    list.innerHTML = items
+      .map((r) => `<li><a href="${r.url}" role="option"><div class="r-title">${esc(r.title)}</div><div class="r-excerpt">${r.excerpt}</div></a></li>`)
+      .join("");
+  }
+
+  input.addEventListener("input", async () => {
+    const q = input.value.trim();
+    const pf = await load();
+    if (!pf) { list.innerHTML = `<li class="search-empty">検索インデックスは本番ビルドで生成されます</li>`; return; }
+    const res = await pf.debouncedSearch(q, {}, 150);
+    if (!res) return; // superseded by a newer query
+    const data = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
+    render(data.map((d) => ({ url: d.url, title: d.meta?.title ?? d.url, excerpt: d.excerpt })), q);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    const links = [...list.querySelectorAll<HTMLAnchorElement>("a")];
+    if (!links.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      selected = (selected + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+      links.forEach((a, i) => a.setAttribute("aria-selected", String(i === selected)));
+      links[selected].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      (links[selected] ?? links[0]).click();
+    }
+  });
+
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  document.querySelectorAll("[data-open-search]").forEach((b) => b.addEventListener("click", open));
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open(); }
+    else if (e.key === "/" && !/input|textarea/i.test((e.target as HTMLElement).tagName)) { e.preventDefault(); open(); }
+  });
+</script>

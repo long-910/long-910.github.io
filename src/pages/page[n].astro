@@ -1,0 +1,20 @@
+---
+// The old Jekyll site paginated the home page as /page2/, /page3/, ...
+// Keep those URLs working by redirecting to the archive.
+import { getPosts } from "../lib/posts";
+export async function getStaticPaths() {
+  const pages = Math.max(1, Math.ceil((await getPosts()).length / 10));
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { n: String(i + 2) } }));
+}
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://910.jp/archives/" />
+    <meta http-equiv="refresh" content="0; url=/archives/" />
+  </head>
+  <body><a href="/archives/">記事一覧へ移動</a></body>
+</html>

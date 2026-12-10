@@ -1,0 +1,18 @@
+---
+import Cover from "./Cover.astro";
+import { type Post, postUrl, themeOf, excerpt, fmtDate, customImage } from "../lib/posts";
+interface Props { post: Post }
+const { post } = Astro.props;
+const img = customImage(post);
+---
+<a class="card post-row" href={postUrl(post)}>
+  {img ? <img class="thumb" src={img.src} alt="" loading="lazy" decoding="async" /> : <Cover theme={themeOf(post)} title={post.data.title} />}
+  <div>
+    <h3>{post.data.title}</h3>
+    <p>{excerpt(post)}</p>
+    <div class="post-meta">
+      <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+      {post.data.tags.slice(0, 3).map((t) => <span class="tag">#{t}</span>)}
+    </div>
+  </div>
+</a>

@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, slugify, type Post } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const map = new Map<string, { name: string; posts: Post[] }>();
+  for (const p of posts) for (const t of p.data.categories) {
+    const k = slugify(t);
+    const e = map.get(k) ?? { name: t, posts: [] };
+    if (!e.posts.includes(p)) e.posts.push(p);
+    map.set(k, e);
+  }
+  return [...map].map(([tag, v]) => ({ params: { category: tag }, props: v }));
+}
+const { name, posts } = Astro.props;
+---
+<BaseLayout title={name} description={`カテゴリ「${name}」の記事一覧（${posts.length} 件）`}>
+  <div class="container narrow">
+    <div class="page-head"><a class="eyebrow" href="/categories/">Categories</a><h1>{name}</h1><p>{posts.length} posts</p></div>
+    <div class="post-list">{posts.map((p) => <PostRow post={p} />)}</div>
+  </div>
+</BaseLayout>
+<style>.narrow { max-width: 860px; }</style>

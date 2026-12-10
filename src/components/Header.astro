@@ -1,0 +1,48 @@
+---
+import Icon from "./Icon.astro";
+const NAV = [
+  { href: "/archives/", label: "Blog" },
+  { href: "/certifications/", label: "Certs" },
+  { href: "/extensions/", label: "Extensions" },
+  { href: "/uses/", label: "Uses" },
+  { href: "/about/", label: "About" },
+];
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  path.startsWith(href) || (href === "/archives/" && /^\/(posts|tags|categories)\//.test(path));
+---
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="/">910<span>.jp</span></a>
+    <button class="search-btn" type="button" data-open-search aria-label="サイト内検索">
+      <Icon name="search" />
+      <span class="label-long">記事・タグを検索…</span>
+      <kbd>⌘K</kbd>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="メイン">
+      {NAV.map((n) => <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a>)}
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="ライト／ダーク切り替え" data-theme-toggle>
+      <Icon name="moon" class="icon moon" /><Icon name="sun" class="icon sun" />
+    </button>
+    <button class="icon-btn menu-btn" type="button" aria-label="メニュー" aria-controls="site-nav" aria-expanded="false" data-menu>
+      <Icon name="menu" />
+    </button>
+  </div>
+</header>
+
+<script>
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+  });
+  const menu = document.querySelector<HTMLButtonElement>("[data-menu]");
+  const nav = document.getElementById("site-nav");
+  menu?.addEventListener("click", () => {
+    const open = nav?.dataset.open !== "true";
+    if (nav) nav.dataset.open = String(open);
+    menu.setAttribute("aria-expanded", String(open));
+  });
+</script>

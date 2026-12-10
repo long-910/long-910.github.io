@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArchiveList from "../components/ArchiveList.astro";
+import { getPosts, countBy, tagUrl, categoryUrl } from "../lib/posts";
+const posts = await getPosts();
+const cats = countBy(posts.flatMap((p) => p.data.categories));
+const tags = countBy(posts.flatMap((p) => p.data.tags)).slice(0, 24);
+---
+<BaseLayout title="Blog" description={`全 ${posts.length} 記事の一覧`}>
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">Archives</span>
+      <h1>Blog</h1>
+      <p>全 {posts.length} 記事。<kbd class="k">⌘K</kbd> で全文検索できます。</p>
+    </div>
+    <div class="filters">
+      <div class="chips">{cats.map((c) => <a class="chip" href={categoryUrl(c.name)}>{c.name} <span class="n">{c.count}</span></a>)}</div>
+      <div class="chips">{tags.map((t) => <a class="chip" href={tagUrl(t.name)}>#{t.name} <span class="n">{t.count}</span></a>)}<a class="chip" href="/tags/">すべてのタグ →</a></div>
+    </div>
+    <ArchiveList posts={posts} />
+  </div>
+</BaseLayout>
+<style>
+  .narrow { max-width: 860px; }
+  .filters { display: grid; gap: 10px; }
+  kbd.k { margin: 0 2px; }
+</style>

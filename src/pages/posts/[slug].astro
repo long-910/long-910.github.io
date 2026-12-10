@@ -1,0 +1,324 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Cover from "../../components/Cover.astro";
+import Icon from "../../components/Icon.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, postUrl, themeOf, fmtDate, readingMinutes, tagUrl, categoryUrl, excerpt, type Post } from "../../lib/posts";
+import { lastModified } from "../../lib/git";
+import { SITE } from "../../data/profile";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1], all: posts },
+  }));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post; all: Post[] }
+const { post, newer, older, all } = Astro.props;
+const { Content, headings } = await render(post);
+const theme = themeOf(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const updated = post.data.last_modified_at ?? lastModified(post.filePath);
+const showUpdated = updated && fmtDate(updated) !== fmtDate(post.data.date);
+const hasMermaid = /^\s*```+\s*mermaid\b/m.test(post.body ?? "");
+const url = new URL(postUrl(post), SITE.url).href;
+const shareText = encodeURIComponent(post.data.title);
+const shareUrl = encodeURIComponent(url);
+
+// Related posts: most shared tags, then newest.
+const tagSet = new Set(post.data.tags.map((t) => t.toLowerCase()));
+const related = all
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({ p, score: p.data.tags.filter((t) => tagSet.has(t.toLowerCase())).length }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || b.p.data.date.getTime() - a.p.data.date.getTime())
+  .slice(0, 3)
+  .map((x) => x.p);
+const comments = post.data.comments !== false;
+---
+<BaseLayout
+  title={post.data.title}
+  description={excerpt(post, 140)}
+  image={`/og/${post.id}.png`}
+  type="article"
+  publishedTime={post.data.date}
+  modifiedTime={updated}
+>
+  <article class="container post" data-pagefind-body>
+    <header class="post-hero">
+      <Cover theme={theme} class="hero-cover">
+        <h1 data-pagefind-meta="title">{post.data.title}</h1>
+        <div class="hero-meta mono" data-pagefind-ignore>
+          <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+          {showUpdated && <span>更新 {fmtDate(updated!)}</span>}
+          <span><Icon name="clock" class="icon sm" /> {readingMinutes(post)} min read</span>
+        </div>
+      </Cover>
+      <div class="post-taxo" data-pagefind-ignore>
+        {post.data.categories.map((c) => <a class="chip" href={categoryUrl(c)}>{c}</a>)}
+        {post.data.tags.map((t) => <a class="chip" href={tagUrl(t)}>#{t}</a>)}
+      </div>
+    </header>
+
+    <div class="post-grid">
+      <div class="prose" id="post-content">
+        <Content />
+      </div>
+      {toc.length > 1 && (
+        <aside class="toc" aria-label="目次" data-pagefind-ignore>
+          <div class="eyebrow">目次</div>
+          <ol>
+            {toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </aside>
+      )}
+    </div>
+
+    <footer class="post-foot" data-pagefind-ignore>
+      <div class="share">
+        <span class="eyebrow">Share</span>
+        <a class="icon-btn" href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener" aria-label="X でシェア"><Icon name="x" /></a>
+        <a class="icon-btn" href={`https://bsky.app/intent/compose?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener" aria-label="Bluesky でシェア"><Icon name="bluesky" /></a>
+        <a class="icon-btn" href={`https://b.hatena.ne.jp/entry/s/${url.replace(/^https:\/\//, "")}`} target="_blank" rel="noopener" aria-label="はてなブックマーク"><Icon name="hatena" /></a>
+        <button class="icon-btn" type="button" data-copy-url={url} aria-label="URL をコピー"><Icon name="link" /></button>
+      </div>
+
+      <nav class="post-nav" aria-label="前後の記事">
+        {older ? <a class="card" href={postUrl(older)}><span class="eyebrow"><Icon name="back" class="icon sm" /> 前の記事</span><b>{older.data.title}</b></a> : <span />}
+        {newer ? <a class="card next" href={postUrl(newer)}><span class="eyebrow">次の記事 <Icon name="arrow" class="icon sm" /></span><b>{newer.data.title}</b></a> : <span />}
+      </nav>
+
+      {related.length > 0 && (
+        <section>
+          <h2 class="section-title">関連記事</h2>
+          <div class="post-list">{related.map((p) => <PostRow post={p} />)}</div>
+        </section>
+      )}
+
+      {comments && (
+        <section class="comments">
+          <h2 class="section-title">コメント</h2>
+          <div id="utterances" data-repo={SITE.utterancesRepo}></div>
+        </section>
+      )}
+    </footer>
+  </article>
+</BaseLayout>
+
+{hasMermaid && (
+  <script>
+    import { renderMermaid } from "../../scripts/mermaid";
+    renderMermaid();
+  </script>
+)}
+
+<script>
+  // Copy buttons for code blocks
+  document.querySelectorAll<HTMLPreElement>("#post-content pre").forEach((pre) => {
+    if (pre.classList.contains("mermaid") || pre.dataset.language === "mermaid") return;
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    });
+    pre.append(btn);
+  });
+
+  // Copy URL
+  document.querySelector<HTMLButtonElement>("[data-copy-url]")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    await navigator.clipboard.writeText(b.dataset.copyUrl!);
+    b.setAttribute("aria-label", "コピーしました");
+    b.style.color = "var(--accent)";
+  });
+
+  // TOC: highlight the current section
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>(".toc a").forEach((a) => links.set(decodeURIComponent(a.hash.slice(1)), a));
+  if (links.size) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove("active"));
+          links.get(e.target.id)?.classList.add("active");
+        }
+      },
+      { rootMargin: "-80px 0px -70% 0px" },
+    );
+    links.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
+  }
+
+  // utterances comments (lazy, follows the site theme)
+  const box = document.getElementById("utterances");
+  if (box) {
+    const theme = () => (document.documentElement.dataset.theme === "light" ? "github-light" : "github-dark");
+    const load = () => {
+      const s = document.createElement("script");
+      s.src = "https://utteranc.es/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.setAttribute("repo", box.dataset.repo!);
+      s.setAttribute("issue-term", "title");
+      s.setAttribute("theme", theme());
+      box.append(s);
+    };
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: "400px" }).observe(box);
+    document.addEventListener("themechange", () => {
+      box.querySelector<HTMLIFrameElement>("iframe")?.contentWindow?.postMessage({ type: "set-theme", theme: theme() }, "https://utteranc.es");
+    });
+  }
+</script>
+
+<style>
+  .post {
+    max-width: 1180px;
+  }
+  .post-hero {
+    margin-top: 28px;
+  }
+  .post-hero :global(.hero-cover) {
+    padding: 34px clamp(20px, 4vw, 44px) 28px;
+    border-radius: var(--radius);
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .post-hero :global(.hero-cover .cover-label) {
+    align-self: flex-start;
+    margin-bottom: auto;
+  }
+  .post-hero h1 {
+    margin: 24px 0 0;
+    font-size: clamp(24px, 3.4vw, 36px);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--cover-ink);
+    max-width: 900px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--cover-accent);
+  }
+  .hero-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  :global(.icon.sm) {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+  .post-taxo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+  }
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 1fr;
+    gap: 56px;
+    margin-top: 36px;
+  }
+  .toc {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  .toc li {
+    margin: 6px 0;
+    line-height: 1.5;
+  }
+  .toc li.d3 {
+    padding-left: 12px;
+    font-size: 12.5px;
+  }
+  .toc a {
+    color: var(--faint);
+  }
+  .toc a:hover,
+  .toc a.active {
+    color: var(--fg-strong);
+  }
+  .toc a.active {
+    box-shadow: -17px 0 0 -15px var(--accent);
+  }
+  .post-foot {
+    max-width: 760px;
+  }
+  .share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .share .eyebrow {
+    margin-right: 6px;
+  }
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .post-nav a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+  }
+  .post-nav a:hover {
+    border-color: var(--border-strong);
+  }
+  .post-nav .next {
+    text-align: right;
+  }
+  .post-nav b {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg-strong);
+  }
+  .comments {
+    min-height: 200px;
+  }
+  @media (max-width: 1000px) {
+    .post-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

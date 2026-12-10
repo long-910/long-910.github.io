@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CertGrid from "../components/CertGrid.astro";
+import Icon from "../components/Icon.astro";
+import { SITE, LINKS, PROJECTS, LANG_COLORS } from "../data/profile";
+---
+<BaseLayout title="About" description={SITE.tagline}>
+  <div class="container">
+    <section class="intro">
+      <img src={SITE.avatar} alt="" width="120" height="120" />
+      <div>
+        <span class="eyebrow">About</span>
+        <h1>small long <span class="mono">@long-910</span></h1>
+        <p>{SITE.tagline}</p>
+        <blockquote>Good good study, day day up</blockquote>
+      </div>
+    </section>
+
+    <div class="facts">
+      <div class="card"><span class="eyebrow">Expertise</span><p>Automotive Embedded / ADAS / Autonomous Driving</p></div>
+      <div class="card"><span class="eyebrow">Security</span><p>Pentesting, Binary Analysis, CTF（HackTheBox）</p></div>
+      <div class="card"><span class="eyebrow">Hardware</span><p>NVIDIA DRIVE Orin, Renesas R-Car, Toshiba Visconti</p></div>
+      <div class="card"><span class="eyebrow">CPU / OS · Languages</span><p>Arm, x86, RTOS · Rust, C++, TypeScript, Python</p></div>
+    </div>
+
+    <h2 class="section-title">Certifications <a href="/certifications/">詳細 →</a></h2>
+    <CertGrid />
+
+    <h2 class="section-title">Projects <a href="https://github.com/long-910" target="_blank" rel="noopener">GitHub →</a></h2>
+    <div class="projects">
+      {PROJECTS.map((p) => (
+        <a class="card proj" href={`https://github.com/long-910/${p.name}`} target="_blank" rel="noopener">
+          <b>{p.name}</b>
+          <p>{p.desc}</p>
+          <span class="lang"><i style={`background:${LANG_COLORS[p.lang] ?? "#888"}`}></i>{p.lang}</span>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="section-title">Elsewhere</h2>
+    <div class="chips">
+      {LINKS.map((l) => <a class="chip" href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel="noopener me"><Icon name={l.icon} class="icon sm" /> {l.name}</a>)}
+      <a class="chip" href="https://marketplace.visualstudio.com/publishers/long-kudo" target="_blank" rel="noopener">VS Marketplace: long-kudo</a>
+      <a class="chip" href="https://ko-fi.com/long910" target="_blank" rel="noopener">Ko-fi</a>
+    </div>
+  </div>
+</BaseLayout>
+<style>
+  .intro { display: flex; gap: 28px; align-items: center; padding: 48px 0 8px; }
+  .intro img { width: 120px; height: 120px; border-radius: 28px; object-fit: cover; border: 2px solid var(--border-strong); flex: none; }
+  .intro h1 { margin: 4px 0 6px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.03em; color: var(--fg-strong); }
+  .intro h1 .mono { font-size: 0.45em; font-weight: 400; color: var(--faint); letter-spacing: 0; }
+  .intro p { margin: 0; color: var(--muted); }
+  blockquote { margin: 14px 0 0; padding: 6px 14px; border-left: 3px solid var(--accent); color: var(--fg); background: var(--surface); border-radius: 0 10px 10px 0; display: inline-block; }
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 32px; }
+  .facts .card { padding: 16px 18px; }
+  .facts p { margin: 4px 0 0; color: var(--fg-strong); }
+  .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .proj { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
+  .proj:hover { border-color: var(--border-strong); }
+  .proj b { color: var(--fg-strong); }
+  .proj p { margin: 0; flex: 1; font-size: 14px; color: var(--muted); }
+  .lang { font-size: 12px; color: var(--faint); display: inline-flex; align-items: center; gap: 6px; }
+  .lang i { width: 10px; height: 10px; border-radius: 50%; }
+  :global(.icon.sm) { width: 14px; height: 14px; }
+  @media (max-width: 640px) { .intro { flex-direction: column; align-items: flex-start; } .facts { grid-template-columns: 1fr; } }
+</style>
