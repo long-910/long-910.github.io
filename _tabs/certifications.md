@@ -5,7 +5,7 @@ order: 2
 description: Certifications and credentials held by long-910 — security (C|EH Master, Google Cybersecurity), GitHub Copilot, and HSK Level 6.
 ---
 
-Professional certifications and credentials. Click a badge to open its verification page.
+Professional certifications and credentials.
 
 {% include certifications.html %}
 
