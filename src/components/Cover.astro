@@ -1,12 +1,21 @@
 ---
 import type { Theme } from "../lib/posts";
-interface Props { theme: Theme; title?: string; class?: string; tag?: string }
+interface Props {
+  theme: Theme;
+  title?: string;
+  class?: string;
+  tag?: string;
+}
 const { theme, title, class: cls = "", tag = "div" } = Astro.props;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic element name
 const Tag = tag as any;
 const style = `--cover-from:${theme.from};--cover-to:${theme.to};--cover-ink:${theme.ink};--cover-accent:${theme.accent}`;
 ---
+
 <Tag class={`cover ${cls}`} style={style}>
-  <span class="cover-label" data-pagefind-ignore>{theme.label}</span>
+  <span class="cover-label" data-pagefind-ignore>
+    {theme.label}
+  </span>
   {title && <div class="cover-title">{title}</div>}
   <slot />
 </Tag>

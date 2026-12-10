@@ -15,7 +15,9 @@ async function sizeOf(file) {
         .then((m) => {
           if (!m.width || !m.height) return null;
           // EXIF orientation 5-8 = rotated 90°: the displayed size is swapped.
-          return (m.orientation ?? 1) >= 5 ? { width: m.height, height: m.width } : { width: m.width, height: m.height };
+          return (m.orientation ?? 1) >= 5
+            ? { width: m.height, height: m.width }
+            : { width: m.width, height: m.height };
         })
         .catch(() => null), // e.g. an LFS pointer that was not pulled
     );
@@ -45,7 +47,10 @@ export function rehypeImageSize() {
         const img = { ...node };
         node.tagName = "picture";
         node.properties = {};
-        node.children = [{ type: "element", tagName: "source", properties: { srcSet: webp, type: "image/webp" }, children: [] }, img];
+        node.children = [
+          { type: "element", tagName: "source", properties: { srcSet: webp, type: "image/webp" }, children: [] },
+          img,
+        ];
       }
     }
   };

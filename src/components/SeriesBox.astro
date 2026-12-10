@@ -1,0 +1,64 @@
+---
+import { postUrl } from "../lib/posts";
+import { seriesUrl, type SeriesInfo } from "../lib/series";
+interface Props {
+  series: SeriesInfo;
+  current: string;
+}
+const { series, current } = Astro.props;
+const index = series.posts.findIndex((p) => p.id === current);
+---
+
+<nav class="series-box card" aria-label={`シリーズ「${series.title}」`} data-pagefind-ignore>
+  <div class="head">
+    <span class="eyebrow">
+      Series · {index + 1} / {series.posts.length}
+    </span>
+    <a href={seriesUrl(series.id)}>{series.title}</a>
+  </div>
+  <ol>
+    {series.posts.map((p) => (
+      <li>
+        {p.id === current ? <span aria-current="page">{p.data.title}</span> : <a href={postUrl(p)}>{p.data.title}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .series-box {
+    margin: 28px 0 0;
+    padding: 18px 22px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+  }
+  .head a {
+    font-weight: 700;
+    color: var(--fg-strong);
+  }
+  .head a:hover {
+    color: var(--accent);
+  }
+  ol {
+    margin: 12px 0 0;
+    padding-left: 1.4em;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  li::marker {
+    font-family: var(--font-mono);
+    color: var(--faint);
+  }
+  a:not(.head a):hover {
+    color: var(--fg-strong);
+  }
+  [aria-current] {
+    font-weight: 700;
+    color: var(--accent);
+  }
+</style>

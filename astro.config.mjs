@@ -7,6 +7,8 @@ import { remarkCodeTitle } from "./src/lib/remark-code-title.mjs";
 import { rehypeExternalLinks } from "./src/lib/rehype-external-links.mjs";
 import { rehypeImageSize } from "./src/lib/rehype-image-size.mjs";
 import { tagRedirects } from "./src/lib/tags.mjs";
+import rehypeMermaid from "rehype-mermaid";
+import { rehypeMermaidWrap } from "./src/lib/rehype-mermaid-wrap.mjs";
 
 export default defineConfig({
   site: "https://910.jp",
@@ -19,14 +21,31 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid", "math"] },
     shikiConfig: {
-      themes: { light: "github-light", dark: "github-dark" },
+      themes: { light: "github-light-default", dark: "github-dark-default" },
       defaultColor: false,
       wrap: false,
+      transformers: [
+        {
+          // github-light-default comments (#6E7781) are below WCAG AA contrast on the code background.
+          name: "comment-contrast",
+          span(node) {
+            const style = node.properties?.style;
+            if (typeof style === "string")
+              node.properties.style = style.replace("--shiki-light:#6E7781", "--shiki-light:#57606A");
+          },
+        },
+      ],
       langAlias: { env: "dotenv", console: "shellsession", terminal: "shellsession", sh: "bash", zsh: "bash" },
     },
     processor: unified({
       remarkPlugins: [remarkZennMessage, remarkMediaPath, remarkCodeTitle],
-      rehypePlugins: [rehypeExternalLinks, rehypeImageSize],
+      rehypePlugins: [
+        // ```mermaid blocks become inline SVG at build time (uses Playwright's Chromium).
+        [rehypeMermaid, { strategy: "inline-svg", mermaidConfig: { theme: "default" } }],
+        rehypeMermaidWrap,
+        rehypeExternalLinks,
+        rehypeImageSize,
+      ],
       smartypants: false,
     }),
   },

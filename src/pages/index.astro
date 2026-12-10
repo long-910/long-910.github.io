@@ -21,7 +21,7 @@ const thisYearCount = posts.filter((p) => yearOf(p.data.date) === thisYear).leng
 const DAY = 86_400_000;
 const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600_000) / DAY);
 const today = jstDay(new Date());
-const todayDow = new Date((today * DAY)).getUTCDay(); // 0 = Sunday
+const todayDow = new Date(today * DAY).getUTCDay(); // 0 = Sunday
 const start = today - todayDow - 52 * 7;
 const perDay = new Map<number, string[]>();
 for (const p of posts) {
@@ -38,23 +38,32 @@ const lastYearCount = cells.reduce((s, c) => s + c.n, 0);
 
 // Tag cloud for the home page
 const topTags = Object.entries(
-  posts.flatMap((p) => p.data.tags).reduce<Record<string, number>>((m, t) => ((m[t.toLowerCase()] = (m[t.toLowerCase()] ?? 0) + 1), m), {}),
+  posts
+    .flatMap((p) => p.data.tags)
+    .reduce<Record<string, number>>((m, t) => ((m[t.toLowerCase()] = (m[t.toLowerCase()] ?? 0) + 1), m), {}),
 )
   .sort((a, b) => b[1] - a[1])
   .slice(0, 14);
 const zenn = LINKS.find((l) => l.icon === "zenn")!;
+import { homeLd } from "../lib/jsonld";
 ---
-<BaseLayout>
+
+<BaseLayout jsonLd={homeLd()} alternates={{ ja: "/", en: "/en/" }}>
   <div class="container">
     <section class="bento" aria-label="プロフィール">
       <div class="tile me">
         <img class="avatar" src={SITE.avatar} alt="" width="88" height="88" />
         <div>
-          <h1>Automotive embedded<br />× <span>offensive security</span></h1>
+          <h1>
+            Automotive embedded
+            <br />× <span>offensive security</span>
+          </h1>
           <p>{SITE.tagline}</p>
           <div class="me-links">
             {LINKS.filter((l) => l.icon !== "rss").map((l) => (
-              <a href={l.url} target="_blank" rel="noopener me" aria-label={l.name} title={l.name}><Icon name={l.icon} /></a>
+              <a href={l.url} target="_blank" rel="noopener me" aria-label={l.name} title={l.name}>
+                <Icon name={l.icon} />
+              </a>
             ))}
           </div>
         </div>
@@ -66,7 +75,9 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
             <div class="feat-body">
               <span class="eyebrow feat-eyebrow">Latest</span>
               <h2>{latest.data.title}</h2>
-              <div class="feat-meta mono">{fmtDate(latest.data.date)} · {readingMinutes(latest)} min read</div>
+              <div class="feat-meta mono">
+                {fmtDate(latest.data.date)} · {readingMinutes(latest)} min read
+              </div>
             </div>
           </Cover>
         </a>
@@ -74,37 +85,55 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
 
       <a class="tile stat" href="/archives/">
         <span class="eyebrow">Posts</span>
-        <div class="big">{posts.length}<small>+{thisYearCount} in {thisYear}</small></div>
+        <div class="big">
+          {posts.length}
+          <small>
+            +{thisYearCount} in {thisYear}
+          </small>
+        </div>
       </a>
 
       <a class="tile stat htb" href="https://app.hackthebox.com/users/698457" target="_blank" rel="noopener">
         <span class="eyebrow">HackTheBox</span>
         <div class="big mono">{htb.rank}</div>
-        <small class="mono">Global {htb.global} · {htb.userOwns} user / {htb.systemOwns} root</small>
+        <small class="mono">
+          Global {htb.global} · {htb.userOwns} user / {htb.systemOwns} root
+        </small>
       </a>
 
       <a class="tile certs" href="/certifications/">
         <span class="eyebrow">Certifications</span>
         <div class="cert-badges">
-          {CERTS.map((c) => <img src={c.image} alt={c.short ?? c.name} title={c.name} loading="lazy" />)}
+          {CERTS.map((c) => (
+            <img src={c.image} alt={c.short ?? c.name} title={c.name} loading="lazy" />
+          ))}
         </div>
       </a>
 
       <a class="tile stat ext" href="/extensions/">
         <span class="eyebrow">VS Code Extensions</span>
-        <div class="big">{EXTENSIONS.length}<small>long-kudo</small></div>
+        <div class="big">
+          {EXTENSIONS.length}
+          <small>long-kudo</small>
+        </div>
       </a>
 
       <div class="tile stack">
         <span class="eyebrow">Stack</span>
-        <div class="chips">{STACK.map((s) => <span class="chip">{s}</span>)}</div>
+        <div class="chips">
+          {STACK.map((s) => (
+            <span class="chip">{s}</span>
+          ))}
+        </div>
       </div>
 
       {[second, third].filter(Boolean).map((p) => (
         <a class="tile mini-post" href={postUrl(p)}>
           <Cover theme={themeOf(p)} class="mini-cover" />
           <div>
-            <span class="mono mini-meta">{themeOf(p).label} · {fmtDate(p.data.date)}</span>
+            <span class="mono mini-meta">
+              {themeOf(p).label} · {fmtDate(p.data.date)}
+            </span>
             <h3>{p.data.title}</h3>
           </div>
         </a>
@@ -112,7 +141,9 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
 
       <a class="tile zenn" href={zenn.url} target="_blank" rel="noopener">
         <span class="eyebrow">Zenn</span>
-        <div class="big">long910<small>記事は Zenn と同時公開</small></div>
+        <div class="big">
+          long910<small>記事は Zenn と同時公開</small>
+        </div>
         <small>RSS · X · GitHub でも更新をお知らせしています</small>
       </a>
 
@@ -122,7 +153,9 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
           <small class="mono">{lastYearCount} posts in the last 12 months</small>
         </div>
         <div class="heatmap" role="img" aria-label={`直近1年間の投稿 ${lastYearCount} 件`}>
-          {cells.map((c) => <i data-n={Math.min(c.n, 3)} title={c.title}></i>)}
+          {cells.map((c) => (
+            <i data-n={Math.min(c.n, 3)} title={c.title}></i>
+          ))}
         </div>
       </div>
     </section>
@@ -130,16 +163,32 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
     {pinned.length > 0 && (
       <>
         <h2 class="section-title">Pinned</h2>
-        <div class="post-list">{pinned.map((p) => <PostRow post={p} />)}</div>
+        <div class="post-list">
+          {pinned.map((p) => (
+            <PostRow post={p} />
+          ))}
+        </div>
       </>
     )}
 
-    <h2 class="section-title">Latest posts <a href="/archives/">すべての記事 →</a></h2>
-    <div class="post-list">{rest.slice(0, 8).map((p) => <PostRow post={p} />)}</div>
+    <h2 class="section-title">
+      Latest posts <a href="/archives/">すべての記事 →</a>
+    </h2>
+    <div class="post-list">
+      {rest.slice(0, 8).map((p) => (
+        <PostRow post={p} />
+      ))}
+    </div>
 
-    <h2 class="section-title">Topics <a href="/tags/">すべてのタグ →</a></h2>
+    <h2 class="section-title">
+      Topics <a href="/tags/">すべてのタグ →</a>
+    </h2>
     <div class="chips">
-      {topTags.map(([t, n]) => <a class="chip" href={tagUrl(t)}>#{t} <span class="n">{n}</span></a>)}
+      {topTags.map(([t, n]) => (
+        <a class="chip" href={tagUrl(t)}>
+          #{t} <span class="n">{n}</span>
+        </a>
+      ))}
     </div>
   </div>
 </BaseLayout>
@@ -162,7 +211,9 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    transition: border-color 0.15s, transform 0.15s;
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
   }
   a.tile:hover {
     border-color: var(--border-strong);
@@ -310,6 +361,10 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
   }
   .ext .big small {
     color: #38bdf8;
+  }
+  :global([data-theme="light"]) .ext .big,
+  :global([data-theme="light"]) .ext .big small {
+    color: #0369a1;
   }
 
   .mini-post {

@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPosts, fmtDate } from "../../lib/posts";
+import { allSeries, seriesUrl } from "../../lib/series";
+const series = allSeries(await getPosts());
+---
+
+<BaseLayout title="Series" description="テーマごとにまとめた連載記事">
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">Series</span>
+      <h1>シリーズ</h1>
+      <p>テーマごとにまとめた連載記事です。</p>
+    </div>
+    <div class="series-grid">
+      {series.map((s) => (
+        <a class="card series" href={seriesUrl(s.id)}>
+          <span class="eyebrow">{s.posts.length} posts</span>
+          <h2>{s.title}</h2>
+          <p>{s.description}</p>
+          <ol>
+            {s.posts.slice(0, 3).map((p) => (
+              <li>{p.data.title}</li>
+            ))}
+          </ol>
+          <small class="mono">
+            {fmtDate(s.posts[0].data.date)} – {fmtDate(s.posts.at(-1)!.data.date)}
+          </small>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+<style>
+  .narrow {
+    max-width: 960px;
+  }
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 16px;
+  }
+  .series {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--fg-strong);
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  ol {
+    margin: 8px 0 4px;
+    padding-left: 1.3em;
+    color: var(--fg);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  small {
+    color: var(--faint);
+    font-size: 12px;
+  }
+</style>

@@ -8,7 +8,7 @@
   --fg: #e4e4e7;
   --fg-strong: #fafafa;
   --muted: #a1a1aa;
-  --faint: #71717a;
+  --faint: #8b8b95;
   --accent: #a3e635;
   --accent-ink: #09090b;
   --link: #7dd3fc;
@@ -18,7 +18,9 @@
   --radius: 18px;
   --radius-sm: 10px;
   --maxw: 1180px;
-  --font-sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-sans:
+    "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo,
+    system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Code", "DejaVu Sans Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
@@ -32,7 +34,7 @@
   --fg: #27272a;
   --fg-strong: #09090b;
   --muted: #52525b;
-  --faint: #71717a;
+  --faint: #5f5f68;
   --accent: #4d7c0f;
   --accent-ink: #ffffff;
   --link: #0369a1;
@@ -351,7 +353,8 @@ a.chip:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
 }
@@ -379,7 +382,9 @@ a.chip:hover {
   grid-template-columns: 200px 1fr;
   gap: 20px;
   padding: 14px;
-  transition: border-color 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 .post-row:hover {
   border-color: var(--border-strong);
@@ -657,8 +662,9 @@ picture.thumb-pic {
   cursor: pointer;
   font-weight: 600;
 }
-.prose .mermaid-src {
-  display: none;
+.prose .mermaid svg {
+  max-width: 100%;
+  height: auto;
 }
 .prose .mermaid {
   margin: 1.4em 0;
@@ -736,4 +742,100 @@ picture.thumb-pic {
   text-align: center;
   font-size: 14px;
   color: var(--faint);
+}
+
+/* ===== Motion & polish ===== */
+/* Cross-document view transitions (no JavaScript; browsers without support just navigate). */
+@view-transition {
+  navigation: auto;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+a.card,
+a.tile {
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+a.card:hover,
+a.tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+/* Reading progress bar on posts (scroll-driven animation, no JavaScript). */
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--link));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* "#" links next to headings in posts */
+.prose :is(h2, h3) {
+  position: relative;
+}
+.prose .heading-anchor {
+  margin-left: 0.35em;
+  font-weight: 400;
+  color: var(--faint);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.prose :is(h2, h3):hover .heading-anchor,
+.prose .heading-anchor:focus-visible {
+  opacity: 1;
+}
+.prose .heading-anchor:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  a.card,
+  a.tile {
+    transition: none;
+  }
+  a.card:hover,
+  a.tile:hover {
+    transform: none;
+  }
+  .read-progress {
+    display: none;
+  }
 }

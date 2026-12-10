@@ -2,13 +2,13 @@
 title: Privacy Policy
 ---
 
-<div id="lang-switch" style="margin-bottom:1.5rem">
-  <button id="btn-en" onclick="switchLang('en')" style="margin-right:.5rem;padding:.3rem .8rem;border-radius:4px;border:2px solid;cursor:pointer">🇺🇸 English</button>
-  <button id="btn-ja" onclick="switchLang('ja')" style="margin-right:.5rem;padding:.3rem .8rem;border-radius:4px;border:1px solid;cursor:pointer">🇯🇵 日本語</button>
-  <button id="btn-zh" onclick="switchLang('zh')" style="padding:.3rem .8rem;border-radius:4px;border:1px solid;cursor:pointer">🇨🇳 中文</button>
+<div class="lang-switch" data-storage-key="privacyLang" role="group" aria-label="Language">
+  <button type="button" data-lang="en">🇺🇸 English</button>
+  <button type="button" data-lang="ja">🇯🇵 日本語</button>
+  <button type="button" data-lang="zh">🇨🇳 中文</button>
 </div>
 
-<div id="content-en" class="lang-content" markdown="1">
+<div id="content-en" class="lang-content" data-lang="en">
 
 _Last updated: 2026-02-28_
 
@@ -44,7 +44,7 @@ If you have any questions about this privacy policy, please contact via [GitHub]
 
 </div>
 
-<div id="content-ja" class="lang-content" style="display:none" markdown="1">
+<div id="content-ja" class="lang-content" data-lang="ja" hidden>
 
 _最終更新日: 2026-02-28_
 
@@ -80,7 +80,7 @@ long-kudo が公開する VS Code 拡張機能（**VSCode Claude Status** およ
 
 </div>
 
-<div id="content-zh" class="lang-content" style="display:none" markdown="1">
+<div id="content-zh" class="lang-content" data-lang="zh" hidden>
 
 _最后更新日期：2026-02-28_
 
@@ -116,26 +116,3 @@ long-kudo 发布的 VS Code 扩展（**VSCode Claude Status** 和 **VSCode View 
 
 </div>
 
-<script>
-var LANGS = ['en', 'ja', 'zh'];
-function switchLang(lang) {
-  LANGS.forEach(function(l) {
-    document.getElementById('content-' + l).style.display = 'none';
-    var btn = document.getElementById('btn-' + l);
-    btn.style.borderWidth = '1px';
-    btn.style.fontWeight  = 'normal';
-  });
-  document.getElementById('content-' + lang).style.display = 'block';
-  var active = document.getElementById('btn-' + lang);
-  active.style.borderWidth = '2px';
-  active.style.fontWeight  = 'bold';
-  try { localStorage.setItem('privacyLang', lang); } catch(e) {}
-}
-(function() {
-  var saved = '';
-  try { saved = localStorage.getItem('privacyLang'); } catch(e) {}
-  var nav = (navigator.language || '').toLowerCase();
-  var detected = nav.startsWith('zh') ? 'zh' : nav.startsWith('ja') ? 'ja' : 'en';
-  switchLang(saved || detected);
-})();
-</script>

@@ -5,7 +5,8 @@ import { getPosts, postUrl, excerpt } from "../lib/posts";
 import { SITE } from "../data/profile";
 
 // Atom feed at the same URL as the old Jekyll site (/feed.xml).
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 
 export const GET: APIRoute = async () => {
   const posts = (await getPosts()).slice(0, 20);
@@ -14,7 +15,7 @@ export const GET: APIRoute = async () => {
     posts.map(async (p) => {
       const url = new URL(postUrl(p), SITE.url).href;
       const { Content } = await render(p);
-      let html = "";
+      let html: string;
       try {
         html = await container.renderToString(Content);
       } catch {

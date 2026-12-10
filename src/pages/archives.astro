@@ -2,26 +2,128 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArchiveList from "../components/ArchiveList.astro";
 import { getPosts, countBy, tagUrl, categoryUrl } from "../lib/posts";
+import { allSeries, seriesUrl } from "../lib/series";
 const posts = await getPosts();
 const cats = countBy(posts.flatMap((p) => p.data.categories));
 const tags = countBy(posts.flatMap((p) => p.data.tags)).slice(0, 24);
+const series = allSeries(posts);
 ---
+
 <BaseLayout title="Blog" description={`全 ${posts.length} 記事の一覧`}>
   <div class="container narrow">
     <div class="page-head">
       <span class="eyebrow">Archives</span>
       <h1>Blog</h1>
-      <p>全 {posts.length} 記事。<kbd class="k">⌘K</kbd> で全文検索できます。</p>
+      <p>
+        全 {posts.length} 記事。<kbd class="k">⌘K</kbd> で全文検索できます。
+      </p>
     </div>
+    <div class="series-row">
+      <span class="eyebrow">Series</span>
+      <div class="chips">
+        {series.map((s) => (
+          <a class="chip series-chip" href={seriesUrl(s.id)}>
+            {s.title} <span class="n">{s.posts.length}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <label class="filter-box">
+      <span class="visually-hidden">記事をタイトル・タグで絞り込む</span>
+      <input type="search" id="archive-filter" placeholder="タイトル・タグで絞り込む…" autocomplete="off" />
+      <output id="archive-count" class="mono" aria-live="polite"></output>
+    </label>
     <div class="filters">
-      <div class="chips">{cats.map((c) => <a class="chip" href={categoryUrl(c.name)}>{c.name} <span class="n">{c.count}</span></a>)}</div>
-      <div class="chips">{tags.map((t) => <a class="chip" href={tagUrl(t.name)}>#{t.name} <span class="n">{t.count}</span></a>)}<a class="chip" href="/tags/">すべてのタグ →</a></div>
+      <div class="chips">
+        {cats.map((c) => (
+          <a class="chip" href={categoryUrl(c.name)}>
+            {c.name} <span class="n">{c.count}</span>
+          </a>
+        ))}
+      </div>
+      <div class="chips">
+        {tags.map((t) => (
+          <a class="chip" href={tagUrl(t.name)}>
+            #{t.name} <span class="n">{t.count}</span>
+          </a>
+        ))}
+        <a class="chip" href="/tags/">
+          すべてのタグ →
+        </a>
+      </div>
     </div>
     <ArchiveList posts={posts} />
   </div>
 </BaseLayout>
 <style>
-  .narrow { max-width: 860px; }
-  .filters { display: grid; gap: 10px; }
-  kbd.k { margin: 0 2px; }
+  .narrow {
+    max-width: 860px;
+  }
+  .filters {
+    display: grid;
+    gap: 10px;
+  }
+  kbd.k {
+    margin: 0 2px;
+  }
+  .series-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .series-chip {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .filter-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+  .filter-box input {
+    flex: 1;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .filter-box input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .filter-box output {
+    min-width: 6em;
+    font-size: 12px;
+    color: var(--faint);
+    text-align: right;
+  }
 </style>
+
+<script>
+  // Filter the archive list by title (all words must match, case-insensitive).
+  const input = document.getElementById("archive-filter") as HTMLInputElement;
+  const count = document.getElementById("archive-count") as HTMLOutputElement;
+  const items = [...document.querySelectorAll<HTMLLIElement>(".archive li")];
+  const sections = [...document.querySelectorAll<HTMLElement>(".archive section")];
+  const apply = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const li of items) {
+      const text = li.dataset.search ?? (li.textContent ?? "").toLowerCase();
+      const hit = words.every((w) => text.includes(w));
+      li.hidden = !hit;
+      if (hit) shown++;
+    }
+    for (const s of sections) s.hidden = !s.querySelector("li:not([hidden])");
+    count.value = words.length ? `${shown} / ${items.length}` : "";
+  };
+  input.addEventListener("input", apply);
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) {
+    input.value = q;
+    apply();
+  }
+</script>

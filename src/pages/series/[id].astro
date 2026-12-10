@@ -1,0 +1,61 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts } from "../../lib/posts";
+import { allSeries, type SeriesInfo } from "../../lib/series";
+
+export async function getStaticPaths() {
+  return allSeries(await getPosts()).map((series) => ({ params: { id: series.id }, props: { series } }));
+}
+const { series } = Astro.props as { series: SeriesInfo };
+---
+
+<BaseLayout title={series.title} description={series.description}>
+  <div class="container narrow">
+    <div class="page-head">
+      <a class="eyebrow" href="/series/">
+        Series
+      </a>
+      <h1>{series.title}</h1>
+      <p>
+        {series.description}（全 {series.posts.length} 記事）
+      </p>
+    </div>
+    <ol class="post-list series-list">
+      {series.posts.map((p) => (
+        <li>
+          <PostRow post={p} />
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>
+<style>
+  .narrow {
+    max-width: 960px;
+  }
+  .series-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: n;
+  }
+  .series-list li {
+    counter-increment: n;
+    position: relative;
+  }
+  .series-list li::before {
+    content: counter(n, decimal-leading-zero);
+    position: absolute;
+    left: -44px;
+    top: 22px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--faint);
+  }
+  @media (max-width: 1080px) {
+    .series-list li::before {
+      display: none;
+    }
+  }
+</style>

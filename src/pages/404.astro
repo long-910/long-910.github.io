@@ -1,21 +1,55 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout title="404 Not Found" noindex>
   <div class="container nf">
     <pre class="mono">$ cat {"<requested page>"}
 cat: No such file or directory</pre>
     <h1>404 — ページが見つかりません</h1>
-    <p>URL が変わったか、削除された可能性があります。<button type="button" class="link" data-open-search>サイト内検索</button>または <a href="/archives/">記事一覧</a> からお探しください。</p>
-    <a class="home" href="/">← ホームへ戻る</a>
+    <p>
+      URL が変わったか、削除された可能性があります。
+      <button type="button" class="link" data-open-search>
+        サイト内検索
+      </button>
+      または <a href="/archives/">記事一覧</a> からお探しください。
+    </p>
+    <a class="home" href="/">
+      ← ホームへ戻る
+    </a>
   </div>
 </BaseLayout>
 <style>
-  .nf { max-width: 720px; padding-top: 80px; }
-  pre { color: var(--accent); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-  h1 { color: var(--fg-strong); }
-  p { color: var(--muted); }
-  a, .link { color: var(--link); }
-  .link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  .home { display: inline-block; margin-top: 16px; }
+  .nf {
+    max-width: 720px;
+    padding-top: 80px;
+  }
+  pre {
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  h1 {
+    color: var(--fg-strong);
+  }
+  p {
+    color: var(--muted);
+  }
+  a,
+  .link {
+    color: var(--link);
+  }
+  .link {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .home {
+    display: inline-block;
+    margin-top: 16px;
+  }
 </style>

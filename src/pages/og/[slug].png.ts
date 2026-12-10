@@ -15,7 +15,8 @@ const FONTS = [
 ];
 const avatar = `data:image/jpeg;base64,${readFileSync("assets/img/avatar.jpeg").toString("base64")}`;
 
-export const getStaticPaths: GetStaticPaths = async () => (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+export const getStaticPaths: GetStaticPaths = async () =>
+  (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
 
 const h = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}) => ({
   type,
@@ -44,13 +45,34 @@ export const GET: APIRoute = async ({ props }) => {
     },
     [
       h("div", { display: "flex" }, [
-        h("div", { fontSize: 24, fontWeight: 700, letterSpacing: 3, padding: "6px 16px", borderRadius: 10, backgroundColor: "rgba(0,0,0,0.22)", color: t.accent }, t.label),
+        h(
+          "div",
+          {
+            fontSize: 24,
+            fontWeight: 700,
+            letterSpacing: 3,
+            padding: "6px 16px",
+            borderRadius: 10,
+            backgroundColor: "rgba(0,0,0,0.22)",
+            color: t.accent,
+          },
+          t.label,
+        ),
       ]),
       h("div", { display: "flex", alignItems: "center", width: 1056, height: 340 }, [
-        h("div", { display: "block", width: 1056, fontSize: size, fontWeight: 700, lineHeight: 1.35, overflow: "hidden" }, title),
+        h(
+          "div",
+          { display: "block", width: 1056, fontSize: size, fontWeight: 700, lineHeight: 1.35, overflow: "hidden" },
+          title,
+        ),
       ]),
       h("div", { display: "flex", alignItems: "center", fontSize: 28, width: 1056, height: 72 }, [
-        h("img", { width: 64, height: 64, borderRadius: 32, border: "3px solid rgba(255,255,255,0.7)", marginRight: 20 }, undefined, { src: avatar, width: 64, height: 64 }),
+        h(
+          "img",
+          { width: 64, height: 64, borderRadius: 32, border: "3px solid rgba(255,255,255,0.7)", marginRight: 20 },
+          undefined,
+          { src: avatar, width: 64, height: 64 },
+        ),
         h("div", { display: "flex", flexDirection: "column" }, [
           h("div", { fontWeight: 700 }, SITE.author),
           h("div", { fontSize: 22, opacity: 0.8 }, fmtDate(post.data.date)),
@@ -59,6 +81,7 @@ export const GET: APIRoute = async ({ props }) => {
       ]),
     ],
   );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- satori accepts plain element objects
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts: FONTS });
   const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
   return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });

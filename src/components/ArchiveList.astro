@@ -1,18 +1,24 @@
 ---
 import { type Post, postUrl, fmtDate, yearOf, themeOf } from "../lib/posts";
-interface Props { posts: Post[] }
+interface Props {
+  posts: Post[];
+}
 const { posts } = Astro.props;
 const years = [...new Set(posts.map((p) => yearOf(p.data.date)))];
 ---
+
 <div class="archive">
   {years.map((y) => {
     const list = posts.filter((p) => yearOf(p.data.date) === y);
     return (
       <section>
-        <h2 class="year"><span>{y}</span><small class="mono">{list.length} posts</small></h2>
+        <h2 class="year">
+          <span>{y}</span>
+          <small class="mono">{list.length} posts</small>
+        </h2>
         <ul>
           {list.map((p) => (
-            <li>
+            <li data-search={[p.data.title, ...p.data.tags, ...p.data.categories].join(" ").toLowerCase()}>
               <a href={postUrl(p)}>
                 <time class="mono">{fmtDate(p.data.date, "md")}</time>
                 <i class="dot" style={`background:linear-gradient(135deg,${themeOf(p).from},${themeOf(p).to})`}></i>

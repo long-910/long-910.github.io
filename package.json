@@ -5,9 +5,14 @@
   "scripts": {
     "sync-static": "node scripts/sync-static.mjs",
     "dev": "npm run sync-static && astro dev",
-    "build": "npm run sync-static && astro build && pagefind --site dist",
+    "build": "npm run sync-static && astro build && node scripts/csp.mjs && pagefind --site dist",
     "preview": "astro preview",
-    "check": "astro check && node scripts/check-links.mjs"
+    "check": "astro check && node scripts/check-links.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint --fix .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint:content": "node scripts/lint-content.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -15,14 +20,42 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.63.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.20.8",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "exif-reader": "^2.0.3",
+    "globals": "^17.15.0",
     "js-yaml": "^5.6.0",
     "mermaid": "^12.4.1",
     "pagefind": "^1.6.0",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "rehype-mermaid": "^3.0.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
     "satori": "^0.64.3",
     "sharp": "^0.35.6",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "unified": "^11.0.5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "mermaid-isomorphic": {
+      "mermaid": "$mermaid"
+    }
   }
 }

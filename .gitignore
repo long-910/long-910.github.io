@@ -20,3 +20,11 @@ _site
 # Misc
 .DS_Store
 .specstory/*
+
+# Test output
+test-results
+playwright-report
+.lighthouseci
+
+# Private notes: never publish (see CLAUDE.md)
+sec_reference/

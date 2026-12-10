@@ -1,3 +1,4 @@
+import { SERIES } from "../data/series";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { getPosts, postUrl, slugify } from "../lib/posts";
@@ -12,6 +13,9 @@ export const GET: APIRoute = async () => {
     { loc: "/about/" },
     { loc: "/certifications/" },
     { loc: "/tags/" },
+    { loc: "/series/" },
+    ...SERIES.map((s) => ({ loc: `/series/${s.id}/` })),
+    { loc: "/en/" },
     { loc: "/categories/" },
     ...pages.map((p) => ({ loc: `/${p.id}/` })),
     ...posts.map((p) => ({ loc: postUrl(p), lastmod: p.data.last_modified_at ?? p.data.date })),
@@ -21,7 +25,10 @@ export const GET: APIRoute = async () => {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
-  .map((u) => `  <url><loc>${new URL(encodeURI(u.loc), SITE.url).href}</loc>${u.lastmod ? `<lastmod>${u.lastmod.toISOString()}</lastmod>` : ""}</url>`)
+  .map(
+    (u) =>
+      `  <url><loc>${new URL(encodeURI(u.loc), SITE.url).href}</loc>${u.lastmod ? `<lastmod>${u.lastmod.toISOString()}</lastmod>` : ""}</url>`,
+  )
   .join("\n")}
 </urlset>
 `;
