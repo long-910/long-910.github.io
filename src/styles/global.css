@@ -508,6 +508,9 @@ a.chip:hover {
   border-top: 1px solid var(--border);
   margin: 2.2em 0;
 }
+picture.thumb-pic {
+  display: contents;
+}
 .prose img {
   display: block;
   margin: 1.4em auto;
