@@ -1,13 +1,12 @@
 # Certifications shown on /certifications/ and the About page.
 # Newest first. `image` may be a local path or an external URL.
-# `verify` is the public credential / verification page.
+# Do not add verification links: they show the holder's real name.
 
 - name: GitHub Copilot (GH-300)
   issuer: Microsoft
   date: 2026-11
   category: AI / Developer Tools
   image: https://learn.microsoft.com/en-us/media/learn/certification/badges/github-copilot.svg
-  verify: https://learn.microsoft.com/en-us/users/85825176/credentials/b693edabe0e3d3b1
 
 - name: Certified Ethical Hacker (Master)
   short: C|EH Master
@@ -15,7 +14,6 @@
   date: 2026-08
   category: Security
   image: /assets/img/certifications/ceh-master.png
-  verify: https://aspen.eccouncil.org/VerifyBadge?type=certification&a=xIv5AwIxunpFrYBkXLR1/+zNf1rIk1LXRm84BjbDk2s=
 
 - name: Certified Ethical Hacker
   short: C|EH
@@ -23,19 +21,16 @@
   date: 2026-06
   category: Security
   image: /assets/img/certifications/ceh.gif
-  verify: https://aspen.eccouncil.org/VerifyBadge?type=certification&a=L+shJ4e6trcrWZUU+vWqLlim2fZMt2PcEneWsVIbO0Q=
 
 - name: Google Cybersecurity Professional Certificate
   issuer: Google · Coursera
   date: 2026-04
   category: Security
   image: https://images.credly.com/size/340x340/images/ddcc63a4-8ee9-42ef-8a68-cb7e39cfbfef/blob
-  verify: https://www.credly.com/badges/d384d3e3-d49e-4eee-a33d-73be2fbd461b/public_url
 
 - name: HSK Level 6
   issuer: Hanban
   date: 2012-06
   category: Language
   image: /assets/img/certifications/hsk.png
-  verify: https://www.chinesetest.cn/HSK
   credit: "Logo source: www.chinesetest.cn"
