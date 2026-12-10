@@ -1,0 +1,27 @@
+{
+  "name": "910-jp",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "sync-static": "node scripts/sync-static.mjs",
+    "dev": "npm run sync-static && astro dev",
+    "build": "npm run sync-static && astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.20.8",
+    "js-yaml": "^5.6.0",
+    "mermaid": "^12.4.1",
+    "pagefind": "^1.6.0",
+    "satori": "^0.64.3",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,31 @@
+---
+// Markdown pages in src/content/pages (uses, extensions, privacy-policy)
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const title = page.data.title ?? page.id;
+---
+<BaseLayout title={title} description={page.data.description ?? undefined}>
+  <div class="container md-page">
+    <div class="page-head"><h1>{title}</h1>{page.data.description && <p>{page.data.description}</p>}</div>
+    <div class="prose"><Content /></div>
+  </div>
+</BaseLayout>
+<style>
+  .md-page { max-width: 860px; }
+  .md-page :global(#lang-switch button) {
+    font: inherit;
+    font-size: 14px;
+    color: var(--fg) !important;
+    background: var(--surface) !important;
+    border-color: var(--border-strong) !important;
+    border-radius: 999px !important;
+    padding: 0.35rem 0.95rem !important;
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import Icon from "./Icon.astro";
+import { LINKS, SITE } from "../data/profile";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <span>© {year} <a href="https://github.com/long-910">{SITE.author}</a></span>
+    <span>VS Code Extension Publisher: <a href="/extensions/">long-kudo</a></span>
+    <a href="/privacy-policy/">Privacy Policy</a>
+    <span>Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
+    <div class="footer-links">
+      {LINKS.map((l) => (
+        <a href={l.url} aria-label={l.name} title={l.name} target={l.url.startsWith("http") ? "_blank" : undefined} rel={l.url.startsWith("http") ? "noopener me" : undefined}>
+          <Icon name={l.icon} />
+        </a>
+      ))}
+    </div>
+  </div>
+</footer>

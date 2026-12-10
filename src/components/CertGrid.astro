@@ -1,0 +1,56 @@
+---
+import { CERTS } from "../lib/certs";
+---
+<div class="cert-grid">
+  {CERTS.map((c) => (
+    <div class="card cert">
+      <div class="badge"><img src={c.image} alt={c.short ?? c.name} loading="lazy" /></div>
+      <b>{c.name}</b>
+      <span class="meta">{c.issuer} · {c.date.replace("-", ".")}</span>
+      {c.category && <span class="chip">{c.category}</span>}
+      {c.credit && <span class="credit">{c.credit}</span>}
+    </div>
+  ))}
+</div>
+<style>
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .cert {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 14px 16px;
+    text-align: center;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 112px;
+    margin-bottom: 6px;
+    background: #fff;
+    border-radius: 12px;
+  }
+  .badge img {
+    max-height: 92px;
+    max-width: 90%;
+    object-fit: contain;
+  }
+  b {
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: var(--fg-strong);
+  }
+  .meta {
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  .credit {
+    font-size: 10.5px;
+    color: var(--faint);
+  }
+</style>
