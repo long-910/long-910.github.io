@@ -20,3 +20,5 @@
 *.pdf  filter=lfs diff=lfs merge=lfs -text
 # Small certification badges are stored directly in git (not LFS).
 assets/img/certifications/** -filter -diff -merge binary
+# The avatar is stored directly in git too (it is small, and its metadata is stripped).
+assets/img/avatar.jpeg -filter -diff -merge binary

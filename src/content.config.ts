@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { normalizeTags } from "./lib/tags.mjs";
 
 // Posts stay in `_posts/` (Jekyll naming: YYYY-MM-DD-slug.md) because the
 // Zenn sync workflow writes there. The URL slug is the file name without the
@@ -47,6 +48,7 @@ const posts = defineCollection({
     .transform((d) => ({
       ...d,
       categories: d.categories.length ? d.categories : d.category,
+      tags: normalizeTags(d.tags),
       mediaSubpath: d.media_subpath ?? d.img_path,
     })),
 });

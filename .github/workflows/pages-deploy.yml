@@ -8,6 +8,8 @@ on:
       - README.md
       - LICENSE
       - CLAUDE.md
+  # Build and check pull requests (no deploy) so problems show up before merging.
+  pull_request:
   # Rebuild daily so HackTheBox stats (read from the GitHub profile README) stay fresh.
   schedule:
     - cron: "17 21 * * *" # 06:17 JST
@@ -19,9 +21,9 @@ permissions:
   pages: write
   id-token: write
 
-# Allow one concurrent deployment
+# One deployment at a time; a pull request only cancels its own older runs.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -35,7 +37,7 @@ jobs:
           lfs: true
 
       - name: Setup Pages
-        id: pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Setup Node
@@ -47,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Type check
+        run: npx astro check
+
       - name: Build site
         run: npm run build
 
@@ -54,11 +59,13 @@ jobs:
         run: node scripts/check-links.mjs
 
       - name: Upload site artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
