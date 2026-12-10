@@ -662,8 +662,9 @@ picture.thumb-pic {
   cursor: pointer;
   font-weight: 600;
 }
-.prose .mermaid-src {
-  display: none;
+.prose .mermaid svg {
+  max-width: 100%;
+  height: auto;
 }
 .prose .mermaid {
   margin: 1.4em 0;

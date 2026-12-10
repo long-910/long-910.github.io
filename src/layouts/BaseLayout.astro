@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import { SITE } from "../data/profile";
+import { ldJson } from "../lib/jsonld";
 
 interface Props {
   title?: string;
@@ -13,6 +14,8 @@ interface Props {
   publishedTime?: Date;
   modifiedTime?: Date;
   noindex?: boolean;
+  /** schema.org JSON-LD */
+  jsonLd?: object;
 }
 const {
   title,
@@ -22,6 +25,7 @@ const {
   publishedTime,
   modifiedTime,
   noindex,
+  jsonLd,
 } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} — ${SITE.domain}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -54,6 +58,8 @@ const isProd = import.meta.env.PROD;
     <meta name="twitter:card" content={image === SITE.avatar ? "summary" : "summary_large_image"} />
     <meta name="twitter:site" content="@long_910" />
     <meta name="twitter:creator" content="@long_910" />
+
+    {jsonLd && <script type="application/ld+json" set:html={ldJson(jsonLd)} />}
 
     <link rel="icon" href="/assets/img/favicons/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png" />

@@ -7,6 +7,8 @@ import { remarkCodeTitle } from "./src/lib/remark-code-title.mjs";
 import { rehypeExternalLinks } from "./src/lib/rehype-external-links.mjs";
 import { rehypeImageSize } from "./src/lib/rehype-image-size.mjs";
 import { tagRedirects } from "./src/lib/tags.mjs";
+import rehypeMermaid from "rehype-mermaid";
+import { rehypeMermaidWrap } from "./src/lib/rehype-mermaid-wrap.mjs";
 
 export default defineConfig({
   site: "https://910.jp",
@@ -26,7 +28,13 @@ export default defineConfig({
     },
     processor: unified({
       remarkPlugins: [remarkZennMessage, remarkMediaPath, remarkCodeTitle],
-      rehypePlugins: [rehypeExternalLinks, rehypeImageSize],
+      rehypePlugins: [
+        // ```mermaid blocks become inline SVG at build time (uses Playwright's Chromium).
+        [rehypeMermaid, { strategy: "inline-svg", mermaidConfig: { theme: "default" } }],
+        rehypeMermaidWrap,
+        rehypeExternalLinks,
+        rehypeImageSize,
+      ],
       smartypants: false,
     }),
   },

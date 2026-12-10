@@ -49,6 +49,30 @@ This is the official website of VS Code publisher **long-kudo**.
 
 ---
 
+## VSCode BinSleuth
+
+**[Install on Marketplace](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth)**
+
+**VSCode BinSleuth** brings binary analysis into VS Code: a section map, an entropy heatmap and security flags for binary files, without leaving the editor.
+
+### Features
+
+- **Section Map** — how each section contributes to the file size; click a section to jump to its offset
+- **Section Heatmap** — size and Shannon entropy of every section (high entropy suggests packed or encrypted data)
+- **Security flags** — NX, PIE, RELRO, stack canary, FORTIFY and strip status, with a 0–100 security score
+- **Dangerous symbol detection** — lists imports in high-risk categories (shell execution, network I/O, memory manipulation)
+- Export a report as Markdown, JSON or CSV
+- Runs locally through a Rust bridge — **no network calls, no telemetry**
+
+### How to Install and Use
+
+1. Open VS Code and go to the Extensions panel (`Ctrl+Shift+X`)
+2. Search for **"BinSleuth"** or open the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth) directly
+3. Click **Install**
+4. Open a binary file (or right-click it in the Explorer) to analyze it
+
+---
+
 ## VSCode View Charset
 
 **[Install on Marketplace](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-view-charset)**
@@ -122,6 +146,30 @@ This is the official website of VS Code publisher **long-kudo**.
 
 ---
 
+## VSCode BinSleuth
+
+**[Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth)**
+
+**VSCode BinSleuth** は、バイナリファイルのセクション構成・エントロピー・セキュリティフラグを VS Code 内で可視化する拡張機能です。
+
+### 主な機能
+
+- **セクションマップ** — 各セクションがファイルサイズに占める割合。クリックでそのオフセットへ移動
+- **セクションヒートマップ** — 全セクションのサイズとエントロピー（高エントロピーはパック・暗号化の可能性）
+- **セキュリティフラグ** — NX / PIE / RELRO / スタックカナリア / FORTIFY / ストリップの有無と 0〜100 のセキュリティスコア
+- **危険なシンボルの検出** — シェル実行・ネットワーク I/O・メモリ操作など、リスクの高いカテゴリのインポートを一覧表示
+- レポートを Markdown / JSON / CSV で書き出し
+- 解析は Rust 製のブリッジでローカル実行 — **ネットワーク通信・テレメトリなし**
+
+### インストールと使い方
+
+1. VS Code の拡張機能パネル（`Ctrl+Shift+X`）を開く
+2. **「BinSleuth」** で検索するか、[Marketplace ページ](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth) を直接開く
+3. **インストール** をクリック
+4. バイナリファイルを開く（またはエクスプローラーで右クリック）と解析結果が表示されます
+
+---
+
 ## VSCode View Charset
 
 **[Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-view-charset)**
@@ -192,6 +240,30 @@ This is the official website of VS Code publisher **long-kudo**.
 2. 搜索 **"Claude Status"**，或直接打开 [Marketplace 页面](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-claude-status)
 3. 点击 **安装**
 4. Claude 状态指示器将自动出现在状态栏中
+
+---
+
+## VSCode BinSleuth
+
+**[在 Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth)**
+
+**VSCode BinSleuth** 在 VS Code 中可视化 二进制文件的节区结构、熵值和安全标志。
+
+### 主要功能
+
+- **节区图** — 各节区占文件大小的比例，点击即可跳转到对应偏移
+- **节区热力图** — 所有节区的大小与香农熵（高熵可能表示加壳或加密）
+- **安全标志** — NX / PIE / RELRO / 栈保护 / FORTIFY / 符号剥离状态及 0–100 安全评分
+- **危险符号检测** — 列出 Shell 执行、网络 I/O、内存操作等高风险类别的导入
+- 可将报告导出为 Markdown / JSON / CSV
+- 通过 Rust 桥接程序在本地运行 — **无网络请求，无遥测**
+
+### 安装与使用
+
+1. 打开 VS Code 扩展面板（`Ctrl+Shift+X`）
+2. 搜索 **"BinSleuth"**，或直接打开 [Marketplace 页面](https://marketplace.visualstudio.com/items?itemName=long-kudo.vscode-binsleuth)
+3. 点击 **安装**
+4. 打开二进制文件（或在资源管理器中右键）即可查看分析结果
 
 ---
 

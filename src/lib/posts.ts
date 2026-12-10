@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { localUrl } from "./remote-assets.mjs";
 
 export type Post = CollectionEntry<"posts">;
 
@@ -157,7 +158,7 @@ export function customImage(p: Post): { src: string; alt: string } | null {
   const path = typeof img === "string" ? img : img.path;
   const alt = typeof img === "string" ? p.data.title : ((img.alt as string | undefined) ?? p.data.title);
   if (!path || /logo-only\.svg$/.test(path)) return null;
-  if (/^(https?:)?\/\//.test(path) || path.startsWith("/")) return { src: path, alt };
+  if (/^(https?:)?\/\//.test(path) || path.startsWith("/")) return { src: localUrl(path), alt };
   const base = p.data.mediaSubpath ?? "";
   return { src: `${base.replace(/\/$/, "")}/${path}`, alt };
 }

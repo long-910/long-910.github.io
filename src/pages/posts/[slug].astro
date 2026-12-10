@@ -16,6 +16,7 @@ import {
   type Post,
 } from "../../lib/posts";
 import { lastModified } from "../../lib/git";
+import { postLd } from "../../lib/jsonld";
 import { SITE } from "../../data/profile";
 
 export async function getStaticPaths() {
@@ -38,7 +39,6 @@ const theme = themeOf(post);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const updated = post.data.last_modified_at ?? lastModified(post.filePath);
 const showUpdated = updated && fmtDate(updated) !== fmtDate(post.data.date);
-const hasMermaid = /^\s*```+\s*mermaid\b/m.test(post.body ?? "");
 const url = new URL(postUrl(post), SITE.url).href;
 const shareText = encodeURIComponent(post.data.title);
 const shareUrl = encodeURIComponent(url);
@@ -62,6 +62,7 @@ const comments = post.data.comments !== false;
   type="article"
   publishedTime={post.data.date}
   modifiedTime={updated}
+  jsonLd={postLd(post, updated)}
 >
   <article class="container post" data-pagefind-body>
     <header class="post-hero">
@@ -185,11 +186,6 @@ const comments = post.data.comments !== false;
     </footer>
   </article>
 </BaseLayout>
-
-{hasMermaid && <script>
-  import { renderMermaid } from "../../scripts/mermaid";
-  renderMermaid();
-</script>}
 
 <script>
   // Copy buttons for code blocks

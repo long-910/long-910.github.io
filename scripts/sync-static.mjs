@@ -16,6 +16,7 @@ import {
 import { join } from "node:path";
 import sharp from "sharp";
 import { CONVERTIBLE, MAX_WIDTH, MIN_BYTES } from "../src/lib/image-variants.mjs";
+import { MANIFEST, REMOTE_DIR } from "../src/lib/remote-assets.mjs";
 
 const ROOT_ITEMS = ["assets", "images", "sec_reference", "CNAME", ".nojekyll"];
 const OUT = "public";
@@ -77,3 +78,47 @@ await Promise.all(
 );
 const mb = (n) => (n / 1024 / 1024).toFixed(1);
 console.log(`[sync-static] webp: ${made} generated (${mb(before)} MB → ${mb(after)} MB), ${skipped} skipped`);
+
+// ---------- External images served locally (src/lib/remote-assets.mjs) ----------
+const REMOTE_CACHE = "node_modules/.cache/remote";
+mkdirSync(REMOTE_CACHE, { recursive: true });
+mkdirSync(`${OUT}/${REMOTE_DIR}`, { recursive: true });
+const urls = new Set();
+for (const m of readFileSync("src/data/certifications.yml", "utf8").matchAll(/^\s*image:\s*(https?:\/\/\S+)/gm))
+  urls.add(m[1]);
+for (const f of readdirSync("_posts")) {
+  const fm = readFileSync(join("_posts", f), "utf8").split(/^---\s*$/m)[1] ?? "";
+  for (const m of fm.matchAll(/^\s*(?:image|path):\s*["']?(https?:\/\/[^\s"']+)/gm)) urls.add(m[1]);
+}
+const EXT = {
+  "image/svg+xml": ".svg",
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+};
+const map = {};
+let fetched = 0;
+await Promise.all(
+  [...urls].map(async (url) => {
+    const base = createHash("sha1").update(url).digest("hex").slice(0, 16);
+    let cached = readdirSync(REMOTE_CACHE).find((n) => n.startsWith(base));
+    if (!cached) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+        const ext = EXT[(res.headers.get("content-type") ?? "").split(";")[0].trim()];
+        if (!res.ok || !ext) throw new Error(`${res.status} ${res.headers.get("content-type")}`);
+        cached = base + ext;
+        writeFileSync(join(REMOTE_CACHE, cached), Buffer.from(await res.arrayBuffer()));
+        fetched++;
+      } catch (e) {
+        console.warn(`[sync-static] could not download ${url} (${e.message}); it stays external`);
+        return;
+      }
+    }
+    copyFileSync(join(REMOTE_CACHE, cached), `${OUT}/${REMOTE_DIR}/${cached}`);
+    map[url] = `/${REMOTE_DIR}/${cached}`;
+  }),
+);
+writeFileSync(MANIFEST, JSON.stringify(map, null, 2));
+console.log(`[sync-static] remote images: ${Object.keys(map).length}/${urls.size} local (${fetched} downloaded)`);
