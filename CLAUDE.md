@@ -35,11 +35,15 @@ bundle install
 
 **Content structure:**
 - `_posts/` — Blog posts, named `YYYY-MM-DD-slug.md`. Posts are written in Markdown with YAML front matter.
-- `_tabs/` — Static pages shown in the sidebar (About, Archives, Categories, Tags, Extensions, Privacy Policy). Files in `_tabs/ja/` are Japanese translations of the same pages.
-- `_layouts/home.html` — Overrides the Chirpy home layout to add a small extensions link above the post list.
+- `_tabs/` — Static pages shown in the sidebar (About, Certifications, Archives, Uses, Categories, Tags, Extensions, Privacy Policy). Sidebar order is controlled by `order:` in each file's front matter.
+- `_layouts/home.html` — Overrides the Chirpy home layout to add small Extensions / Certifications links above the post list.
 - `_includes/footer.html` — Overrides the Chirpy footer to add "Official VS Code Extension Publisher: long-kudo".
 - `_data/contact.yml` — Sidebar social/contact links. `_data/share.yml` — Post share buttons.
+- `_data/certifications.yml` — Certification list (newest first). Rendered by `_includes/certifications.html` on `/certifications/` and the About page. To add a certification, add an entry here (badge images go in `assets/img/certifications/`).
 - `_plugins/posts-lastmod-hook.rb` — Jekyll hook that auto-sets `last_modified_at` from git history for posts with more than one commit.
+- `_plugins/post-compat-hook.rb` — Maps the legacy `img_path` front matter key to `media_subpath`, and sets `mermaid: true` automatically for posts containing a ```` ```mermaid ```` block.
+
+When overriding theme files (`_layouts/`, `_includes/`), start from the same file in the installed gem version (`bundle info --path jekyll-theme-chirpy`) so the override stays in sync after theme upgrades.
 
 **Multilingual support:**
 The extensions page (`_tabs/extensions.md`) contains both English and Japanese content in a single file, toggled client-side via JavaScript. The selected language is persisted in `localStorage` and auto-detected from `navigator.language` on first visit.
@@ -47,7 +51,7 @@ The extensions page (`_tabs/extensions.md`) contains both English and Japanese c
 **Deployment:**
 Pushes to `main` trigger `.github/workflows/pages-deploy.yml`, which builds with `JEKYLL_ENV=production` and deploys to GitHub Pages automatically.
 
-**Theme:** `jekyll-theme-chirpy ~> 6.5`. Static assets (JS/CSS) come from the `assets/lib` git submodule (`cotes2020/chirpy-static-assets`).
+**Theme:** `jekyll-theme-chirpy ~> 7.6`. Static assets (JS/CSS) are loaded from the jsDelivr CDN (self-hosting via the `assets/lib` submodule is disabled).
 
 ## Post Front Matter
 
@@ -59,7 +63,7 @@ title: "Post Title"
 date: 2026-01-01 12:00:00 +0900
 categories: [Category]
 tags: [tag1, tag2]
-img_path: /assets/img/screenshots  # optional image base path
+media_subpath: /assets/img/screenshots  # optional image base path (Chirpy 7; `img_path` is still accepted)
 image:
   path: image.png
   alt: description

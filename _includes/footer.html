@@ -30,7 +30,7 @@
 
   <p>
     VS Code Extension Publisher:
-    <a href="/extensions/" rel="noopener">long-kudo</a>
+    <a href="{{ '/extensions/' | relative_url }}" rel="noopener">long-kudo</a>
   </p>
 
   <p>
@@ -39,7 +39,14 @@
     {%- endcapture -%}
 
     {%- capture _theme -%}
-      <a href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener">Chirpy</a>
+      <a
+        data-bs-toggle="tooltip"
+        data-bs-placement="top"
+        title="v{{ theme.version }}"
+        href="https://github.com/cotes2020/jekyll-theme-chirpy"
+        target="_blank"
+        rel="noopener"
+      >Chirpy</a>
     {%- endcapture -%}
 
     {{ site.data.locales[include.lang].meta | replace: ':PLATFORM', _platform | replace: ':THEME', _theme }}

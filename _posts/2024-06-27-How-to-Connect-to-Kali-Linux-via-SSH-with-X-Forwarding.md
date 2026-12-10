@@ -6,7 +6,7 @@ category: [Linux]
 author: 
 tags: [Linux, SSH]
 summary: 
-img_path: /assets/img/screenshots
+media_subpath: /assets/img/screenshots
 image:
   path: Xquartz.png
   width: 100%

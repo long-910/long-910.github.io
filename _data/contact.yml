@@ -26,3 +26,11 @@
 #- type: stack-overflow
 #  icon: "fab fa-stack-overflow"
 #  url: "" # Fill with your stackoverflow homepage
+
+- type: zenn
+  icon: "fas fa-pen-nib"
+  url: "https://zenn.dev/long910"
+
+- type: sponsor
+  icon: "fas fa-heart"
+  url: "https://github.com/sponsors/long-910"
