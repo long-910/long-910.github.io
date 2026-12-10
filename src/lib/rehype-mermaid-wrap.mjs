@@ -17,7 +17,7 @@ export function rehypeMermaidWrap() {
       parent.children[i] = {
         type: "element",
         tagName: "div",
-        properties: { className: ["mermaid"], role: "img", ariaLabel: n.properties.ariaRoledescription ?? "diagram" },
+        properties: { className: ["mermaid"] },
         children: [n],
       };
     });

@@ -1,0 +1,7 @@
+# zizmor (GitHub Actions static analysis) configuration.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub's own actions are pinned to a major version and updated by Dependabot.
+        "actions/*": ref-pin

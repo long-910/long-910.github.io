@@ -17,10 +17,10 @@ const isCurrent = (href: string) =>
     <a class="logo" href="/">
       910<span>.jp</span>
     </a>
-    <button class="search-btn" type="button" data-open-search aria-label="サイト内検索">
+    <button class="search-btn" type="button" data-open-search aria-keyshortcuts="Control+K Meta+K">
       <Icon name="search" />
       <span class="label-long">記事・タグを検索…</span>
-      <kbd>⌘K</kbd>
+      <kbd aria-hidden="true">⌘K</kbd>
     </button>
     <nav class="site-nav" id="site-nav" aria-label="メイン">
       {NAV.map((n) => (

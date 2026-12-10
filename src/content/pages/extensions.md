@@ -1,15 +1,15 @@
 ---
 title: VS Code Extensions
-description: VS Code extensions by long-kudo — Claude Status and View Charset.
+description: VS Code extensions by long-kudo — Claude Status, BinSleuth and View Charset.
 ---
 
-<div id="lang-switch" style="margin-bottom:1.5rem">
-  <button id="btn-en" onclick="switchLang('en')" style="margin-right:.5rem;padding:.3rem .8rem;border-radius:4px;border:2px solid;cursor:pointer">🇺🇸 English</button>
-  <button id="btn-ja" onclick="switchLang('ja')" style="margin-right:.5rem;padding:.3rem .8rem;border-radius:4px;border:1px solid;cursor:pointer">🇯🇵 日本語</button>
-  <button id="btn-zh" onclick="switchLang('zh')" style="padding:.3rem .8rem;border-radius:4px;border:1px solid;cursor:pointer">🇨🇳 中文</button>
+<div class="lang-switch" data-storage-key="extLang" role="group" aria-label="Language">
+  <button type="button" data-lang="en">🇺🇸 English</button>
+  <button type="button" data-lang="ja">🇯🇵 日本語</button>
+  <button type="button" data-lang="zh">🇨🇳 中文</button>
 </div>
 
-<div id="content-en" class="lang-content" markdown="1">
+<div id="content-en" class="lang-content" data-lang="en">
 
 This is the official website of VS Code publisher **long-kudo**.
 
@@ -24,14 +24,10 @@ This is the official website of VS Code publisher **long-kudo**.
 **VSCode Claude Status** displays your Claude AI session status directly in the VS Code status bar, so you can monitor your connection state without leaving the editor.
 
 <img src="/assets/img/extensions/claude-status-webview.png"
-     alt="VSCode Claude Status — WebView panel showing Claude session details"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:1rem 0 .5rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — WebView panel showing Claude session details">
 
 <img src="/assets/img/extensions/claude-status-statusbar.png"
-     alt="VSCode Claude Status — Claude session status shown in the VS Code status bar"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:.5rem 0 1rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — Claude session status shown in the VS Code status bar">
 
 ### Features
 
@@ -106,7 +102,7 @@ This is the official website of VS Code publisher **long-kudo**.
 
 </div>
 
-<div id="content-ja" class="lang-content" style="display:none" markdown="1">
+<div id="content-ja" class="lang-content" data-lang="ja" hidden>
 
 本サイト（https://910.jp）は、VS Code publisher **long-kudo** の公式サイトです。
 
@@ -121,14 +117,10 @@ This is the official website of VS Code publisher **long-kudo**.
 **VSCode Claude Status** は、Claude AI のセッション状態を VS Code のステータスバーに表示する軽量拡張機能です。エディタを離れることなく、Claude の接続状態をリアルタイムで確認できます。
 
 <img src="/assets/img/extensions/claude-status-webview.png"
-     alt="VSCode Claude Status — Claude セッション詳細を表示する WebView パネル"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:1rem 0 .5rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — Claude セッション詳細を表示する WebView パネル">
 
 <img src="/assets/img/extensions/claude-status-statusbar.png"
-     alt="VSCode Claude Status — VS Code ステータスバーに Claude の状態を表示"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:.5rem 0 1rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — VS Code ステータスバーに Claude の状態を表示">
 
 ### 主な機能
 
@@ -203,7 +195,7 @@ This is the official website of VS Code publisher **long-kudo**.
 
 </div>
 
-<div id="content-zh" class="lang-content" style="display:none" markdown="1">
+<div id="content-zh" class="lang-content" data-lang="zh" hidden>
 
 本网站（https://910.jp）是 VS Code 发布者 **long-kudo** 的官方网站。
 
@@ -218,14 +210,10 @@ This is the official website of VS Code publisher **long-kudo**.
 **VSCode Claude Status** 可直接在 VS Code 状态栏中显示 Claude AI 的会话状态，让您无需离开编辑器即可实时监控连接状态。
 
 <img src="/assets/img/extensions/claude-status-webview.png"
-     alt="VSCode Claude Status — 显示 Claude 会话详情的 WebView 面板"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:1rem 0 .5rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — 显示 Claude 会话详情的 WebView 面板">
 
 <img src="/assets/img/extensions/claude-status-statusbar.png"
-     alt="VSCode Claude Status — VS Code 状态栏中显示的 Claude 状态"
-     style="max-width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:.5rem 0 1rem"
-     onerror="this.style.display='none'">
+     alt="VSCode Claude Status — VS Code 状态栏中显示的 Claude 状态">
 
 ### 主要功能
 
@@ -300,26 +288,3 @@ This is the official website of VS Code publisher **long-kudo**.
 
 </div>
 
-<script>
-var LANGS = ['en', 'ja', 'zh'];
-function switchLang(lang) {
-  LANGS.forEach(function(l) {
-    document.getElementById('content-' + l).style.display = 'none';
-    var btn = document.getElementById('btn-' + l);
-    btn.style.borderWidth = '1px';
-    btn.style.fontWeight  = 'normal';
-  });
-  document.getElementById('content-' + lang).style.display = 'block';
-  var active = document.getElementById('btn-' + lang);
-  active.style.borderWidth = '2px';
-  active.style.fontWeight  = 'bold';
-  try { localStorage.setItem('extLang', lang); } catch(e) {}
-}
-(function() {
-  var saved = '';
-  try { saved = localStorage.getItem('extLang'); } catch(e) {}
-  var nav = (navigator.language || '').toLowerCase();
-  var detected = nav.startsWith('zh') ? 'zh' : nav.startsWith('ja') ? 'ja' : 'en';
-  switchLang(saved || detected);
-})();
-</script>

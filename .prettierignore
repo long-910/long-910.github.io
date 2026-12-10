@@ -12,3 +12,6 @@ sec_reference
 static/sw*.js
 # Prose pages keep their hand formatting
 src/content/pages
+test-results
+playwright-report
+.lighthouseci

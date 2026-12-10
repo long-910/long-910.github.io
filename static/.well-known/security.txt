@@ -1,0 +1,6 @@
+# Security issues on 910.jp or in this site's repository
+Contact: https://github.com/long-910/long-910.github.io/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: ja, en
+Canonical: https://910.jp/.well-known/security.txt
+Policy: https://github.com/long-910/long-910.github.io/security/policy

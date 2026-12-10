@@ -23,17 +23,59 @@ const title = page.data.title ?? page.id;
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // EN / JA / ZH toggle for pages that have a .lang-switch (extensions, privacy policy).
+  const sw = document.querySelector<HTMLElement>(".lang-switch");
+  if (sw) {
+    const key = sw.dataset.storageKey ?? "pageLang";
+    const buttons = [...sw.querySelectorAll<HTMLButtonElement>("button[data-lang]")];
+    const sections = [...document.querySelectorAll<HTMLElement>(".lang-content[data-lang]")];
+    const show = (lang: string) => {
+      sections.forEach((s) => (s.hidden = s.dataset.lang !== lang));
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      try {
+        localStorage.setItem(key, lang);
+      } catch {
+        /* storage unavailable */
+      }
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.lang!)));
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(key);
+    } catch {
+      /* storage unavailable */
+    }
+    const nav = navigator.language.toLowerCase();
+    const langs = buttons.map((b) => b.dataset.lang);
+    show(saved && langs.includes(saved) ? saved : nav.startsWith("zh") ? "zh" : nav.startsWith("ja") ? "ja" : "en");
+  }
+</script>
+
 <style>
   .md-page {
     max-width: 860px;
   }
-  .md-page :global(#lang-switch button) {
+  .md-page :global(.lang-switch) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .md-page :global(.lang-switch button) {
     font: inherit;
     font-size: 14px;
-    color: var(--fg) !important;
-    background: var(--surface) !important;
-    border-color: var(--border-strong) !important;
-    border-radius: 999px !important;
-    padding: 0.35rem 0.95rem !important;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 0.35rem 0.95rem;
+    cursor: pointer;
+  }
+  .md-page :global(.lang-switch button[aria-pressed="true"]) {
+    color: var(--fg);
+    font-weight: 700;
+    border-color: var(--accent);
   }
 </style>

@@ -5,7 +5,19 @@ import astro from "eslint-plugin-astro";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["dist/", "public/", ".astro/", "node_modules/", "static/", "sec_reference/"] },
+  {
+    ignores: [
+      "dist/",
+      "public/",
+      ".astro/",
+      "node_modules/",
+      "static/",
+      "sec_reference/",
+      "test-results/",
+      "playwright-report/",
+      ".lighthouseci/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

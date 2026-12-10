@@ -20,3 +20,8 @@ _site
 # Misc
 .DS_Store
 .specstory/*
+
+# Test output
+test-results
+playwright-report
+.lighthouseci

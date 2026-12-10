@@ -21,9 +21,20 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid", "math"] },
     shikiConfig: {
-      themes: { light: "github-light", dark: "github-dark" },
+      themes: { light: "github-light-default", dark: "github-dark-default" },
       defaultColor: false,
       wrap: false,
+      transformers: [
+        {
+          // github-light-default comments (#6E7781) are below WCAG AA contrast on the code background.
+          name: "comment-contrast",
+          span(node) {
+            const style = node.properties?.style;
+            if (typeof style === "string")
+              node.properties.style = style.replace("--shiki-light:#6E7781", "--shiki-light:#57606A");
+          },
+        },
+      ],
       langAlias: { env: "dotenv", console: "shellsession", terminal: "shellsession", sh: "bash", zsh: "bash" },
     },
     processor: unified({
