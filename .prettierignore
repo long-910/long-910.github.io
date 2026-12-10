@@ -1,0 +1,14 @@
+# Generated / vendored
+dist
+public
+.astro
+node_modules
+package-lock.json
+# Content: posts are written in the Zenn repository and synced here
+_posts
+images
+assets
+sec_reference
+static/sw*.js
+# Prose pages keep their hand formatting
+src/content/pages

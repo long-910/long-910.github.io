@@ -1,12 +1,17 @@
 ---
 import { CERTS } from "../lib/certs";
 ---
+
 <div class="cert-grid">
   {CERTS.map((c) => (
     <div class="card cert">
-      <div class="badge"><img src={c.image} alt={c.short ?? c.name} loading="lazy" /></div>
+      <div class="badge">
+        <img src={c.image} alt={c.short ?? c.name} loading="lazy" />
+      </div>
       <b>{c.name}</b>
-      <span class="meta">{c.issuer} · {c.date.replace("-", ".")}</span>
+      <span class="meta">
+        {c.issuer} · {c.date.replace("-", ".")}
+      </span>
       {c.category && <span class="chip">{c.category}</span>}
       {c.credit && <span class="credit">{c.credit}</span>}
     </div>

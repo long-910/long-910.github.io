@@ -11,14 +11,22 @@ const { page } = Astro.props;
 const { Content } = await render(page);
 const title = page.data.title ?? page.id;
 ---
+
 <BaseLayout title={title} description={page.data.description ?? undefined}>
   <div class="container md-page">
-    <div class="page-head"><h1>{title}</h1>{page.data.description && <p>{page.data.description}</p>}</div>
-    <div class="prose"><Content /></div>
+    <div class="page-head">
+      <h1>{title}</h1>
+      {page.data.description && <p>{page.data.description}</p>}
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
   </div>
 </BaseLayout>
 <style>
-  .md-page { max-width: 860px; }
+  .md-page {
+    max-width: 860px;
+  }
   .md-page :global(#lang-switch button) {
     font: inherit;
     font-size: 14px;

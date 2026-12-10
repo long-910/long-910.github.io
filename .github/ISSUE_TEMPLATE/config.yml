@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: VS Code 拡張機能の不具合 / VS Code extension issues
+    url: https://910.jp/extensions/
+    about: 各拡張機能のリポジトリで報告してください / Please report on each extension's repository
+  - name: セキュリティ上の問題 / Security issues
+    url: https://github.com/long-910/long-910.github.io/security/advisories/new
+    about: 公開 Issue ではなく非公開で報告してください / Please report privately, not in a public issue

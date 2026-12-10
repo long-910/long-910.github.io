@@ -25,17 +25,33 @@ export const LINKS = [
 export const STACK = ["Rust", "C++", "TypeScript", "Python", "RTOS", "Arm"];
 
 export const EXTENSIONS = [
-  { id: "vscode-claude-status", name: "Claude Status", desc: "Claude Code のトークン使用量とコストをステータスバーに表示" },
-  { id: "vscode-binsleuth", name: "BinSleuth", desc: "セクションマップ・エントロピー・セキュリティフラグを VS Code で" },
+  {
+    id: "vscode-claude-status",
+    name: "Claude Status",
+    desc: "Claude Code のトークン使用量とコストをステータスバーに表示",
+  },
+  {
+    id: "vscode-binsleuth",
+    name: "BinSleuth",
+    desc: "セクションマップ・エントロピー・セキュリティフラグを VS Code で",
+  },
   { id: "vscode-view-charset", name: "View Charset", desc: "ワークスペース内の全ファイルの文字コードを一覧表示" },
 ];
 
 export const PROJECTS = [
-  { name: "vscode-claude-status", desc: "Claude Code のトークン使用量とコストを VS Code ステータスバーに表示", lang: "TypeScript" },
+  {
+    name: "vscode-claude-status",
+    desc: "Claude Code のトークン使用量とコストを VS Code ステータスバーに表示",
+    lang: "TypeScript",
+  },
   { name: "tmux-claude-status", desc: "Claude Code のトークン使用量を tmux ステータスバーに表示", lang: "Python" },
   { name: "BinSleuth", desc: "Rust 製の静的バイナリ解析ツール（ハードニング確認・エントロピー解析）", lang: "Rust" },
   { name: "vscode-binsleuth", desc: "BinSleuth の解析結果を VS Code 上で可視化", lang: "TypeScript" },
-  { name: "vscode-htb-companion", desc: "Hack The Box を VS Code で。マシン・メモ・フラグ・AI ヒント", lang: "TypeScript" },
+  {
+    name: "vscode-htb-companion",
+    desc: "Hack The Box を VS Code で。マシン・メモ・フラグ・AI ヒント",
+    lang: "TypeScript",
+  },
   { name: "vscode-view-charset", desc: "ワークスペース内ファイルの文字コードを表示", lang: "TypeScript" },
 ];
 

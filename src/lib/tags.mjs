@@ -34,6 +34,12 @@ export function normalizeTags(tags) {
 /** Old tag URL → new tag URL, for every alias. Slugs follow slugify() in posts.ts. */
 /** @returns {Record<string, string>} */
 export function tagRedirects() {
-  const slug = (/** @type {string} */ s) => s.toLowerCase().replace(/[^\p{L}\p{N}._~!$&'()+,;=@]+/gu, "-").replace(/^-+|-+$/g, "");
-  return Object.fromEntries(Object.entries(TAG_ALIASES).map(([from, to]) => [`/tags/${slug(from)}/`, `/tags/${slug(to)}/`]));
+  const slug = (/** @type {string} */ s) =>
+    s
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}._~!$&'()+,;=@]+/gu, "-")
+      .replace(/^-+|-+$/g, "");
+  return Object.fromEntries(
+    Object.entries(TAG_ALIASES).map(([from, to]) => [`/tags/${slug(from)}/`, `/tags/${slug(to)}/`]),
+  );
 }

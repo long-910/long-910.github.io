@@ -14,12 +14,21 @@ interface Props {
   modifiedTime?: Date;
   noindex?: boolean;
 }
-const { title, description = SITE.description, image = SITE.avatar, type = "website", publishedTime, modifiedTime, noindex } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  image = SITE.avatar,
+  type = "website",
+  publishedTime,
+  modifiedTime,
+  noindex,
+} = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} — ${SITE.domain}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 const isProd = import.meta.env.PROD;
 ---
+
 <!doctype html>
 <html lang={SITE.lang} data-theme="dark">
   <head>
@@ -55,7 +64,11 @@ const isProd = import.meta.env.PROD;
     <script is:inline>
       (() => {
         let t = null;
-        try { t = localStorage.getItem("theme"); } catch {}
+        try {
+          t = localStorage.getItem("theme");
+        } catch {
+          /* storage unavailable */
+        }
         if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         document.documentElement.dataset.theme = t;
       })();
@@ -65,7 +78,11 @@ const isProd = import.meta.env.PROD;
         <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalytics}`}></script>
         <script is:inline define:vars={{ id: SITE.googleAnalytics }}>
           window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
+          // gtag.js requires the `arguments` object
+          function gtag() {
+            // eslint-disable-next-line prefer-rest-params
+            dataLayer.push(arguments);
+          }
           gtag("js", new Date());
           gtag("config", id);
         </script>
@@ -74,7 +91,9 @@ const isProd = import.meta.env.PROD;
     <slot name="head" />
   </head>
   <body>
-    <a class="visually-hidden" href="#main">本文へスキップ</a>
+    <a class="visually-hidden" href="#main">
+      本文へスキップ
+    </a>
     <Header />
     <main id="main">
       <slot />

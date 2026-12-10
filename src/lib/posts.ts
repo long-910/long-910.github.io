@@ -28,14 +28,77 @@ const THEMES: Record<string, Theme> = {
   ai: { key: "ai", label: "AI × DEV", from: "#f97316", to: "#db2777", ink: "#ffffff", accent: "#fde68a" },
   security: { key: "security", label: "SECURITY", from: "#0b0f14", to: "#14532d", ink: "#d1fae5", accent: "#9fef00" },
   tools: { key: "tools", label: "DEV TOOLS", from: "#1e3a8a", to: "#0891b2", ink: "#ffffff", accent: "#a5f3fc" },
-  embedded: { key: "embedded", label: "LINUX / EMBEDDED", from: "#334155", to: "#64748b", ink: "#ffffff", accent: "#e2e8f0" },
+  embedded: {
+    key: "embedded",
+    label: "LINUX / EMBEDDED",
+    from: "#334155",
+    to: "#64748b",
+    ink: "#ffffff",
+    accent: "#e2e8f0",
+  },
   life: { key: "life", label: "BLOG", from: "#7c3aed", to: "#c026d3", ink: "#ffffff", accent: "#f5d0fe" },
 };
 
 const RULES: [string, string[]][] = [
-  ["security", ["security", "pentest", "pentesting", "owasp", "cve", "redteam", "soc", "hashcat", "johntheripper", "sqlmap", "password", "zerotrust", "cybersecurity", "ethical-hacking", "脆弱性", "promptinjection", "kalilinux", "parrotos", "privacy", "flipper", "binary", "reporting"]],
-  ["ai", ["ai", "claude", "claudecode", "llm", "localllm", "lmstudio", "mcp", "cursor", "codex", "gemini", "anthropic", "aiagent", "aieditor", "githubcopilot", "vibecoding", "生成ai", "画像生成", "opencode", "trae", "agentteams", "backgroundagents", "コード生成", "gguf"]],
-  ["embedded", ["linux", "ubuntu", "c", "hardware", "ssh", "wsl", "unix", "virtualization", "utm", "3dprinter", "openscad"]],
+  [
+    "security",
+    [
+      "security",
+      "pentest",
+      "pentesting",
+      "owasp",
+      "cve",
+      "redteam",
+      "soc",
+      "hashcat",
+      "johntheripper",
+      "sqlmap",
+      "password",
+      "zerotrust",
+      "cybersecurity",
+      "ethical-hacking",
+      "脆弱性",
+      "promptinjection",
+      "kalilinux",
+      "parrotos",
+      "privacy",
+      "flipper",
+      "binary",
+      "reporting",
+    ],
+  ],
+  [
+    "ai",
+    [
+      "ai",
+      "claude",
+      "claudecode",
+      "llm",
+      "localllm",
+      "lmstudio",
+      "mcp",
+      "cursor",
+      "codex",
+      "gemini",
+      "anthropic",
+      "aiagent",
+      "aieditor",
+      "githubcopilot",
+      "vibecoding",
+      "生成ai",
+      "画像生成",
+      "opencode",
+      "trae",
+      "agentteams",
+      "backgroundagents",
+      "コード生成",
+      "gguf",
+    ],
+  ],
+  [
+    "embedded",
+    ["linux", "ubuntu", "c", "hardware", "ssh", "wsl", "unix", "virtualization", "utm", "3dprinter", "openscad"],
+  ],
   ["life", ["cafe", "photo", "motivation", "blog", "profile", "uses"]],
 ];
 
@@ -79,8 +142,11 @@ export function excerpt(p: Post, len = 120): string {
 /** Rough reading time: ~500 Japanese chars or ~200 English words per minute. */
 export function readingMinutes(p: Post): number {
   const t = plainText(p.body);
-  const cjk = (t.match(/[　-鿿＀-￯]/g) || []).length;
-  const words = t.replace(/[　-鿿＀-￯]/g, " ").split(/\s+/).filter(Boolean).length;
+  const cjk = (t.match(/[\u3000-\u9fff\uff00-\uffef]/g) || []).length;
+  const words = t
+    .replace(/[\u3000-\u9fff\uff00-\uffef]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(cjk / 500 + words / 200));
 }
 
@@ -89,7 +155,7 @@ export function customImage(p: Post): { src: string; alt: string } | null {
   const img = p.data.image;
   if (!img) return null;
   const path = typeof img === "string" ? img : img.path;
-  const alt = typeof img === "string" ? p.data.title : (img.alt as string | undefined) ?? p.data.title;
+  const alt = typeof img === "string" ? p.data.title : ((img.alt as string | undefined) ?? p.data.title);
   if (!path || /logo-only\.svg$/.test(path)) return null;
   if (/^(https?:)?\/\//.test(path) || path.startsWith("/")) return { src: path, alt };
   const base = p.data.mediaSubpath ?? "";
@@ -98,12 +164,18 @@ export function customImage(p: Post): { src: string; alt: string } | null {
 
 const JST = "Asia/Tokyo";
 export function fmtDate(d: Date, style: "dot" | "iso" | "md" = "dot"): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: JST, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: JST,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
   if (style === "iso") return parts;
   if (style === "md") return parts.slice(5).replace("-", ".");
   return parts.replaceAll("-", ".");
 }
-export const yearOf = (d: Date) => Number(new Intl.DateTimeFormat("en-CA", { timeZone: JST, year: "numeric" }).format(d));
+export const yearOf = (d: Date) =>
+  Number(new Intl.DateTimeFormat("en-CA", { timeZone: JST, year: "numeric" }).format(d));
 
 export function countBy(values: string[]): { name: string; count: number }[] {
   const map = new Map<string, { name: string; count: number }>();

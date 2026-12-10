@@ -1,0 +1,23 @@
+name: 不具合の報告 / Bug report
+description: 表示崩れ、リンク切れ、記事の誤りなど / Broken layout, links or content
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: ページの URL / Page URL
+      placeholder: https://910.jp/posts/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 内容 / What happened
+      description: 期待した表示と実際の表示 / Expected vs. actual
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: ブラウザ・端末 / Browser and device
+      placeholder: Chrome 140 / macOS, Safari / iPhone

@@ -35,9 +35,7 @@ const posts = defineCollection({
       categories: stringList,
       category: stringList,
       tags: stringList,
-      image: z
-        .union([z.string(), z.looseObject({ path: z.string(), alt: z.string().optional() })])
-        .optional(),
+      image: z.union([z.string(), z.looseObject({ path: z.string(), alt: z.string().optional() })]).optional(),
       media_subpath: z.string().nullish(),
       img_path: z.string().nullish(),
       pin: z.boolean().nullish(),

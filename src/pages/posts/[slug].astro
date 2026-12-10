@@ -4,7 +4,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Cover from "../../components/Cover.astro";
 import Icon from "../../components/Icon.astro";
 import PostRow from "../../components/PostRow.astro";
-import { getPosts, postUrl, themeOf, fmtDate, readingMinutes, tagUrl, categoryUrl, excerpt, type Post } from "../../lib/posts";
+import {
+  getPosts,
+  postUrl,
+  themeOf,
+  fmtDate,
+  readingMinutes,
+  tagUrl,
+  categoryUrl,
+  excerpt,
+  type Post,
+} from "../../lib/posts";
 import { lastModified } from "../../lib/git";
 import { SITE } from "../../data/profile";
 
@@ -16,7 +26,12 @@ export async function getStaticPaths() {
   }));
 }
 
-interface Props { post: Post; newer?: Post; older?: Post; all: Post[] }
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+  all: Post[];
+}
 const { post, newer, older, all } = Astro.props;
 const { Content, headings } = await render(post);
 const theme = themeOf(post);
@@ -39,6 +54,7 @@ const related = all
   .map((x) => x.p);
 const comments = post.data.comments !== false;
 ---
+
 <BaseLayout
   title={post.data.title}
   description={excerpt(post, 140)}
@@ -54,12 +70,22 @@ const comments = post.data.comments !== false;
         <div class="hero-meta mono" data-pagefind-ignore>
           <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
           {showUpdated && <span>更新 {fmtDate(updated!)}</span>}
-          <span><Icon name="clock" class="icon sm" /> {readingMinutes(post)} min read</span>
+          <span>
+            <Icon name="clock" class="icon sm" /> {readingMinutes(post)} min read
+          </span>
         </div>
       </Cover>
       <div class="post-taxo" data-pagefind-ignore>
-        {post.data.categories.map((c) => <a class="chip" href={categoryUrl(c)}>{c}</a>)}
-        {post.data.tags.map((t) => <a class="chip" href={tagUrl(t)}>#{t}</a>)}
+        {post.data.categories.map((c) => (
+          <a class="chip" href={categoryUrl(c)}>
+            {c}
+          </a>
+        ))}
+        {post.data.tags.map((t) => (
+          <a class="chip" href={tagUrl(t)}>
+            #{t}
+          </a>
+        ))}
       </div>
     </header>
 
@@ -71,7 +97,11 @@ const comments = post.data.comments !== false;
         <aside class="toc" aria-label="目次" data-pagefind-ignore>
           <div class="eyebrow">目次</div>
           <ol>
-            {toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
           </ol>
         </aside>
       )}
@@ -80,21 +110,69 @@ const comments = post.data.comments !== false;
     <footer class="post-foot" data-pagefind-ignore>
       <div class="share">
         <span class="eyebrow">Share</span>
-        <a class="icon-btn" href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener" aria-label="X でシェア"><Icon name="x" /></a>
-        <a class="icon-btn" href={`https://bsky.app/intent/compose?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener" aria-label="Bluesky でシェア"><Icon name="bluesky" /></a>
-        <a class="icon-btn" href={`https://b.hatena.ne.jp/entry/s/${url.replace(/^https:\/\//, "")}`} target="_blank" rel="noopener" aria-label="はてなブックマーク"><Icon name="hatena" /></a>
-        <button class="icon-btn" type="button" data-copy-url={url} aria-label="URL をコピー"><Icon name="link" /></button>
+        <a
+          class="icon-btn"
+          href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+          target="_blank"
+          rel="noopener"
+          aria-label="X でシェア"
+        >
+          <Icon name="x" />
+        </a>
+        <a
+          class="icon-btn"
+          href={`https://bsky.app/intent/compose?text=${shareText}%20${shareUrl}`}
+          target="_blank"
+          rel="noopener"
+          aria-label="Bluesky でシェア"
+        >
+          <Icon name="bluesky" />
+        </a>
+        <a
+          class="icon-btn"
+          href={`https://b.hatena.ne.jp/entry/s/${url.replace(/^https:\/\//, "")}`}
+          target="_blank"
+          rel="noopener"
+          aria-label="はてなブックマーク"
+        >
+          <Icon name="hatena" />
+        </a>
+        <button class="icon-btn" type="button" data-copy-url={url} aria-label="URL をコピー">
+          <Icon name="link" />
+        </button>
       </div>
 
       <nav class="post-nav" aria-label="前後の記事">
-        {older ? <a class="card" href={postUrl(older)}><span class="eyebrow"><Icon name="back" class="icon sm" /> 前の記事</span><b>{older.data.title}</b></a> : <span />}
-        {newer ? <a class="card next" href={postUrl(newer)}><span class="eyebrow">次の記事 <Icon name="arrow" class="icon sm" /></span><b>{newer.data.title}</b></a> : <span />}
+        {older ? (
+          <a class="card" href={postUrl(older)}>
+            <span class="eyebrow">
+              <Icon name="back" class="icon sm" /> 前の記事
+            </span>
+            <b>{older.data.title}</b>
+          </a>
+        ) : (
+          <span />
+        )}
+        {newer ? (
+          <a class="card next" href={postUrl(newer)}>
+            <span class="eyebrow">
+              次の記事 <Icon name="arrow" class="icon sm" />
+            </span>
+            <b>{newer.data.title}</b>
+          </a>
+        ) : (
+          <span />
+        )}
       </nav>
 
       {related.length > 0 && (
         <section>
           <h2 class="section-title">関連記事</h2>
-          <div class="post-list">{related.map((p) => <PostRow post={p} />)}</div>
+          <div class="post-list">
+            {related.map((p) => (
+              <PostRow post={p} />
+            ))}
+          </div>
         </section>
       )}
 
@@ -108,12 +186,10 @@ const comments = post.data.comments !== false;
   </article>
 </BaseLayout>
 
-{hasMermaid && (
-  <script>
-    import { renderMermaid } from "../../scripts/mermaid";
-    renderMermaid();
-  </script>
-)}
+{hasMermaid && <script>
+  import { renderMermaid } from "../../scripts/mermaid";
+  renderMermaid();
+</script>}
 
 <script>
   // Copy buttons for code blocks
@@ -141,7 +217,9 @@ const comments = post.data.comments !== false;
 
   // TOC: highlight the current section
   const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>(".toc a").forEach((a) => links.set(decodeURIComponent(a.hash.slice(1)), a));
+  document
+    .querySelectorAll<HTMLAnchorElement>(".toc a")
+    .forEach((a) => links.set(decodeURIComponent(a.hash.slice(1)), a));
   if (links.size) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -153,7 +231,10 @@ const comments = post.data.comments !== false;
       },
       { rootMargin: "-80px 0px -70% 0px" },
     );
-    links.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
+    links.forEach((_, id) => {
+      const h = document.getElementById(id);
+      if (h) io.observe(h);
+    });
   }
 
   // utterances comments (lazy, follows the site theme)
@@ -170,9 +251,19 @@ const comments = post.data.comments !== false;
       s.setAttribute("theme", theme());
       box.append(s);
     };
-    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: "400px" }).observe(box);
+    new IntersectionObserver(
+      (es, o) => {
+        if (es.some((e) => e.isIntersecting)) {
+          o.disconnect();
+          load();
+        }
+      },
+      { rootMargin: "400px" },
+    ).observe(box);
     document.addEventListener("themechange", () => {
-      box.querySelector<HTMLIFrameElement>("iframe")?.contentWindow?.postMessage({ type: "set-theme", theme: theme() }, "https://utteranc.es");
+      box
+        .querySelector<HTMLIFrameElement>("iframe")
+        ?.contentWindow?.postMessage({ type: "set-theme", theme: theme() }, "https://utteranc.es");
     });
   }
 </script>

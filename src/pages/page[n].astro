@@ -7,6 +7,7 @@ export async function getStaticPaths() {
   return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { n: String(i + 2) } }));
 }
 ---
+
 <!doctype html>
 <html lang="ja">
   <head>
@@ -16,5 +17,7 @@ export async function getStaticPaths() {
     <link rel="canonical" href="https://910.jp/archives/" />
     <meta http-equiv="refresh" content="0; url=/archives/" />
   </head>
-  <body><a href="/archives/">記事一覧へ移動</a></body>
+  <body>
+    <a href="/archives/">記事一覧へ移動</a>
+  </body>
 </html>

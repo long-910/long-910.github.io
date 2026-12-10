@@ -4,18 +4,31 @@ import CertGrid from "../components/CertGrid.astro";
 import { getHtbStats } from "../lib/htb";
 const htb = await getHtbStats();
 ---
-<BaseLayout title="Certifications" description="保有資格 — C|EH Master, C|EH, Google Cybersecurity, GitHub Copilot (GH-300), HSK 6級">
+
+<BaseLayout
+  title="Certifications"
+  description="保有資格 — C|EH Master, C|EH, Google Cybersecurity, GitHub Copilot (GH-300), HSK 6級"
+>
   <div class="container">
-    <div class="page-head"><span class="eyebrow">Credentials</span><h1>Certifications</h1><p>保有している資格・認定。</p></div>
+    <div class="page-head">
+      <span class="eyebrow">Credentials</span>
+      <h1>Certifications</h1>
+      <p>保有している資格・認定。</p>
+    </div>
     <CertGrid />
     <h2 class="section-title">Security / CTF</h2>
     <a class="card htb" href="https://app.hackthebox.com/users/698457" target="_blank" rel="noopener">
       <div>
         <span class="eyebrow">HackTheBox · 910long</span>
         <div class="rank mono">{htb.rank}</div>
-        <div class="mono sub">Global {htb.global} · Owns {htb.userOwns} user / {htb.systemOwns} system</div>
+        <div class="mono sub">
+          Global {htb.global} · Owns {htb.userOwns} user / {htb.systemOwns} system
+        </div>
       </div>
-      <p>HackTheBox でオフェンシブセキュリティを練習中。Writeup は <span class="hl">vscode-htb-companion</span> で管理しています。</p>
+      <p>
+        HackTheBox でオフェンシブセキュリティを練習中。Writeup は <span class="hl">vscode-htb-companion</span>{" "}
+        で管理しています。
+      </p>
     </a>
   </div>
 </BaseLayout>
@@ -28,11 +41,33 @@ const htb = await getHtbStats();
     padding: 24px 28px;
     background: linear-gradient(135deg, color-mix(in srgb, #111927 70%, var(--surface)), var(--surface));
   }
-  :root[data-theme="light"] .htb { background: var(--surface); }
-  .htb:hover { border-color: var(--border-strong); }
-  .rank { font-size: 40px; font-weight: 800; color: var(--htb); line-height: 1.2; }
-  .sub { font-size: 12.5px; color: var(--faint); }
-  .htb p { margin: 0; color: var(--muted); }
-  .hl { color: var(--fg-strong); }
-  @media (max-width: 640px) { .htb { grid-template-columns: 1fr; gap: 12px; } }
+  :root[data-theme="light"] .htb {
+    background: var(--surface);
+  }
+  .htb:hover {
+    border-color: var(--border-strong);
+  }
+  .rank {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--htb);
+    line-height: 1.2;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  .htb p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .hl {
+    color: var(--fg-strong);
+  }
+  @media (max-width: 640px) {
+    .htb {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
 </style>

@@ -1,6 +1,10 @@
 // Render ```mermaid code blocks (excluded from Shiki) as diagrams on the client.
 export async function renderMermaid() {
-  const blocks = [...document.querySelectorAll<HTMLElement>('#post-content pre[data-language="mermaid"], #post-content pre.mermaid, #post-content code.language-mermaid')];
+  const blocks = [
+    ...document.querySelectorAll<HTMLElement>(
+      '#post-content pre[data-language="mermaid"], #post-content pre.mermaid, #post-content code.language-mermaid',
+    ),
+  ];
   if (!blocks.length) return;
   const { default: mermaid } = await import("mermaid");
   mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict" });
