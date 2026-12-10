@@ -18,7 +18,8 @@ import sharp from "sharp";
 import { CONVERTIBLE, MAX_WIDTH, MIN_BYTES } from "../src/lib/image-variants.mjs";
 import { MANIFEST, REMOTE_DIR } from "../src/lib/remote-assets.mjs";
 
-const ROOT_ITEMS = ["assets", "images", "sec_reference", "CNAME", ".nojekyll"];
+// Only these are published. Do not add sec_reference/ (private notes; must not be published).
+const ROOT_ITEMS = ["assets", "images", "CNAME", ".nojekyll"];
 const OUT = "public";
 const CACHE = "node_modules/.cache/webp";
 

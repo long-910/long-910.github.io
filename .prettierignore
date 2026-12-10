@@ -8,7 +8,6 @@ package-lock.json
 _posts
 images
 assets
-sec_reference
 static/sw*.js
 # Prose pages keep their hand formatting
 src/content/pages

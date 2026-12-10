@@ -12,7 +12,6 @@ export default tseslint.config(
       ".astro/",
       "node_modules/",
       "static/",
-      "sec_reference/",
       "test-results/",
       "playwright-report/",
       ".lighthouseci/",

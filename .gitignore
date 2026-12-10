@@ -25,3 +25,6 @@ _site
 test-results
 playwright-report
 .lighthouseci
+
+# Private notes: never publish (see CLAUDE.md)
+sec_reference/

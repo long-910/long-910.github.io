@@ -34,7 +34,6 @@ _posts/            Blog posts (YYYY-MM-DD-slug.md). Synced from Zenn, so they st
 images/            Images of Zenn-synced posts (Git LFS)
 assets/            Avatar, favicons, logos, screenshots, certification badges
 static/            Files copied as-is (robots.txt, security.txt, service-worker kill switch)
-sec_reference/     Password-protected reference page
 src/
   pages/           Routes (home, posts, archives, tags, categories, series, en, feed, sitemap, OG images)
   components/      UI components

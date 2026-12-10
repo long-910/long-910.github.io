@@ -31,12 +31,13 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - `images/` — Images for Zenn-synced posts (Git LFS). `assets/` — avatar, favicons, logos, screenshots, certification badges. Strip EXIF (especially GPS) from photos before committing them.
 - `src/content/pages/*.md` — Markdown pages (`/uses/`, `/extensions/`, `/privacy-policy/`), rendered by `src/pages/[page].astro`. The extensions and privacy pages have an EN/JA/ZH toggle implemented inline (stored in `localStorage`).
 - `src/data/certifications.yml` — Certifications (newest first). Do not add credential verification links: they show the holder's real name.
+- `sec_reference/` must not be published: it was removed from the site and is ignored by git (a workflow in another repository used to push it here).
 - `src/data/profile.ts` — Site metadata, social links, stack, extensions, projects.
 - `src/data/series.ts` — Post series (ordered by date when shown).
 
 **Build pipeline**
 
-- `scripts/sync-static.mjs` copies `assets/`, `images/`, `sec_reference/`, `CNAME`, `.nojekyll` and `static/` into `public/` (generated, git-ignored) before every dev/build, and generates `<image>.webp` variants of PNG/JPEG files ≥ 20 KB (max width 1600, cached in `node_modules/.cache/webp`; rules in `src/lib/image-variants.mjs`).
+- `scripts/sync-static.mjs` copies `assets/`, `images/`, `CNAME`, `.nojekyll` and `static/` into `public/` (generated, git-ignored) before every dev/build, and generates `<image>.webp` variants of PNG/JPEG files ≥ 20 KB (max width 1600, cached in `node_modules/.cache/webp`; rules in `src/lib/image-variants.mjs`).
 - `static/sw.min.js` / `static/sw.js` — kill-switch service workers that remove the old Chirpy PWA cache for returning visitors. Keep them.
 - Markdown plugins (`src/lib/`): `remark-zenn-message.mjs` (Zenn `:::message` / `:::message alert` / `:::details`), `remark-code-title.mjs` (Zenn ` ```lang:filename `), `remark-media-path.mjs` (`media_subpath` prefix), `rehype-external-links.mjs` (external links open in a new tab, lazy images, scrollable tables), `rehype-image-size.mjs` (width/height on local images, `<picture>` with the WebP variant). Astro 7 needs `@astrojs/markdown-remark`'s `unified()` processor for these plugins (see `astro.config.mjs`).
 - Mermaid code blocks are rendered to inline SVG at build time by `rehype-mermaid` (needs Playwright's Chromium; `npx playwright install chromium`), wrapped by `rehype-mermaid-wrap.mjs`. `package.json` `overrides` makes it use the same mermaid version as the project.
