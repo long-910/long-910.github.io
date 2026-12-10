@@ -6,7 +6,7 @@ category: [Programming, C]
 author:
 tags: [c]
 summary:
-img_path: /assets/img/screenshots
+media_subpath: /assets/img/screenshots
 image:
   path: hello-world.png
   width: 100%

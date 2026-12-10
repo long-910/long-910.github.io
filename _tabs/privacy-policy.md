@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 icon: fas fa-shield-alt
-order: 7
+order: 8
 ---
 
 <div id="lang-switch" style="margin-bottom:1.5rem">

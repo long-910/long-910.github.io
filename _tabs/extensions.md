@@ -1,7 +1,7 @@
 ---
 title: VS Code Extensions
 icon: fas fa-plug
-order: 6
+order: 7
 description: VS Code extensions by long-kudo — Claude Status and View Charset.
 ---
 
