@@ -1,3 +1,4 @@
+import { SERIES } from "../data/series";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { getPosts, postUrl, slugify } from "../lib/posts";
@@ -12,6 +13,9 @@ export const GET: APIRoute = async () => {
     { loc: "/about/" },
     { loc: "/certifications/" },
     { loc: "/tags/" },
+    { loc: "/series/" },
+    ...SERIES.map((s) => ({ loc: `/series/${s.id}/` })),
+    { loc: "/en/" },
     { loc: "/categories/" },
     ...pages.map((p) => ({ loc: `/${p.id}/` })),
     ...posts.map((p) => ({ loc: postUrl(p), lastmod: p.data.last_modified_at ?? p.data.date })),

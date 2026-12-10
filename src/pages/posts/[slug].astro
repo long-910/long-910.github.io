@@ -17,6 +17,8 @@ import {
 } from "../../lib/posts";
 import { lastModified } from "../../lib/git";
 import { postLd } from "../../lib/jsonld";
+import { seriesOf } from "../../lib/series";
+import SeriesBox from "../../components/SeriesBox.astro";
 import { SITE } from "../../data/profile";
 
 export async function getStaticPaths() {
@@ -53,6 +55,7 @@ const related = all
   .slice(0, 3)
   .map((x) => x.p);
 const comments = post.data.comments !== false;
+const series = seriesOf(post, all);
 ---
 
 <BaseLayout
@@ -64,6 +67,7 @@ const comments = post.data.comments !== false;
   modifiedTime={updated}
   jsonLd={postLd(post, updated)}
 >
+  <div class="read-progress" aria-hidden="true"></div>
   <article class="container post" data-pagefind-body>
     <header class="post-hero">
       <Cover theme={theme} class="hero-cover">
@@ -107,6 +111,8 @@ const comments = post.data.comments !== false;
         </aside>
       )}
     </div>
+
+    {series && <SeriesBox series={series} current={post.id} />}
 
     <footer class="post-foot" data-pagefind-ignore>
       <div class="share">
@@ -188,6 +194,16 @@ const comments = post.data.comments !== false;
 </BaseLayout>
 
 <script>
+  // "#" anchor links on headings
+  document.querySelectorAll<HTMLHeadingElement>("#post-content :is(h2, h3)[id]").forEach((h) => {
+    const a = document.createElement("a");
+    a.className = "heading-anchor";
+    a.href = `#${h.id}`;
+    a.textContent = "#";
+    a.setAttribute("aria-label", `「${h.textContent}」へのリンク`);
+    h.append(a);
+  });
+
   // Copy buttons for code blocks
   document.querySelectorAll<HTMLPreElement>("#post-content pre").forEach((pre) => {
     if (pre.classList.contains("mermaid") || pre.dataset.language === "mermaid") return;

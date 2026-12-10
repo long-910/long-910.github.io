@@ -18,7 +18,7 @@ const years = [...new Set(posts.map((p) => yearOf(p.data.date)))];
         </h2>
         <ul>
           {list.map((p) => (
-            <li>
+            <li data-search={[p.data.title, ...p.data.tags, ...p.data.categories].join(" ").toLowerCase()}>
               <a href={postUrl(p)}>
                 <time class="mono">{fmtDate(p.data.date, "md")}</time>
                 <i class="dot" style={`background:linear-gradient(135deg,${themeOf(p).from},${themeOf(p).to})`}></i>

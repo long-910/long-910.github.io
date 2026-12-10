@@ -11,9 +11,14 @@ Personal technical blog at [910.jp](https://910.jp), built with [Astro](https://
 ```sh
 npm install
 npm run dev        # dev server at http://localhost:4321 (search index is only built by `npm run build`)
-npm run build      # sync-static → astro build → pagefind (search index) into dist/
+npm run build      # sync-static → astro build → CSP meta (scripts/csp.mjs) → pagefind (search index) into dist/
 npm run preview    # serve dist/
 npm run check      # astro check (types) + scripts/check-links.mjs (internal links in dist/; run after build)
+npm run lint       # ESLint + Prettier (`npm run format` fixes)
+npm run lint:content  # posts: front matter, missing images, similar tags, photos with GPS EXIF
+npm test           # Vitest unit tests (tests/unit)
+npm run test:e2e   # Playwright E2E + axe accessibility tests against dist/ (run after build)
+npx lhci autorun   # Lighthouse CI with score thresholds (lighthouserc.json)
 ```
 
 If a change to a remark/rehype plugin does not show up, delete the content cache: `rm -rf .astro node_modules/.astro`.
@@ -27,13 +32,17 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - `src/content/pages/*.md` — Markdown pages (`/uses/`, `/extensions/`, `/privacy-policy/`), rendered by `src/pages/[page].astro`. The extensions and privacy pages have an EN/JA/ZH toggle implemented inline (stored in `localStorage`).
 - `src/data/certifications.yml` — Certifications (newest first). Do not add credential verification links: they show the holder's real name.
 - `src/data/profile.ts` — Site metadata, social links, stack, extensions, projects.
+- `src/data/series.ts` — Post series (ordered by date when shown).
 
 **Build pipeline**
 
 - `scripts/sync-static.mjs` copies `assets/`, `images/`, `sec_reference/`, `CNAME`, `.nojekyll` and `static/` into `public/` (generated, git-ignored) before every dev/build, and generates `<image>.webp` variants of PNG/JPEG files ≥ 20 KB (max width 1600, cached in `node_modules/.cache/webp`; rules in `src/lib/image-variants.mjs`).
 - `static/sw.min.js` / `static/sw.js` — kill-switch service workers that remove the old Chirpy PWA cache for returning visitors. Keep them.
 - Markdown plugins (`src/lib/`): `remark-zenn-message.mjs` (Zenn `:::message` / `:::message alert` / `:::details`), `remark-code-title.mjs` (Zenn ` ```lang:filename `), `remark-media-path.mjs` (`media_subpath` prefix), `rehype-external-links.mjs` (external links open in a new tab, lazy images, scrollable tables), `rehype-image-size.mjs` (width/height on local images, `<picture>` with the WebP variant). Astro 7 needs `@astrojs/markdown-remark`'s `unified()` processor for these plugins (see `astro.config.mjs`).
-- Mermaid code blocks are excluded from Shiki and rendered client-side (`src/scripts/mermaid.ts`) only on posts that contain them.
+- Mermaid code blocks are rendered to inline SVG at build time by `rehype-mermaid` (needs Playwright's Chromium; `npx playwright install chromium`), wrapped by `rehype-mermaid-wrap.mjs`. `package.json` `overrides` makes it use the same mermaid version as the project.
+- External images in `certifications.yml` and post `image:` front matter are downloaded at build time into `public/assets/remote/` (`src/lib/remote-assets.mjs`); if a download fails the original URL is kept.
+- `scripts/csp.mjs` adds a Content-Security-Policy `<meta>` to every page with SHA-256 hashes of inline scripts. Do not add inline event handlers (`onclick=`) — use `<script>` + `addEventListener`. New third-party origins must be added to the lists in that script.
+- Structured data (JSON-LD) comes from `src/lib/jsonld.ts`. Series are defined in `src/data/series.ts` (`/series/`, a box on each post). `/en/` is a short English landing page (hreflang alternates with `/`).
 - `src/pages/og/[slug].png.ts` generates a 1200×630 OGP image per post with satori + resvg (font: `@expo-google-fonts/noto-sans-jp`).
 - Search: Pagefind indexes elements marked `data-pagefind-body` (post pages); the ⌘K dialog is `src/components/SearchDialog.astro`.
 - HackTheBox stats are read at build time from the GitHub profile README (`long-910/long-910`) with a fallback in `src/lib/htb.ts`.
@@ -45,7 +54,7 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - Tags are normalized when posts are loaded (`src/lib/tags.mjs`): ASCII tags are lowercased and `TAG_ALIASES` merges duplicates (e.g. `githubactions` → `github-actions`); old tag URLs redirect via `redirects` in `astro.config.mjs`. Add new duplicates there instead of editing posts (the Zenn sync rewrites them).
 
 **Deployment**
-Pushes to `main` (and a daily schedule, to refresh HTB stats) run `.github/workflows/pages-deploy.yml`: `npm ci` → `astro check` → `npm run build` → link check → deploy to GitHub Pages. Pull requests run the same checks without deploying. Dependabot (`.github/dependabot.yml`) opens weekly npm / GitHub Actions update PRs. GitHub Pages "Source" must be set to **GitHub Actions**.
+Pushes to `main` (and a daily schedule, to refresh HTB stats) run `.github/workflows/pages-deploy.yml`: `npm ci` → `astro check` → `npm run build` → link check → deploy to GitHub Pages. Pull requests run the same checks without deploying: a `lint` job (ESLint/Prettier, astro check, post lint, unit tests, zizmor) and a `build` job (build, link check, Playwright E2E, Lighthouse CI). Jobs use least-privilege `permissions`; `.github/zizmor.yml` allows GitHub's own `actions/*` to be pinned by tag. Dependabot (`.github/dependabot.yml`) opens weekly npm / GitHub Actions update PRs. GitHub Pages "Source" must be set to **GitHub Actions**.
 
 ## Post Front Matter
 

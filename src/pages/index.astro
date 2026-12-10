@@ -48,7 +48,7 @@ const zenn = LINKS.find((l) => l.icon === "zenn")!;
 import { homeLd } from "../lib/jsonld";
 ---
 
-<BaseLayout jsonLd={homeLd()}>
+<BaseLayout jsonLd={homeLd()} alternates={{ ja: "/", en: "/en/" }}>
   <div class="container">
     <section class="bento" aria-label="プロフィール">
       <div class="tile me">

@@ -1,0 +1,190 @@
+---
+// English landing page for visitors from the VS Code Marketplace and GitHub.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import CertGrid from "../../components/CertGrid.astro";
+import { SITE, LINKS } from "../../data/profile";
+import { getPosts, postUrl, fmtDate } from "../../lib/posts";
+import { homeLd } from "../../lib/jsonld";
+
+const posts = (await getPosts()).slice(0, 6);
+const EXT_EN = [
+  {
+    id: "vscode-claude-status",
+    name: "Claude Status",
+    desc: "Shows Claude Code token usage and cost in the VS Code status bar.",
+  },
+  {
+    id: "vscode-binsleuth",
+    name: "BinSleuth",
+    desc: "Binary analysis in VS Code: section map, entropy heatmap and security flags.",
+  },
+  {
+    id: "vscode-view-charset",
+    name: "View Charset",
+    desc: "Lists the character encoding of every file in your workspace.",
+  },
+];
+---
+
+<BaseLayout
+  title="About this site (English)"
+  description="Tech blog by long-910 and the official website of VS Code publisher long-kudo."
+  lang="en"
+  alternates={{ ja: "/", en: "/en/" }}
+  jsonLd={homeLd()}
+>
+  <div class="container en">
+    <section class="hero">
+      <img src={SITE.avatar} alt="" width="96" height="96" />
+      <div>
+        <span class="eyebrow">910.jp · English</span>
+        <h1>
+          Automotive embedded <span class="accent">× offensive security</span>
+        </h1>
+        <p>
+          I'm <b>long-910</b>, a software engineer working on automotive embedded systems (ADAS / autonomous driving). I
+          write about security (CEH Master, HackTheBox), AI-assisted development with Claude Code, and the VS Code
+          extensions I publish as <b>long-kudo</b>. Posts are written in Japanese.
+        </p>
+        <div class="links">
+          {LINKS.map((l) => (
+            <a
+              class="icon-btn"
+              href={l.url}
+              aria-label={l.name}
+              target={l.url.startsWith("http") ? "_blank" : undefined}
+              rel="noopener"
+            >
+              <Icon name={l.icon} />
+            </a>
+          ))}
+          <a class="chip" href="/">
+            日本語のトップへ →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">
+      VS Code extensions <a href="/extensions/">Details →</a>
+    </h2>
+    <div class="ext-grid">
+      {EXT_EN.map((e) => (
+        <a
+          class="card ext"
+          href={`https://marketplace.visualstudio.com/items?itemName=long-kudo.${e.id}`}
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="eyebrow">long-kudo</span>
+          <b>{e.name}</b>
+          <p>{e.desc}</p>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="section-title">Certifications</h2>
+    <CertGrid />
+
+    <h2 class="section-title">
+      Latest posts (Japanese) <a href="/archives/">All posts →</a>
+    </h2>
+    <ul class="latest">
+      {posts.map((p) => (
+        <li>
+          <time class="mono">{fmtDate(p.data.date)}</time>
+          <a href={postUrl(p)} lang="ja">
+            {p.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .en {
+    max-width: 960px;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 28px;
+    align-items: start;
+    margin: 40px 0 20px;
+  }
+  .hero img {
+    border-radius: 24px;
+    border: 1px solid var(--border);
+  }
+  h1 {
+    margin: 6px 0 12px;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg-strong);
+  }
+  .accent {
+    color: var(--accent);
+  }
+  .hero p {
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .ext-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .ext {
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+  }
+  .ext b {
+    font-size: 18px;
+    color: var(--fg-strong);
+  }
+  .ext p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .latest {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 40px;
+  }
+  .latest li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .latest time {
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .latest a:hover {
+    color: var(--fg-strong);
+  }
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .latest li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

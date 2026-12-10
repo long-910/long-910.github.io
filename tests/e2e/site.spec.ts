@@ -12,6 +12,9 @@ const PAGES = [
   "/extensions/",
   "/uses/",
   "/privacy-policy/",
+  "/series/",
+  "/series/claude-code/",
+  "/en/",
   "/posts/uv-python/",
   "/posts/claude-code-3d-printing/",
 ];
@@ -115,4 +118,35 @@ test("mobile menu opens @mobile", async ({ page, isMobile }) => {
   await page.goto("/");
   await page.locator(".menu-btn").click();
   await expect(page.locator("#site-nav")).toBeVisible();
+});
+
+test("archive filter narrows the list", async ({ page }) => {
+  await page.goto("/archives/");
+  const visible = page.locator(".archive li:not([hidden])");
+  const total = await visible.count();
+  await page.locator("#archive-filter").fill("claude code");
+  await expect.poll(() => visible.count()).toBeLessThan(total);
+  expect(await visible.count()).toBeGreaterThan(0);
+  await page.locator("#archive-filter").fill("security");
+  await expect.poll(() => visible.count()).toBeGreaterThan(5);
+});
+
+test("series box links the posts of a series", async ({ page }) => {
+  await page.goto("/posts/claude-code-skills/");
+  const box = page.locator(".series-box");
+  await expect(box).toBeVisible();
+  await expect(box.locator("[aria-current=page]")).toHaveText(/Skill/);
+  await expect(box.locator("a[href='/series/claude-code/']")).toBeVisible();
+});
+
+test("English page declares its language and alternates", async ({ page }) => {
+  await page.goto("/en/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("link[rel=alternate][hreflang=ja]")).toHaveAttribute("href", "https://910.jp/");
+});
+
+test("heading anchors are added to posts", async ({ page }) => {
+  await page.goto("/posts/uv-python/");
+  const a = page.locator("#post-content h2 .heading-anchor").first();
+  await expect(a).toHaveAttribute("href", /^#.+/);
 });
