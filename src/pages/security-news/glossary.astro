@@ -59,6 +59,9 @@ const description = `セキュリティニュースに出てくる用語 ${count
                     {t.en && t.en !== t.term && <span class="en">{t.en}</span>}
                   </h3>
                   <p class="def">{t.definition}</p>
+                  <p class="graph-link">
+                    <a href={`${GRAPH_URL}?term=${t.id}`}>関係図で見る</a>
+                  </p>
                   {t.related.length > 0 && (
                     <p class="rel">
                       関連:{" "}
@@ -208,6 +211,15 @@ const description = `セキュリティニュースに出てくる用語 ${count
   }
   details span {
     color: var(--fg);
+  }
+  .graph-link {
+    margin: 0 0 6px;
+    font-size: 13px;
+  }
+  .graph-link a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 </style>
 
