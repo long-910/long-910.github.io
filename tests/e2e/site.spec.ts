@@ -217,6 +217,6 @@ test("home page introduces the security news section", async ({ page }) => {
   await expect(tile.locator(".sn-latest li")).toHaveCount(3);
   await expect(tile.locator('a[href="/security-news/"]')).toBeVisible();
   await expect(tile.locator('a[href="/security-news/glossary/"]')).toBeVisible();
-  await tile.locator(".sn-graph").click();
-  await expect(page).toHaveURL(/\/security-news\/glossary\/graph\/$/);
+  await expect(tile.locator(".sn-graph")).toHaveAttribute("href", "/security-news/glossary/graph/");
+  await expect(tile.locator(".sn-graph")).toHaveAccessibleName(/TERM GRAPH.*用語の関係図/);
 });

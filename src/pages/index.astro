@@ -209,7 +209,7 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
             </li>
           ))}
         </ul>
-        <a class="sn-graph" href={GRAPH_URL} aria-label={`用語の関係図（${newsCounts.terms} 語）を開く`}>
+        <a class="sn-graph" href={GRAPH_URL}>
           <svg viewBox={`0 0 ${MW} ${MH}`} aria-hidden="true">
             {termGraph.edges.map((e) => {
               const a = miniPos.get(e.source)!;
@@ -227,7 +227,10 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
               />
             ))}
           </svg>
-          <span class="sn-graph-label mono">TERM GRAPH →</span>
+          <span class="sn-graph-label mono">
+            TERM GRAPH <span aria-hidden="true">→</span>
+          </span>
+          <span class="visually-hidden">用語の関係図（{newsCounts.terms} 語）を開く</span>
         </a>
       </section>
 
