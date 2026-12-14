@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slugify, plainText, fmtDate, yearOf, countBy } from "../../src/lib/posts";
+import { slugify, plainText, fmtDate, yearOf, countBy, yearsSince } from "../../src/lib/posts";
 
 describe("slugify (jekyll-archives compatible)", () => {
   it("keeps old tag URLs", () => {
@@ -49,5 +49,18 @@ describe("countBy", () => {
       { name: "ai", count: 3 },
       { name: "rust", count: 1 },
     ]);
+  });
+});
+
+describe("yearsSince (outdated-post notice)", () => {
+  const now = new Date("2026-12-14T00:00:00Z");
+  it("counts whole years only", () => {
+    expect(yearsSince(new Date("2026-03-13T00:00:00Z"), now)).toBe(0);
+    expect(yearsSince(new Date("2025-12-14T00:00:00Z"), now)).toBe(1);
+    expect(yearsSince(new Date("2025-12-15T00:00:00Z"), now)).toBe(0);
+    expect(yearsSince(new Date("2024-03-27T00:00:00Z"), now)).toBe(2);
+  });
+  it("is never negative for future dates", () => {
+    expect(yearsSince(new Date("2027-01-01T00:00:00Z"), now)).toBe(0);
   });
 });

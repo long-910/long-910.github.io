@@ -42,6 +42,7 @@ const posts = defineCollection({
       hidden: z.boolean().nullish(),
       published: z.boolean().nullish(),
       comments: z.boolean().nullish(),
+      evergreen: z.boolean().nullish(),
     })
     .transform((d) => ({
       ...d,

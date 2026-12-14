@@ -175,6 +175,28 @@ export function fmtDate(d: Date, style: "dot" | "iso" | "md" = "dot"): string {
   if (style === "md") return parts.slice(5).replace("-", ".");
   return parts.replaceAll("-", ".");
 }
+/**
+ * Whole years between `from` and `now` (0 if `from` is less than a year ago).
+ * Used for the "this post is old" notice on post pages.
+ */
+export function yearsSince(from: Date, now: Date = new Date()): number {
+  let years = now.getUTCFullYear() - from.getUTCFullYear();
+  const anniversary = new Date(from);
+  anniversary.setUTCFullYear(from.getUTCFullYear() + years);
+  if (anniversary > now) years--;
+  return Math.max(0, years);
+}
+
+/**
+ * Age in whole years of a post's content, for the outdated-content notice: counted from
+ * `last_modified_at` when the front matter sets it, else from the publication date. Git's
+ * last commit date is not used: the Zenn sync rewrites files without changing their content.
+ * `evergreen: true` in the front matter turns the notice off.
+ */
+export function staleYears(p: Post, now: Date = new Date()): number {
+  if (p.data.evergreen) return 0;
+  return yearsSince(p.data.last_modified_at ?? p.data.date, now);
+}
 export const yearOf = (d: Date) =>
   Number(new Intl.DateTimeFormat("en-CA", { timeZone: JST, year: "numeric" }).format(d));
 

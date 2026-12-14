@@ -44,6 +44,7 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - Mermaid code blocks are rendered to inline SVG at build time by `rehype-mermaid` (needs Playwright's Chromium; `npx playwright install chromium`), wrapped by `rehype-mermaid-wrap.mjs`. `package.json` `overrides` makes it use the same mermaid version as the project.
 - External images in `certifications.yml` and post `image:` front matter are downloaded at build time into `public/assets/remote/` (`src/lib/remote-assets.mjs`); if a download fails the original URL is kept.
 - `scripts/csp.mjs` adds a Content-Security-Policy `<meta>` to every page with SHA-256 hashes of inline scripts. Do not add inline event handlers (`onclick=`) — use `<script>` + `addEventListener`. New third-party origins must be added to the lists in that script.
+- Post pages (`src/pages/posts/[slug].astro`): posts 1+ year old get an outdated-content notice (`staleYears()` in `src/lib/posts.ts`; counted from front matter `last_modified_at` or `date`, not the git date, because the Zenn sync rewrites files), a collapsible TOC below 1000px wide, and a zoom dialog for images shown smaller than their real size.
 - Structured data (JSON-LD) comes from `src/lib/jsonld.ts`. Series are defined in `src/data/series.ts` (`/series/`, a box on each post).
 - `src/pages/og/[slug].png.ts` generates a 1200×630 OGP image per post with satori + resvg (font: `@expo-google-fonts/noto-sans-jp`).
 - Search: Pagefind indexes elements marked `data-pagefind-body` (post pages); the ⌘K dialog is `src/components/SearchDialog.astro`.
@@ -79,6 +80,7 @@ image: # optional; logo-only.svg means "use the generated cover"
 media_subpath: /assets/img/screenshots # optional base path for relative images (`img_path` also accepted)
 pin: true # optional, show in "Pinned" on the home page
 comments: false # optional, hide utterances comments
+evergreen: true # optional, hide the "written N years ago" notice (shown when last_modified_at or date is 1+ year old)
 ---
 ```
 
