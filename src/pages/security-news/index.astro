@@ -209,11 +209,14 @@ const description = `セキュリティニュースの日次まとめ。脆弱�
   .src a,
   .facts a {
     color: var(--link);
+    /* Links inside running text are underlined so they don't rely on colour alone (WCAG 1.4.1). */
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .lnk:hover,
   .src a:hover,
   .facts a:hover {
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
   .note {
     font-size: 13px;
