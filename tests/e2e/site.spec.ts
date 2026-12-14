@@ -222,3 +222,37 @@ test("home page introduces the security news section", async ({ page }) => {
   await expect(tile.locator(".sn-graph")).toHaveAttribute("href", "/security-news/glossary/graph/");
   await expect(tile.locator(".sn-graph")).toHaveAccessibleName(/TERM GRAPH.*用語の関係図/);
 });
+
+test("old posts show an outdated-content notice, recent ones do not", async ({ page }) => {
+  await page.goto("/posts/dinamica/");
+  await expect(page.locator(".stale-notice")).toContainText("年以上前");
+  await page.goto("/posts/claude-code-3d-printing/");
+  await expect(page.locator(".stale-notice")).toHaveCount(0);
+});
+
+test("mobile table of contents jumps to a section and closes @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile only");
+  await page.goto("/posts/uv-python/");
+  await expect(page.locator("aside.toc")).toBeHidden();
+  const toc = page.locator("details.toc-mobile");
+  await toc.locator("summary").click();
+  const link = toc.locator("a").nth(1);
+  const hash = await link.getAttribute("href");
+  await link.click();
+  await expect.poll(() => page.evaluate(() => decodeURIComponent(location.hash))).toBe(hash);
+  await expect(toc).not.toHaveAttribute("open");
+});
+
+test("large post images open in a zoom dialog", async ({ page }) => {
+  await page.goto("/posts/claude-code-3d-printing/");
+  const img = page.locator("#post-content img.zoomable").first();
+  await img.scrollIntoViewIfNeeded();
+  await expect(img).toHaveAttribute("role", "button");
+  await img.click();
+  const dialog = page.locator("#img-zoom");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("img")).toHaveAttribute("src", /\.(webp|png|jpe?g)$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(img).toBeFocused();
+});
