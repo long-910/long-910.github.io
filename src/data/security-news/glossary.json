@@ -491,6 +491,40 @@
         "unauthorized-access",
         "privilege-escalation"
       ]
+    },
+    {
+      "id": "bulletproof-hosting",
+      "term": "防弾ホスティング",
+      "en": "Bulletproof Hosting",
+      "kana": "ぼうだんほすてぃんぐ",
+      "definition": "苦情や捜査機関の削除要請に応じないことを売りにするホスティング。ランサムウェアや詐欺の攻撃基盤に使われる。",
+      "related": [
+        "ransomware",
+        "c2"
+      ]
+    },
+    {
+      "id": "double-extortion",
+      "term": "二重恐喝",
+      "en": "Double Extortion",
+      "kana": "にじゅうきょうかつ",
+      "definition": "データを暗号化するだけでなく、事前に盗んだデータを公開すると脅して身代金を要求する手口。",
+      "related": [
+        "ransomware",
+        "data-breach"
+      ]
+    },
+    {
+      "id": "backdoor",
+      "term": "バックドア",
+      "en": "Backdoor",
+      "kana": "ばっくどあ",
+      "definition": "正規の認証を通らずに後から侵入・操作するために仕込まれる裏口。隠しアカウントや隠しパス、改ざんされたプラグインなどの形をとる。",
+      "related": [
+        "web-shell",
+        "supply-chain-attack",
+        "credential-theft"
+      ]
     }
   ]
 }

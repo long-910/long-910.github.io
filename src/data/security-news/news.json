@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T13:10:00+09:00",
+  "updated": "2026-12-15T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -93,6 +93,14 @@
     {
       "id": "finance",
       "label": "金融"
+    },
+    {
+      "id": "ransomware",
+      "label": "ランサムウェア"
+    },
+    {
+      "id": "takedown",
+      "label": "摘発・テイクダウン"
     }
   ],
   "items": [
@@ -1000,6 +1008,153 @@
         {
           "name": "Group-IB",
           "url": "https://group-ib.com/landing/heist-on-autopilot/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-akira-takedown",
+      "date": "2026-12-14",
+      "title": "Akiraランサムウェアの基盤を12カ国で摘発、サーバー300超を押収",
+      "summary": "EuropolとEurojustが主導し、日本を含む12カ国が参加。Akiraが使う防弾ホスティングのサーバーやドメイン300超を押収・停止し、750超のサーバーを複製、300万ユーロ超の暗号資産と現金を押収した。ルーマニアでホスティングを構築・運用していた1人を逮捕。Akiraは2023年3月に現れ、データを盗んでから暗号化する二重恐喝で中小企業を狙ってきた。",
+      "category": "threat",
+      "severity": "medium",
+      "tags": [
+        "ransomware",
+        "takedown"
+      ],
+      "cves": [],
+      "impact": "Akiraの攻撃基盤。被害は製造・教育・IT・医療・金融・農業の中小企業が中心",
+      "action": "復号ツールの配布は記事に記載なし。Akiraの侵入経路(VPN機器など)の点検は引き続き必要",
+      "terms": [
+        "ransomware",
+        "bulletproof-hosting",
+        "double-extortion"
+      ],
+      "sources": [
+        {
+          "name": "CyberScoop",
+          "url": "https://cyberscoop.com/akira-ransomware-gangs-infrastructure-seized-in-12-country-crackdown"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vite-ai-credentials",
+      "date": "2026-12-14",
+      "title": "Viteの脆弱性を突くバックドア、Claude CodeやCodexの認証情報を狙う",
+      "summary": "CVE-2026-140097の悪用の続報。Lupovisによると、開発サーバーの隠しパス /_sw_rpc で任意のJavaScriptを実行するバックドアが12/12の7時間で3版使われ、20カ国48アドレスで確認。~/.claude/.credentials.json、~/.codex/auth.json、Gemini CLIなどAIツールの認証情報、.env、~/.aws、~/.kube/configを盗む。パスワードなしのsudoやDockerソケットで権限昇格し、SSH鍵も仕込む。CISAはKEVに追加済み。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "dev-tools",
+        "kev",
+        "exploited",
+        "ai"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-140097",
+          "cvss": 9.1
+        }
+      ],
+      "impact": "--host や server.host で開発サーバーをネットワークに公開しているViteプロジェクトと、その端末にあるAIツール・クラウドの認証情報",
+      "action": "侵害の痕跡を確認し、該当する開発サーバーを止める。authorized_keysの不審な鍵を消し、AIツールのセッションを無効化、環境変数や設定ファイルの秘密情報をすべて入れ替える",
+      "terms": [
+        "backdoor",
+        "credential-theft",
+        "privilege-escalation",
+        "kev"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-popup-maker",
+      "date": "2026-12-14",
+      "title": "WordPressのPopup Makerで通知配信が汚染され、管理画面からバックドア導入",
+      "summary": "約60万導入のプラグインの、開発元が配信するお知らせに悪意あるJavaScriptが仕込まれた。管理者が管理画面を開くと、そのログイン状態で偽プラグイン「WP Uploads Manager」が入り、隠し管理者アカウント作成やPHP実行、ファイル操作ができるようになる。Wordfenceが発見。1.25.0未満の約30万サイトが対象と見られる。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "Popup Maker Core 1.17.1〜1.24.0 を使うWordPressサイト",
+      "action": "管理画面の外から1.25.0へ更新し、キャッシュされた通知を消す。更新だけでは除去されないため、不審な管理者アカウントやプラグインを確認",
+      "terms": [
+        "supply-chain-attack",
+        "backdoor",
+        "web-shell"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-poison-popup-maker-plugin-feed-to-backdoor-wordpress-websites/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-mailbird",
+      "date": "2026-12-14",
+      "title": "メールソフトMailbirdの公式Windowsインストーラにマルウェア混入",
+      "summary": "Mailbird Next 4.38.2のWindows x64版の配布物と自動更新が改ざんされ、攻撃者が端末にアクセスできるマルウェアが入っていた。同じ版番号で正規版と改ざん版が混在。悪用されたかは不明で、対象は一部の利用者とされる。対策版4.39.1には検出・除去機能がある。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "Mailbird Next 4.38.2(Windows x64)を直接ダウンロードまたは更新で入れた一部の利用者",
+      "action": "4.39.1へ更新しウイルス対策で全体スキャン。安全な端末からパスワード変更・セッション無効化・多要素認証。公開されたIoC(ドメイン2つ、ハッシュ)を確認",
+      "terms": [
+        "supply-chain-attack",
+        "ioc"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/official-windows-mailbird-installer-compromised-to-push-malware/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-etherscan",
+      "date": "2026-12-14",
+      "title": "EtherscanのサーバーがNemesIISとIIS2Bleedの悪用で侵害",
+      "summary": "Ethereumのブロックエクスプローラーが、一部サーバーの侵害を公表。ASP.NETのNemesIIS(RCE)と、web.configのmachineKeyが漏れうるHTTP.sysのIIS2Bleedが悪用された。データへのアクセスの有無は調査中。パッチ適用、鍵と資格情報の入れ替え、基盤の強化を実施した。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "windows-iis",
+        "exploited",
+        "kev",
+        "crypto"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        },
+        {
+          "id": "CVE-2026-145705",
+          "cvss": 7.5
+        }
+      ],
+      "impact": "Etherscanの一部サーバー。利用者データへの影響は未公表",
+      "action": "利用者はフィッシングに注意し、秘密鍵やリカバリーフレーズを誰にも渡さない。IISを運用する組織は両CVEのパッチとmachineKeyの入れ替え",
+      "terms": [
+        "rce",
+        "machine-key",
+        "memory-leak",
+        "kev"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html"
         }
       ]
     }
