@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { categories, itemsForTerm, termUrl, itemUrl, fmtDay, GLOSSARY_URL, NEWS_URL } from "../../../lib/security-news";
+import { categories, tags, items, GLOSSARY_URL, NEWS_URL } from "../../../lib/security-news";
 import { graph, nodeRadius } from "../../../lib/term-graph";
 
 const { nodes, edges } = graph;
@@ -22,21 +22,33 @@ const rank = new Map(
     )
     .map((n, i) => [n.id, i]),
 );
-const sorted = [...nodes].sort((a, b) => a.term.localeCompare(b.term, "ja"));
+const usedTags = tags.filter((t) => items.some((it) => it.tags.includes(t.id)));
+const dates = items.map((it) => it.date).sort();
+const first = new Map<string, string>();
+for (const it of [...items].sort((a, b) => a.date.localeCompare(b.date)))
+  for (const t of it.terms) if (!first.has(t)) first.set(t, it.date);
 
-// Everything the script needs to fill the detail panel.
+// Everything the script needs: terms, news items (for filters, sizes and trends) and labels.
 const data = {
-  nodes: nodes.map((n) => ({ id: n.id, term: n.term, en: n.en ?? "", definition: n.definition, count: n.count })),
-  edges: edges.map((e) => [e.source, e.target, e.related ? 1 : 0, e.weight]),
-  news: Object.fromEntries(
-    nodes.map((n) => [n.id, itemsForTerm(n.id).map((it) => [itemUrl(it.id), fmtDay(it.date), it.title])]),
-  ),
-  glossary: Object.fromEntries(nodes.map((n) => [n.id, termUrl(n.id)])),
+  nodes: nodes.map((n) => ({
+    id: n.id,
+    term: n.term,
+    en: n.en ?? "",
+    definition: n.definition,
+    first: first.get(n.id) ?? "",
+  })),
+  edges: edges.map((e) => [e.source, e.target, e.related ? 1 : 0]),
+  items: items.map((it) => [it.id, it.date, it.category, it.tags, it.terms, it.title]),
+  cats: categories,
+  tags: usedTags,
+  from: dates[0] ?? "",
+  to: dates.at(-1) ?? "",
+  news: NEWS_URL,
+  glossary: GLOSSARY_URL,
 };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
-const legend = [...categories.map((c) => ({ id: c.id, label: c.label })), { id: "", label: "ニュースなし" }];
-const relatedCount = edges.filter((e) => e.related).length;
-const description = `セキュリティ用語集の ${nodes.length} 語が、互いにどう関係しているかを動かして見られる図。`;
+const legend = [...categories.map((c) => ({ id: c.id, label: c.label })), { id: "", label: "該当なし" }];
+const description = `セキュリティ用語集の ${nodes.length} 語のつながりを、期間・分類・タグで絞り込み、用語どうしの経路や出現の推移と一緒に見られる図。`;
 ---
 
 <BaseLayout title="用語の関係図" description={description}>
@@ -52,44 +64,91 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
         <a class="lnk" href={NEWS_URL}>
           ニュース
         </a>
-        に一緒に出てきた用語です。円の大きさはその用語が出てくるニュースの数。用語をタップすると説明が出ます。
+        に一緒に出てきた用語です。用語をタップすると説明と推移が出ます。
       </p>
     </div>
 
-    <div class="controls">
-      <label class="pick">
-        <span>用語を選ぶ</span>
-        <select id="graph-pick">
-          <option value="">（選んでください）</option>
-          {sorted.map((n) => (
-            <option value={n.id}>{n.term}</option>
+    <form class="filters" id="graph-filters" role="search" onsubmit="return false">
+      <label class="find">
+        <span class="visually-hidden">用語を探す</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input
+          type="search"
+          id="graph-find"
+          list="graph-terms"
+          placeholder="用語を探す（例: KEV、ランサム）"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+      </label>
+      <datalist id="graph-terms">
+        {[...nodes]
+          .sort((a, b) => a.term.localeCompare(b.term, "ja"))
+          .map((n) => (
+            <option value={n.term} />
           ))}
-        </select>
-      </label>
-      <label class="toggle">
-        <input type="checkbox" id="graph-co" checked />
-        <span>ニュースでの共起も結ぶ</span>
-      </label>
-      <div class="zoom" role="group" aria-label="表示の大きさ">
-        <button type="button" data-zoom="in" aria-label="拡大">
-          ＋
-        </button>
-        <button type="button" data-zoom="out" aria-label="縮小">
-          −
-        </button>
-        <button type="button" data-zoom="fit">
-          全体
-        </button>
+      </datalist>
+      <div class="selects">
+        <label>
+          <span>期間</span>
+          <select name="period">
+            <option value="">全期間</option>
+            <option value="30">直近30日</option>
+            <option value="7">直近7日</option>
+          </select>
+        </label>
+        <label>
+          <span>分類</span>
+          <select name="cat">
+            <option value="">すべて</option>
+            {categories.map((c) => (
+              <option value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>タグ</span>
+          <select name="tag">
+            <option value="">すべて</option>
+            {usedTags.map((t) => (
+              <option value={t.id}>{t.label}</option>
+            ))}
+          </select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" name="co" checked />
+          <span>共起の線</span>
+        </label>
       </div>
-    </div>
+    </form>
 
-    <div class="graph-box card">
+    <div class="console" id="graph-console">
+      <div class="hud mono" aria-hidden="true">
+        <span id="hud-main">
+          TERMS {nodes.length} · LINKS {edges.length}
+        </span>
+        <span id="hud-sub">
+          NEWS {items.length} · {data.from.slice(5).replace("-", "/")}–{data.to.slice(5).replace("-", "/")}
+        </span>
+      </div>
       <svg
         id="term-graph"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`用語 ${nodes.length} 語と、そのつながり ${edges.length} 本の図`}
       >
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="b"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="b"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
         <g class="viewport">
           <g class="edges">
             {edges.map((e) => {
@@ -120,7 +179,8 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
                   data-rank={rank.get(n.id)}
                   transform={`translate(${px(n.x)} ${py(n.y)})`}
                 >
-                  <circle r={r} />
+                  <circle class="ring" r={r + 5}></circle>
+                  <circle class="dot" r={r}></circle>
                   <text x={r + 4} y="4">
                     {n.term}
                   </text>
@@ -130,6 +190,17 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
           </g>
         </g>
       </svg>
+      <div class="zoom" role="group" aria-label="表示の大きさ">
+        <button type="button" data-zoom="in" aria-label="拡大">
+          ＋
+        </button>
+        <button type="button" data-zoom="out" aria-label="縮小">
+          −
+        </button>
+        <button type="button" data-zoom="fit" aria-label="全体を表示">
+          ⤢
+        </button>
+      </div>
     </div>
 
     <ul class="legend" aria-label="円の色（その用語が多く出てくるニュースの分類）">
@@ -139,23 +210,21 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
           {l.label}
         </li>
       ))}
+      <li>
+        <span class="dot new" aria-hidden="true"></span>直近3日に初めて出た用語
+      </li>
     </ul>
 
     <section id="graph-panel" class="panel card" aria-live="polite">
-      <p class="hint">用語をタップするか、上の一覧から選ぶと、説明とつながりがここに出ます。</p>
+      <p class="hint">用語をタップするか、上の検索欄に入力すると、説明・つながり・出現の推移がここに出ます。</p>
     </section>
-
-    <p class="note">
-      実線 {relatedCount} 本、点線 {edges.length - relatedCount}{" "}
-      本。ニュースが増えると、毎日の更新でこの図も変わります。
-    </p>
   </div>
   <script type="application/json" id="graph-data" set:html={json} />
 </BaseLayout>
 
 <style>
   .narrow {
-    max-width: 960px;
+    max-width: 980px;
   }
   .lnk {
     color: var(--link);
@@ -165,80 +234,250 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
   .lnk:hover {
     text-decoration-thickness: 2px;
   }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 16px;
+
+  /* ---------- filters ---------- */
+  .filters {
+    display: grid;
+    gap: 10px;
     margin: 0 0 12px;
     font-size: 14px;
   }
-  .pick {
+  .find {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex: 1 1 260px;
-  }
-  .pick span {
+    padding: 0 12px;
     color: var(--muted);
-    white-space: nowrap;
-  }
-  select {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 10px;
-    font: inherit;
-    color: var(--fg);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
   }
-  .toggle {
+  .find:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .find input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    font: inherit;
+    font-size: 16px; /* 16px keeps iOS from zooming in on focus */
+    color: var(--fg);
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+  }
+  .selects label {
     display: flex;
     align-items: center;
     gap: 6px;
     color: var(--muted);
   }
-  .zoom {
-    display: flex;
-    gap: 6px;
-  }
-  .zoom button {
-    min-width: 40px;
-    min-height: 36px;
-    padding: 0 10px;
+  .selects select {
+    padding: 6px 8px;
     font: inherit;
+    font-size: 16px;
     color: var(--fg);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
-    cursor: pointer;
   }
-  select:focus-visible,
-  .zoom button:focus-visible,
+  .selects select:focus-visible,
   .toggle input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
 
-  /* Node colours by news category; light theme gets darker shades. */
-  .graph-box,
-  .legend {
-    --c-vuln: #f87171;
-    --c-incident-jp: #fbbf24;
-    --c-incident-world: #fb923c;
-    --c-threat: #c084fc;
-    --c-policy: #2dd4bf;
-    --c-none: #71717a;
+  /* ---------- console (always dark, like a monitoring screen) ---------- */
+  .console {
+    --c-vuln: #ff5c7a;
+    --c-incident-jp: #ffc23d;
+    --c-incident-world: #ff8a3d;
+    --c-threat: #b98bff;
+    --c-policy: #2ee6d0;
+    --c-none: #5b6b80;
+    --c-new: #b6f34a;
+    position: relative;
+    height: min(74vh, 700px);
+    min-height: 400px;
+    overflow: hidden;
+    color: #cbd5e1;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(46, 230, 208, 0.08), transparent 60%),
+      linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px) 0 0 / 32px 32px,
+      #060a12;
+    border: 1px solid #1e293b;
+    border-radius: var(--radius);
+    box-shadow:
+      inset 0 0 60px rgba(0, 0, 0, 0.6),
+      var(--shadow);
   }
-  :global(:root[data-theme="light"]) .graph-box,
-  :global(:root[data-theme="light"]) .legend {
-    --c-vuln: #dc2626;
-    --c-incident-jp: #b45309;
-    --c-incident-world: #c2410c;
-    --c-threat: #9333ea;
-    --c-policy: #0f766e;
-    --c-none: #a1a1aa;
+  .hud {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    right: 14px;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #8fa3b8;
+    pointer-events: none;
+  }
+  .hud span:first-child {
+    color: #2ee6d0;
+  }
+  svg#term-graph {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  svg#term-graph:active {
+    cursor: grabbing;
+  }
+  .edge {
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.25s;
+  }
+  .edge.rel {
+    stroke: #2ee6d0;
+    stroke-opacity: 0.32;
+  }
+  .edge.co {
+    stroke: #7c8da3;
+    stroke-opacity: 0.32;
+    stroke-dasharray: 3 4;
+  }
+  .edge.off {
+    display: none;
+  }
+  .node {
+    cursor: pointer;
+    transition: opacity 0.25s;
+  }
+  .node .dot {
+    fill: var(--c);
+    stroke: #060a12;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .node .ring {
+    fill: none;
+    stroke: var(--c-new);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+  .node.new .ring {
+    opacity: 0.9;
+  }
+  .node.zero {
+    opacity: 0.28;
+  }
+  .node text {
+    font-size: 13px;
+    fill: #dbe4ee;
+    paint-order: stroke;
+    stroke: #060a12;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .node.nolabel text {
+    display: none;
+  }
+  svg.focus .node:not(.on) {
+    opacity: 0.16;
+  }
+  svg.focus .edge:not(.on) {
+    opacity: 0.06;
+  }
+  svg.focus .edge.on {
+    stroke: #b6f34a;
+    stroke-opacity: 0.95;
+    stroke-dasharray: 6 6;
+    animation: flow 1.2s linear infinite;
+  }
+  .node.on .dot {
+    filter: url(#glow);
+  }
+  .node.on text {
+    font-weight: 700;
+    fill: #fff;
+  }
+  .node.sel .dot {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  .node.sel .ring {
+    opacity: 1;
+    stroke: #fff;
+    stroke-dasharray: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes pulse {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.focus .edge.on,
+    .node.sel .ring {
+      animation: none;
+    }
+  }
+  .zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zoom button {
+    width: 40px;
+    height: 40px;
+    font: inherit;
+    font-size: 18px;
+    color: #dbe4ee;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .zoom button:hover {
+    border-color: #2ee6d0;
+  }
+  .zoom button:focus-visible {
+    outline: 2px solid #2ee6d0;
+    outline-offset: 1px;
   }
   .cat-vuln {
     --c: var(--c-vuln);
@@ -259,81 +498,14 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     --c: var(--c-none);
   }
 
-  .graph-box {
-    position: relative;
-    padding: 0;
-    overflow: hidden;
-    height: min(72vh, 680px);
-    min-height: 380px;
-  }
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: grab;
-  }
-  svg:active {
-    cursor: grabbing;
-  }
-  .edge {
-    stroke: var(--border-strong);
-    vector-effect: non-scaling-stroke;
-  }
-  .edge.rel {
-    stroke: var(--muted);
-    stroke-opacity: 0.55;
-  }
-  .edge.co {
-    stroke: var(--faint);
-    stroke-opacity: 0.4;
-    stroke-dasharray: 3 3;
-  }
-  svg.no-co .edge.co {
-    display: none;
-  }
-  .node {
-    cursor: pointer;
-  }
-  .node circle {
-    fill: var(--c);
-    stroke: var(--surface);
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
-  }
-  .node text {
-    font-size: 13px;
-    fill: var(--fg);
-    paint-order: stroke;
-    stroke: var(--surface);
-    stroke-width: 3px;
-    stroke-linejoin: round;
-    pointer-events: none;
-  }
-  .node.nolabel text {
-    display: none;
-  }
-  svg.focus .node:not(.on) {
-    opacity: 0.2;
-  }
-  svg.focus .edge:not(.on) {
-    opacity: 0.1;
-  }
-  svg.focus .edge.on {
-    stroke: var(--accent);
-    stroke-opacity: 0.9;
-  }
-  .node.sel circle {
-    stroke: var(--fg-strong);
-    stroke-width: 3;
-  }
-  .node.on text {
-    font-weight: 700;
-  }
-
+  /* ---------- legend ---------- */
   .legend {
+    --c-vuln: #e11d48;
+    --c-incident-jp: #d97706;
+    --c-incident-world: #ea580c;
+    --c-threat: #9333ea;
+    --c-policy: #0d9488;
+    --c-none: #64748b;
     display: flex;
     flex-wrap: wrap;
     gap: 4px 14px;
@@ -348,25 +520,33 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     align-items: center;
     gap: 6px;
   }
-  .dot {
+  .legend .dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--c);
   }
+  .legend .dot.new {
+    background: none;
+    border: 2px dashed #65a30d;
+  }
+
+  /* ---------- detail panel ---------- */
   .panel {
     padding: 16px 20px;
     min-height: 90px;
   }
-  .hint,
-  .note {
+  .hint {
     margin: 0;
     font-size: 14px;
     color: var(--muted);
   }
-  .note {
-    margin-top: 14px;
-    font-size: 13px;
+  .panel :global(.head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
   }
   .panel :global(h2) {
     display: flex;
@@ -382,22 +562,31 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     font-weight: 400;
     color: var(--faint);
   }
+  .panel :global(.badge) {
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1a2e05;
+    background: #b6f34a;
+    border-radius: 999px;
+  }
   .panel :global(.def) {
     margin: 0 0 10px;
     font-size: 15px;
   }
   .panel :global(h3) {
-    margin: 12px 0 6px;
+    margin: 14px 0 6px;
     font-size: 13px;
     font-weight: 600;
     color: var(--muted);
   }
-  .panel :global(.nb) {
+  .panel :global(.chips) {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
-  .panel :global(.nb button) {
+  .panel :global(.chips button),
+  .panel :global(.act) {
     padding: 4px 10px;
     font: inherit;
     font-size: 13px;
@@ -407,12 +596,56 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     border-radius: 999px;
     cursor: pointer;
   }
-  .panel :global(.nb button.co) {
+  .panel :global(.chips button.co) {
     border-style: dashed;
   }
-  .panel :global(.nb button:focus-visible) {
+  .panel :global(.chips button:focus-visible),
+  .panel :global(.act:focus-visible),
+  .panel :global(.route input:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+  .panel :global(.trend) {
+    display: block;
+    width: 100%;
+    height: 56px;
+  }
+  .panel :global(.trend rect) {
+    fill: var(--accent);
+  }
+  .panel :global(.trend .base) {
+    fill: var(--border-strong);
+  }
+  .panel :global(.trend-axis) {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .panel :global(.route) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .panel :global(.route input) {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .panel :global(.path) {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 2;
+  }
+  .panel :global(.path .arrow) {
+    margin: 0 4px;
+    color: var(--faint);
   }
   .panel :global(ul) {
     list-style: none;
@@ -434,11 +667,15 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     font-size: 12.5px;
     color: var(--faint);
   }
-  .panel :global(.more) {
-    margin: 12px 0 0;
+  .panel :global(.foot) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin: 14px 0 0;
     font-size: 14px;
   }
-  .panel :global(.more a) {
+  .panel :global(.foot a) {
     color: var(--link);
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -448,87 +685,129 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
 <script>
   import { forceLayout } from "../../../lib/term-layout";
 
+  type Item = [string, string, string, string[], string[], string];
   type Data = {
-    nodes: { id: string; term: string; en: string; definition: string; count: number }[];
-    edges: [string, string, number, number][];
-    news: Record<string, [string, string, string][]>;
-    glossary: Record<string, string>;
+    nodes: { id: string; term: string; en: string; definition: string; first: string }[];
+    edges: [string, string, number][];
+    items: Item[];
+    cats: { id: string; label: string }[];
+    tags: { id: string; label: string }[];
+    from: string;
+    to: string;
+    news: string;
+    glossary: string;
   };
   const data: Data = JSON.parse(document.getElementById("graph-data")!.textContent!);
   const svg = document.getElementById("term-graph") as unknown as SVGSVGElement;
   const view = svg.querySelector<SVGGElement>(".viewport")!;
   const panel = document.getElementById("graph-panel")!;
-  const pick = document.getElementById("graph-pick") as HTMLSelectElement;
-  const coToggle = document.getElementById("graph-co") as HTMLInputElement;
+  const form = document.getElementById("graph-filters") as HTMLFormElement;
+  const find = document.getElementById("graph-find") as HTMLInputElement;
+  const hudMain = document.getElementById("hud-main")!;
+  const hudSub = document.getElementById("hud-sub")!;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PAD = 28;
 
   const info = new Map(data.nodes.map((n) => [n.id, n]));
+  const byTerm = new Map(data.nodes.map((n) => [n.term.toLowerCase(), n.id]));
+  const catLabel = new Map(data.cats.map((c) => [c.id, c.label]));
   const nodeEl = new Map<string, SVGGElement>();
   for (const g of svg.querySelectorAll<SVGGElement>(".node")) nodeEl.set(g.dataset.id!, g);
   const edgeEls = [...svg.querySelectorAll<SVGLineElement>(".edge")];
+  const edgeKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+  const relSet = new Set(data.edges.filter((e) => e[2]).map((e) => edgeKey(e[0], e[1])));
 
-  // Layout positions (0..1) from the build, copied to screen space whenever the box resizes.
-  const unit = new Map<string, { x: number; y: number }>();
+  // ----- dates -----
+  const dayMs = 86400000;
+  const toDay = (d: string) => Math.round(Date.parse(`${d}T00:00:00Z`) / dayMs);
+  const lastDay = toDay(data.to);
+  const firstDay = toDay(data.from);
+  const fmt = (d: string) => {
+    const [, m, day] = d.split("-").map(Number);
+    return `${m}/${day} (${"日月火水木金土"[new Date(`${d}T12:00:00Z`).getUTCDay()]})`;
+  };
+
+  // ----- filters -> counts, categories and co-occurrence weights -----
+  type State = { period: string; cat: string; tag: string; co: boolean };
+  const state = (): State => {
+    const f = new FormData(form);
+    return {
+      period: String(f.get("period") ?? ""),
+      cat: String(f.get("cat") ?? ""),
+      tag: String(f.get("tag") ?? ""),
+      co:
+        form.elements.namedItem("co") instanceof HTMLInputElement &&
+        (form.elements.namedItem("co") as HTMLInputElement).checked,
+    };
+  };
+  let visibleItems: Item[] = data.items;
+  const counts = new Map<string, number>();
+  const weights = new Map<string, number>();
+  const isNew = (id: string) => {
+    const f = info.get(id)?.first;
+    return !!f && lastDay - toDay(f) < 3;
+  };
+  function recompute() {
+    const s = state();
+    visibleItems = data.items.filter(
+      ([, date, cat, tags]) =>
+        (!s.period || lastDay - toDay(date) < Number(s.period)) &&
+        (!s.cat || cat === s.cat) &&
+        (!s.tag || tags.includes(s.tag)),
+    );
+    counts.clear();
+    weights.clear();
+    const catCount = new Map<string, Map<string, number>>();
+    for (const [, , cat, , terms] of visibleItems) {
+      const ts = [...new Set(terms)].filter((t) => info.has(t)).sort();
+      for (const t of ts) {
+        counts.set(t, (counts.get(t) ?? 0) + 1);
+        const m = catCount.get(t) ?? new Map<string, number>();
+        m.set(cat, (m.get(cat) ?? 0) + 1);
+        catCount.set(t, m);
+      }
+      for (let i = 0; i < ts.length; i++)
+        for (let j = i + 1; j < ts.length; j++)
+          weights.set(edgeKey(ts[i], ts[j]), (weights.get(edgeKey(ts[i], ts[j])) ?? 0) + 1);
+    }
+    const filtered = !!(s.period || s.cat || s.tag);
+    for (const [id, g] of nodeEl) {
+      const c = counts.get(id) ?? 0;
+      const top =
+        [...(catCount.get(id) ?? [])].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "none";
+      g.setAttribute("class", g.getAttribute("class")!.replace(/\bcat-[\w-]+/, `cat-${top}`));
+      g.dataset.r = String(Math.round((6 + 3 * Math.sqrt(c)) * 10) / 10);
+      g.classList.toggle("zero", filtered && c === 0);
+      g.classList.toggle("new", isNew(id));
+    }
+    for (const l of edgeEls) {
+      const k = edgeKey(l.dataset.a!, l.dataset.b!);
+      const w = weights.get(k) ?? 0;
+      const rel = relSet.has(k);
+      l.classList.toggle("off", !rel && (!s.co || w === 0));
+      l.setAttribute("stroke-width", String(Math.min(1 + w * 0.6, 4)));
+    }
+    const shown = edgeEls.filter((l) => !l.classList.contains("off")).length;
+    const active = [...nodeEl.keys()].filter((id) => (counts.get(id) ?? 0) > 0).length;
+    hudMain.textContent = `TERMS ${filtered ? `${active}/` : ""}${nodeEl.size} · LINKS ${shown}`;
+    const lo = s.period ? Math.max(firstDay, lastDay - Number(s.period) + 1) : firstDay;
+    const d = (n: number) => {
+      const t = new Date(n * dayMs);
+      return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
+    };
+    hudSub.textContent = `NEWS ${visibleItems.length} · ${d(lo)}–${d(lastDay)}`;
+  }
+
+  // ----- layout: build positions (0..1), re-fitted to the box's shape -----
   const [, , vbW, vbH] = (svg.getAttribute("viewBox") ?? "0 0 1000 720").split(/\s+/).map(Number);
+  const unit = new Map<string, { x: number; y: number }>();
   for (const [id, g] of nodeEl) {
     const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(g.getAttribute("transform") ?? "")!;
     unit.set(id, { x: (Number(m[1]) - 40) / (vbW - 80), y: (Number(m[2]) - 40) / (vbH - 80) });
   }
-  const p = new Map<string, { x: number; y: number }>();
-  let W = 0;
-  let H = 0;
-  let k = 1;
-  let tx = 0;
-  let ty = 0;
-
-  function place(id: string) {
-    const { x, y } = p.get(id)!;
-    nodeEl.get(id)!.setAttribute("transform", `translate(${x} ${y})`);
-  }
-  function drawEdges() {
-    for (const l of edgeEls) {
-      const a = p.get(l.dataset.a!)!;
-      const b = p.get(l.dataset.b!)!;
-      l.setAttribute("x1", String(a.x));
-      l.setAttribute("y1", String(a.y));
-      l.setAttribute("x2", String(b.x));
-      l.setAttribute("y2", String(b.y));
-    }
-  }
-  function applyView() {
-    view.setAttribute("transform", `translate(${tx} ${ty}) scale(${k})`);
-    // Labels and circles keep a steady size on screen, so zooming in spreads crowded terms apart.
-    for (const g of nodeEl.values()) {
-      const r = Number(g.dataset.r) / Math.sqrt(k);
-      g.querySelector("circle")!.setAttribute("r", String(r));
-      const t = g.querySelector("text")!;
-      t.setAttribute("y", String(4 / k));
-      t.style.fontSize = `${13 / k}px`;
-      t.style.strokeWidth = `${3 / k}px`;
-    }
-    placeLabels();
-  }
-  function resize() {
-    const box = svg.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    W = box.width;
-    H = box.height;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const fitted = fitTo((W - 2 * PAD - 60) / (H - 2 * PAD));
-    for (const [id, u] of fitted) p.set(id, { x: PAD + u.x * (W - 2 * PAD - 60), y: PAD + u.y * (H - 2 * PAD) });
-    for (const id of unit.keys()) place(id);
-    drawEdges();
-    applyView();
-  }
-  // The build lays the graph out for a wide box. On a tall screen (a phone) the layout is run
-  // again from those positions so it fills the box instead of being squashed.
   const ids = [...unit.keys()];
   const index = new Map(ids.map((id, i) => [id, i]));
-  const links = data.edges.map(([a, b, rel, w]) => ({
-    a: index.get(a)!,
-    b: index.get(b)!,
-    strength: (rel ? 1 : 0.4) + 0.15 * w,
-  }));
+  const links = data.edges.map(([a, b, rel]) => ({ a: index.get(a)!, b: index.get(b)!, strength: rel ? 1 : 0.5 }));
   const radii = ids.map((id) => Number(nodeEl.get(id)!.dataset.r));
   const fits = new Map<number, Map<string, { x: number; y: number }>>();
   function fitTo(aspect: number) {
@@ -548,106 +827,314 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     return m;
   }
 
-  // Show as many labels as fit without overlapping, busiest terms (and the selection) first.
+  const p = new Map<string, { x: number; y: number }>();
+  let W = 0;
+  let H = 0;
+  let k = 1;
+  let tx = 0;
+  let ty = 0;
+  function place(id: string) {
+    const { x, y } = p.get(id)!;
+    nodeEl.get(id)!.setAttribute("transform", `translate(${x} ${y})`);
+  }
+  function drawEdges() {
+    for (const l of edgeEls) {
+      const a = p.get(l.dataset.a!)!;
+      const b = p.get(l.dataset.b!)!;
+      l.setAttribute("x1", String(a.x));
+      l.setAttribute("y1", String(a.y));
+      l.setAttribute("x2", String(b.x));
+      l.setAttribute("y2", String(b.y));
+    }
+  }
+
+  // Show as many labels as fit without overlapping: selection first, then the busiest terms.
   const byRank = [...nodeEl.entries()].sort((a, b) => Number(a[1].dataset.rank) - Number(b[1].dataset.rank));
   const textWidth = (s: string) => [...s].reduce((w, c) => w + (c.charCodeAt(0) < 0x2e80 ? 7.2 : 13), 0);
   const labelW = new Map(byRank.map(([id]) => [id, textWidth(info.get(id)?.term ?? id)]));
   function placeLabels() {
-    const boxes: number[][] = [];
-    const overlaps = (b: number[]) => boxes.some((c) => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
-    // circles first, so labels don't cover other terms
+    const focus = svg.classList.contains("focus");
+    const lit = (g: SVGGElement) => g.classList.contains("on") || g.classList.contains("sel");
+    // The HUD line and the zoom buttons sit on top of the graph, so labels keep clear of them.
+    const reserved: number[][] = [
+      [0, 0, W, 26],
+      [W - 56, H - 150, W, H],
+    ];
+    const circles: number[][] = [];
+    const labels: number[][] = [];
+    const hit = (b: number[], list: number[][]) =>
+      list.some((c) => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
     for (const [id, g] of byRank) {
+      // While a term is selected, the dimmed terms neither get labels nor block them.
+      if (focus && !lit(g)) continue;
       const q = p.get(id)!;
-      const r = (Number(g.dataset.r) / Math.sqrt(k)) * k;
+      const r = Number(g.dataset.r) * Math.sqrt(k);
       const cx = tx + q.x * k;
       const cy = ty + q.y * k;
-      boxes.push([cx - r, cy - r, cx + r, cy + r]);
+      circles.push([cx - r, cy - r, cx + r, cy + r]);
     }
-    const order = selected
-      ? [
-          ...byRank.filter(([, g]) => g.classList.contains("on")),
-          ...byRank.filter(([, g]) => !g.classList.contains("on")),
-        ]
-      : byRank;
+    const order = [
+      ...byRank.filter(([, g]) => g.classList.contains("sel")),
+      ...byRank.filter(([, g]) => lit(g) && !g.classList.contains("sel")),
+      ...byRank.filter(([, g]) => !lit(g) && !g.classList.contains("zero")),
+      ...byRank.filter(([, g]) => !lit(g) && g.classList.contains("zero")),
+    ];
     for (const [id, g] of order) {
+      const t = g.querySelector("text")!;
+      if (focus && !lit(g)) {
+        g.classList.add("nolabel");
+        continue;
+      }
       const q = p.get(id)!;
       const r = Number(g.dataset.r) / Math.sqrt(k);
       const cx = tx + q.x * k;
       const cy = ty + q.y * k;
       const w = labelW.get(id)!;
       const gap = r * k + 4;
-      const right = [cx + gap, cy - 9, cx + gap + w, cy + 9];
-      const left = [cx - gap - w, cy - 9, cx - gap, cy + 9];
-      const fits = (b: number[]) => b[0] >= 0 && b[2] <= W && !overlaps(b);
-      const force = g.classList.contains("sel");
-      const side = fits(right) ? "r" : fits(left) ? "l" : force ? (right[2] <= W ? "r" : "l") : "";
-      const t = g.querySelector("text")!;
-      g.classList.toggle("nolabel", !side);
-      if (!side) continue;
-      t.setAttribute("text-anchor", side === "r" ? "start" : "end");
-      t.setAttribute("x", String(side === "r" ? r + 4 / k : -r - 4 / k));
-      boxes.push(side === "r" ? right : left);
+      const spots: [string, number[]][] = [
+        ["r", [cx + gap, cy - 9, cx + gap + w, cy + 9]],
+        ["l", [cx - gap - w, cy - 9, cx - gap, cy + 9]],
+        ["b", [cx - w / 2, cy + gap, cx + w / 2, cy + gap + 16]],
+        ["t", [cx - w / 2, cy - gap - 16, cx + w / 2, cy - gap]],
+      ];
+      const inside = (b: number[]) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H && !hit(b, reserved);
+      // The selected term and the busiest few always get a label, even over another circle.
+      const important = g.classList.contains("sel") || (!focus && Number(g.dataset.rank) < 6);
+      let spot = spots.find(([, b]) => inside(b) && !hit(b, circles) && !hit(b, labels));
+      if (!spot && important)
+        spot = spots.find(([, b]) => inside(b) && !hit(b, labels)) ?? spots.find(([, b]) => inside(b));
+      g.classList.toggle("nolabel", !spot);
+      if (!spot) continue;
+      const [side, box] = spot;
+      t.setAttribute("text-anchor", side === "r" ? "start" : side === "l" ? "end" : "middle");
+      t.setAttribute("x", String(side === "r" ? r + 4 / k : side === "l" ? -r - 4 / k : 0));
+      t.setAttribute("y", String(side === "b" ? r + 16 / k : side === "t" ? -r - 6 / k : 4 / k));
+      labels.push(box);
     }
   }
-
-  function zoomAt(f: number, cx = W / 2, cy = H / 2) {
+  function applyView() {
+    view.setAttribute("transform", `translate(${tx} ${ty}) scale(${k})`);
+    // Circles and labels keep a steady size on screen, so zooming in spreads crowded terms apart.
+    for (const g of nodeEl.values()) {
+      const r = Number(g.dataset.r) / Math.sqrt(k);
+      g.querySelector(".dot")!.setAttribute("r", String(r));
+      g.querySelector(".ring")!.setAttribute("r", String(r + 5 / k));
+      const t = g.querySelector("text")!;
+      t.style.fontSize = `${13 / k}px`;
+      t.style.strokeWidth = `${3 / k}px`;
+    }
+    placeLabels();
+  }
+  function resize() {
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    W = box.width;
+    H = box.height;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const top = PAD + 16; // room for the HUD line
+    const fitted = fitTo((W - 2 * PAD - 60) / (H - top - PAD));
+    for (const [id, u] of fitted) p.set(id, { x: PAD + u.x * (W - 2 * PAD - 60), y: top + u.y * (H - top - PAD) });
+    for (const id of ids) place(id);
+    drawEdges();
+    applyView();
+  }
+  let anim = 0;
+  function moveTo(nk: number, ntx: number, nty: number) {
+    cancelAnimationFrame(anim);
+    if (reduceMotion) {
+      [k, tx, ty] = [nk, ntx, nty];
+      applyView();
+      return;
+    }
+    const [k0, x0, y0] = [k, tx, ty];
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 380);
+      const e = 1 - (1 - t) ** 3;
+      k = k0 + (nk - k0) * e;
+      tx = x0 + (ntx - x0) * e;
+      ty = y0 + (nty - y0) * e;
+      applyView();
+      if (t < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function zoomAt(f: number, cx = W / 2, cy = H / 2, animate = false) {
     const nk = Math.min(6, Math.max(0.5, k * f));
-    tx = cx - ((cx - tx) * nk) / k;
-    ty = cy - ((cy - ty) * nk) / k;
-    k = nk;
-    applyView();
+    const ntx = cx - ((cx - tx) * nk) / k;
+    const nty = cy - ((cy - ty) * nk) / k;
+    if (animate) moveTo(nk, ntx, nty);
+    else {
+      [k, tx, ty] = [nk, ntx, nty];
+      applyView();
+    }
   }
-  function fit() {
-    k = 1;
-    tx = 0;
-    ty = 0;
-    applyView();
+  function centreOn(ids: string[]) {
+    const pts = ids.map((id) => p.get(id)!).filter(Boolean);
+    if (!pts.length) return;
+    const xs = pts.map((q) => q.x);
+    const ys = pts.map((q) => q.y);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const fit = Math.min(W / (Math.max(...xs) - Math.min(...xs) + 200), H / (Math.max(...ys) - Math.min(...ys) + 140));
+    const nk = pts.length > 1 ? Math.min(2.2, Math.max(0.8, fit)) : Math.max(k, 1.4);
+    moveTo(nk, W / 2 - cx * nk, H / 2 - cy * nk);
   }
 
-  // ----- selection and the detail panel -----
+  // ----- graph queries -----
+  function neighbours(id: string) {
+    const out: { id: string; related: boolean; weight: number }[] = [];
+    for (const l of edgeEls) {
+      if (l.classList.contains("off")) continue;
+      const [a, b] = [l.dataset.a!, l.dataset.b!];
+      if (a !== id && b !== id) continue;
+      const k2 = edgeKey(a, b);
+      out.push({ id: a === id ? b : a, related: relSet.has(k2), weight: weights.get(k2) ?? 0 });
+    }
+    return out.sort((x, y) => Number(y.related) - Number(x.related) || y.weight - x.weight);
+  }
+  function shortestPath(from: string, to: string): string[] {
+    const prev = new Map<string, string>([[from, ""]]);
+    const queue = [from];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      if (cur === to) break;
+      for (const n of neighbours(cur))
+        if (!prev.has(n.id)) {
+          prev.set(n.id, cur);
+          queue.push(n.id);
+        }
+    }
+    if (!prev.has(to)) return [];
+    const path = [to];
+    while (path[0] !== from) path.unshift(prev.get(path[0])!);
+    return path;
+  }
+  const resolve = (q: string) => {
+    const s = q.trim().toLowerCase();
+    if (!s) return "";
+    if (info.has(s)) return s;
+    if (byTerm.has(s)) return byTerm.get(s)!;
+    const hit = data.nodes.find((n) => `${n.term} ${n.en}`.toLowerCase().includes(s));
+    return hit?.id ?? "";
+  };
+
+  // ----- selection, route and panel -----
   let selected = "";
+  let routeTo = "";
+  let route: string[] = [];
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) => {
     const e = document.createElement(tag);
     if (text !== undefined) e.textContent = text;
     if (cls) e.className = cls;
     return e;
   };
-  function neighbours(id: string) {
-    const out: { id: string; related: boolean; weight: number }[] = [];
-    for (const [a, b, rel, w] of data.edges) {
-      if (!rel && !coToggle.checked) continue;
-      if (a === id) out.push({ id: b, related: !!rel, weight: w });
-      else if (b === id) out.push({ id: a, related: !!rel, weight: w });
-    }
-    return out.sort((x, y) => Number(y.related) - Number(x.related) || y.weight - x.weight);
-  }
   function highlight() {
-    const on = new Set(selected ? [selected, ...neighbours(selected).map((n) => n.id)] : []);
+    route = selected && routeTo ? shortestPath(selected, routeTo) : [];
+    const on = new Set(route.length ? route : selected ? [selected, ...neighbours(selected).map((n) => n.id)] : []);
+    const routeEdges = new Set(route.slice(1).map((id, i) => edgeKey(route[i], id)));
     svg.classList.toggle("focus", !!selected);
     for (const [id, g] of nodeEl) {
       g.classList.toggle("on", on.has(id));
-      g.classList.toggle("sel", id === selected);
+      g.classList.toggle("sel", id === selected || (route.length > 0 && id === routeTo));
     }
     for (const l of edgeEls) {
-      const hit = !!selected && (l.dataset.a === selected || l.dataset.b === selected);
-      l.classList.toggle("on", hit && (l.classList.contains("rel") || coToggle.checked));
+      const [a, b] = [l.dataset.a!, l.dataset.b!];
+      const hit = route.length
+        ? routeEdges.has(edgeKey(a, b))
+        : !!selected && (a === selected || b === selected) && !l.classList.contains("off");
+      l.classList.toggle("on", hit);
     }
     if (W) placeLabels();
+  }
+  function trend(id: string) {
+    const days = lastDay - firstDay + 1;
+    const perDay = new Array(days).fill(0);
+    for (const [, date, , , terms] of data.items) if (terms.includes(id)) perDay[toDay(date) - firstDay]++;
+    const max = Math.max(1, ...perDay);
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg");
+    s.setAttribute("class", "trend");
+    s.setAttribute("viewBox", `0 0 ${days * 10} 50`);
+    s.setAttribute("preserveAspectRatio", "none");
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", `日別の出現数（最大 ${max} 件/日）`);
+    perDay.forEach((v, i) => {
+      const r = document.createElementNS(ns, "rect");
+      const h = v ? 6 + (v / max) * 44 : 2;
+      r.setAttribute("x", String(i * 10 + 1.5));
+      r.setAttribute("y", String(50 - h));
+      r.setAttribute("width", "7");
+      r.setAttribute("height", String(h));
+      if (!v) r.setAttribute("class", "base");
+      s.append(r);
+    });
+    return s;
   }
   function renderPanel() {
     panel.replaceChildren();
     const n = info.get(selected);
     if (!n) {
-      panel.append(el("p", "用語をタップするか、上の一覧から選ぶと、説明とつながりがここに出ます。", "hint"));
+      panel.append(
+        el("p", "用語をタップするか、上の検索欄に入力すると、説明・つながり・出現の推移がここに出ます。", "hint"),
+      );
       return;
     }
+    const head = el("div", undefined, "head");
     const h = el("h2", n.term);
     if (n.en) h.append(el("span", n.en, "en"));
-    panel.append(h, el("p", n.definition, "def"));
+    if (isNew(n.id)) h.append(el("span", "NEW", "badge"));
+    head.append(h);
+    panel.append(head, el("p", n.definition, "def"));
+
+    // route between two terms
+    panel.append(el("h3", "ほかの用語までの経路"));
+    const routeBox = el("div", undefined, "route");
+    const routeIn = el("input");
+    routeIn.type = "search";
+    routeIn.setAttribute("list", "graph-terms");
+    routeIn.placeholder = "行き先の用語（例: フィッシング）";
+    routeIn.setAttribute("aria-label", "行き先の用語");
+    routeIn.value = info.get(routeTo)?.term ?? "";
+    routeIn.enterKeyHint = "go";
+    const go = el("button", "経路を見る", "act");
+    go.type = "button";
+    const runRoute = () => {
+      routeTo = resolve(routeIn.value);
+      if (routeTo === selected) routeTo = "";
+      sync();
+      highlight();
+      renderPanel();
+      if (route.length) centreOn(route);
+    };
+    go.addEventListener("click", runRoute);
+    routeIn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runRoute();
+      }
+    });
+    routeBox.append(routeIn, go);
+    panel.append(routeBox);
+    if (routeTo) {
+      const path = el("p", undefined, "path");
+      if (route.length) {
+        route.forEach((id, i) => {
+          if (i) path.append(el("span", "→", "arrow"));
+          const b = el("button", info.get(id)?.term ?? id, "act");
+          b.type = "button";
+          b.addEventListener("click", () => select(id, true));
+          path.append(b);
+        });
+        path.append(el("span", `（${route.length - 1} ステップ）`, "en"));
+      } else path.textContent = `${info.get(routeTo)?.term ?? routeTo} へは、今の絞り込みではつながっていません。`;
+      panel.append(path);
+    }
+
     const nb = neighbours(n.id);
     if (nb.length) {
       panel.append(el("h3", `つながっている用語（${nb.length}）`));
-      const box = el("div", undefined, "nb");
+      const box = el("div", undefined, "chips");
       for (const x of nb) {
         const b = el("button", info.get(x.id)?.term ?? x.id, x.related ? "rel" : "co");
         b.type = "button";
@@ -657,41 +1144,72 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
       }
       panel.append(box);
     }
-    const news = data.news[n.id] ?? [];
+
+    const all = data.items.filter(([, , , , terms]) => terms.includes(n.id));
+    panel.append(el("h3", `出現の推移（全期間 ${all.length} 件）`));
+    panel.append(trend(n.id));
+    const axis = el("div", undefined, "trend-axis mono");
+    axis.append(el("span", fmt(data.from)), el("span", fmt(data.to)));
+    panel.append(axis);
+
+    const news = visibleItems.filter(([, , , , terms]) => terms.includes(n.id));
     if (news.length) {
-      panel.append(el("h3", `この用語が出てくるニュース（${news.length} 件）`));
+      const s = state();
+      const filtered = s.period || s.cat || s.tag;
+      panel.append(el("h3", `この用語が出てくるニュース（${filtered ? "絞り込み中 " : ""}${news.length} 件）`));
       const ul = el("ul");
-      for (const [href, day, title] of news.slice(0, 6)) {
+      for (const [id, date, cat, , , title] of news.slice(0, 8)) {
         const a = el("a");
-        a.href = href;
-        a.append(el("time", day, "mono"), el("span", title));
+        a.href = `${data.news}#${id}`;
+        a.title = catLabel.get(cat) ?? "";
+        a.append(el("time", fmt(date), "mono"), el("span", title));
         const li = el("li");
         li.append(a);
         ul.append(li);
       }
       panel.append(ul);
     }
-    const more = el("p", undefined, "more");
+
+    const foot = el("p", undefined, "foot");
     const a = el("a", "用語集で見る");
-    a.href = data.glossary[n.id];
-    more.append(a);
-    panel.append(more);
+    a.href = `${data.glossary}#${n.id}`;
+    const copy = el("button", "この表示のリンクをコピー", "act");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copy.textContent = "コピーしました";
+      } catch {
+        copy.textContent = "コピーできませんでした";
+      }
+      setTimeout(() => (copy.textContent = "この表示のリンクをコピー"), 2000);
+    });
+    foot.append(a, copy);
+    panel.append(foot);
+  }
+
+  // URL keeps the view shareable: ?term=&to=&period=&cat=&tag=&co=0
+  function sync() {
+    const s = state();
+    const url = new URL(location.href);
+    const set = (k2: string, v: string) => (v ? url.searchParams.set(k2, v) : url.searchParams.delete(k2));
+    set("term", selected);
+    set("to", selected ? routeTo : "");
+    set("period", s.period);
+    set("cat", s.cat);
+    set("tag", s.tag);
+    set("co", s.co ? "" : "0");
+    history.replaceState(null, "", url);
   }
   function select(id: string, centre = false) {
-    selected = info.has(id) ? id : "";
-    pick.value = selected;
+    const next = info.has(id) ? id : "";
+    if (next !== selected) routeTo = "";
+    selected = next;
+    if (selected) find.value = info.get(selected)!.term;
+    sync();
     highlight();
     renderPanel();
-    const url = new URL(location.href);
-    if (selected) url.searchParams.set("term", selected);
-    else url.searchParams.delete("term");
-    history.replaceState(null, "", url);
-    if (selected && centre) {
-      const q = p.get(selected)!;
-      tx = W / 2 - q.x * k;
-      ty = H / 2 - q.y * k;
-      applyView();
-    }
+    if (selected && centre) centreOn([selected]);
   }
 
   // ----- pointer: drag a term, pan the background, pinch or wheel to zoom, tap to select -----
@@ -699,14 +1217,15 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
   let drag: { id: string; moved: boolean; sx: number; sy: number } | null = null;
   let pan: { moved: boolean; sx: number; sy: number } | null = null;
   let pinch: { d: number; k: number } | null = null;
-  const local = (e: PointerEvent) => {
+  const local = (e: { clientX: number; clientY: number }) => {
     const r = svg.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   svg.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(anim);
     const pt = local(e);
     pointers.set(e.pointerId, pt);
-    svg.setPointerCapture(e.pointerId);
+    svg.setPointerCapture?.(e.pointerId);
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k };
@@ -761,27 +1280,62 @@ const description = `セキュリティ用語集の ${nodes.length} 語が、互
     "wheel",
     (e) => {
       e.preventDefault();
-      const pt = local(e as unknown as PointerEvent);
+      const pt = local(e);
       zoomAt(Math.exp(-e.deltaY * 0.0015), pt.x, pt.y);
     },
     { passive: false },
   );
-
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-zoom]"))
     b.addEventListener("click", () => {
-      if (b.dataset.zoom === "in") zoomAt(1.4);
-      else if (b.dataset.zoom === "out") zoomAt(1 / 1.4);
-      else fit();
+      if (b.dataset.zoom === "in") zoomAt(1.4, W / 2, H / 2, true);
+      else if (b.dataset.zoom === "out") zoomAt(1 / 1.4, W / 2, H / 2, true);
+      else moveTo(1, 0, 0);
     });
-  pick.addEventListener("change", () => select(pick.value, true));
-  coToggle.addEventListener("change", () => {
-    svg.classList.toggle("no-co", !coToggle.checked);
+
+  // search: pick from the list, or press Enter on part of a name
+  const pickFromSearch = () => {
+    const id = resolve(find.value);
+    if (id) select(id, true);
+  };
+  find.addEventListener("change", pickFromSearch);
+  find.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pickFromSearch();
+      find.blur();
+    }
+  });
+  find.addEventListener("search", () => {
+    if (!find.value) select("");
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target === find) return;
+    recompute();
+    applyView();
+    sync();
     highlight();
     renderPanel();
   });
 
+  // restore a shared view
+  const q = new URL(location.href).searchParams;
+  for (const name of ["period", "cat", "tag"]) {
+    const v = q.get(name);
+    const f = form.elements.namedItem(name);
+    if (v && f instanceof HTMLSelectElement && [...f.options].some((o) => o.value === v)) f.value = v;
+  }
+  if (q.get("co") === "0") (form.elements.namedItem("co") as HTMLInputElement).checked = false;
+  recompute();
   new ResizeObserver(resize).observe(svg);
   resize();
-  const start = new URL(location.href).searchParams.get("term");
-  if (start) select(start, true);
+  if (q.get("term")) {
+    select(q.get("term")!, !q.get("to"));
+    if (q.get("to") && info.has(q.get("to")!)) {
+      routeTo = q.get("to")!;
+      sync();
+      highlight();
+      renderPanel();
+      if (route.length) centreOn(route);
+    }
+  }
 </script>

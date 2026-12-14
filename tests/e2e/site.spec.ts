@@ -181,13 +181,31 @@ test("term graph selects a term and shows its definition and news", async ({ pag
   await node.click();
   await expect(page).toHaveURL(new RegExp(`[?&]term=${id}`));
   await expect(page.locator("#graph-panel h2")).toBeVisible();
-  await expect(page.locator("#graph-panel .more a")).toHaveAttribute("href", `/security-news/glossary/#${id}`);
+  await expect(page.locator("#graph-panel .foot a")).toHaveAttribute("href", `/security-news/glossary/#${id}`);
+  await expect(page.locator("#graph-panel .trend")).toBeVisible();
   await expect(page.locator("#term-graph")).toHaveClass(/focus/);
-  const neighbour = page.locator("#graph-panel .nb button").first();
+  const neighbour = page.locator("#graph-panel .chips button").first();
   if (await neighbour.count()) {
     await neighbour.click();
     await expect(page).not.toHaveURL(new RegExp(`[?&]term=${id}(&|$)`));
   }
-  await page.selectOption("#graph-pick", id!);
-  await expect(page.locator(`#term-graph .node.sel[data-id="${id}"]`)).toHaveCount(1);
+});
+
+test("term graph search, filters and route are kept in the URL", async ({ page }) => {
+  await page.goto("/security-news/glossary/graph/");
+  await page.fill("#graph-find", "KEV");
+  await page.press("#graph-find", "Enter");
+  await expect(page).toHaveURL(/[?&]term=kev/);
+  await expect(page.locator('#term-graph .node.sel[data-id="kev"]')).toHaveCount(1);
+  await page.selectOption("#graph-filters select[name=period]", "7");
+  await expect(page).toHaveURL(/[?&]period=7/);
+  await page.selectOption("#graph-filters select[name=period]", "");
+  await page.fill("#graph-panel .route input", "ランサムウェア");
+  await page.click("#graph-panel .route button");
+  await expect(page).toHaveURL(/[?&]to=ransomware/);
+  await expect(page.locator("#graph-panel .path")).toBeVisible();
+  await page.goto("/security-news/glossary/graph/?term=kev&cat=vuln&co=0");
+  await expect(page.locator("#graph-filters select[name=cat]")).toHaveValue("vuln");
+  await expect(page.locator("#graph-filters input[name=co]")).not.toBeChecked();
+  await expect(page.locator("#graph-panel h2")).toContainText("KEV");
 });
