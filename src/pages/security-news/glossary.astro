@@ -1,0 +1,219 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { terms, termById, termGroup, itemsForTerm, itemUrl, NEWS_URL, fmtDay, counts } from "../../lib/security-news";
+
+const groups = [...new Set(terms.map(termGroup))];
+const description = `セキュリティニュースに出てくる用語 ${counts.terms} 語の解説と、その用語が出てくるニュースの一覧。`;
+---
+
+<BaseLayout title="セキュリティ用語集" description={description}>
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">Security News · Glossary</span>
+      <h1>セキュリティ用語集</h1>
+      <p>
+        <a class="lnk" href={NEWS_URL}>
+          セキュリティニュース
+        </a>
+        に出てくる用語 {counts.terms} 語。各用語から、その用語が出てくるニュースに移動できます。
+      </p>
+    </div>
+
+    <label class="filter-box">
+      <span class="visually-hidden">用語を絞り込む</span>
+      <input type="search" id="glossary-filter" placeholder="用語・英語表記・説明で絞り込む…" autocomplete="off" />
+      <output id="glossary-count" class="mono" aria-live="polite"></output>
+    </label>
+
+    <nav class="index chips" aria-label="見出し">
+      {groups.map((g) => (
+        <a class="chip" href={`#group-${g}`}>
+          {g}
+        </a>
+      ))}
+    </nav>
+
+    <div class="glossary">
+      {groups.map((g) => (
+        <section data-group>
+          <h2 class="group-head" id={`group-${g}`}>
+            {g}
+          </h2>
+          {terms
+            .filter((t) => termGroup(t) === g)
+            .map((t) => {
+              const related = itemsForTerm(t.id);
+              return (
+                <article
+                  class="term card"
+                  id={t.id}
+                  data-search={[t.term, t.en ?? "", t.kana, t.definition].join(" ").toLowerCase()}
+                >
+                  <h3>
+                    <a href={`#${t.id}`}>{t.term}</a>
+                    {t.en && t.en !== t.term && <span class="en">{t.en}</span>}
+                  </h3>
+                  <p class="def">{t.definition}</p>
+                  {t.related.length > 0 && (
+                    <p class="rel">
+                      関連:{" "}
+                      {t.related.map((r, i) => (
+                        <>
+                          {i > 0 && "、"}
+                          <a href={`#${r}`}>{termById(r)?.term ?? r}</a>
+                        </>
+                      ))}
+                    </p>
+                  )}
+                  {related.length > 0 && (
+                    <details>
+                      <summary>この用語が出てくるニュース（{related.length} 件）</summary>
+                      <ul>
+                        {related.map((it) => (
+                          <li>
+                            <a href={itemUrl(it.id)}>
+                              <time class="mono" datetime={it.date}>
+                                {fmtDay(it.date)}
+                              </time>
+                              <span>{it.title}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </article>
+              );
+            })}
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 860px;
+  }
+  .lnk,
+  .rel a,
+  details a {
+    color: var(--link);
+  }
+  .lnk:hover,
+  .rel a:hover,
+  details a:hover span {
+    text-decoration: underline;
+  }
+  .filter-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+  }
+  .filter-box input {
+    flex: 1;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .filter-box input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .filter-box output {
+    min-width: 6em;
+    font-size: 12px;
+    color: var(--faint);
+    text-align: right;
+  }
+  .group-head {
+    margin: 32px 0 10px;
+    font-size: 22px;
+    color: var(--fg-strong);
+    scroll-margin-top: 80px;
+  }
+  .term {
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    scroll-margin-top: 80px;
+  }
+  .term:target {
+    border-color: var(--accent);
+  }
+  .term h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--fg-strong);
+  }
+  .term h3 a:hover {
+    text-decoration: underline;
+  }
+  .en {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  .def {
+    margin: 0;
+    font-size: 15px;
+  }
+  .rel {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  details {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+  details ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+  details li a {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  details time {
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  details span {
+    color: var(--fg);
+  }
+</style>
+
+<script>
+  // Filter glossary terms (all words must match the term, English name, reading or definition).
+  const input = document.getElementById("glossary-filter") as HTMLInputElement;
+  const count = document.getElementById("glossary-count") as HTMLOutputElement;
+  const terms = [...document.querySelectorAll<HTMLElement>(".glossary .term")];
+  const sections = [...document.querySelectorAll<HTMLElement>(".glossary [data-group]")];
+  input.addEventListener("input", () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const t of terms) {
+      const hit = words.every((w) => (t.dataset.search ?? "").includes(w));
+      t.hidden = !hit;
+      if (hit) shown++;
+    }
+    for (const s of sections) s.hidden = !s.querySelector(".term:not([hidden])");
+    count.value = words.length ? `${shown} / ${terms.length}` : "";
+  });
+</script>

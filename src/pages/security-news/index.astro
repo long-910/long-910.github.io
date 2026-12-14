@@ -1,0 +1,475 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  items,
+  categories,
+  tags,
+  counts,
+  updated,
+  SEVERITIES,
+  GLOSSARY_URL,
+  categoryLabel,
+  tagLabel,
+  severityLabel,
+  termById,
+  termUrl,
+  fmtDay,
+} from "../../lib/security-news";
+
+const days = [...new Set(items.map((it) => it.date))];
+const usedTags = tags.filter((t) => items.some((it) => it.tags.includes(t.id)));
+const fmtUpdated = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+}).format(updated);
+const description = `セキュリティニュースの日次まとめ。脆弱性・インシデント・攻撃動向を ${counts.items} 件収録（${counts.from} 〜 ${counts.to}）。`;
+---
+
+<BaseLayout title="Security News" description={description}>
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">Security News</span>
+      <h1>セキュリティニュース</h1>
+      <p>
+        毎朝読んだセキュリティニュースの要点メモ。{counts.items} 件・{counts.from} 〜 {counts.to}。用語は
+        <a class="lnk" href={GLOSSARY_URL}>
+          用語集（{counts.terms} 語）
+        </a>
+        にまとめています。
+      </p>
+      <p class="note">
+        各記事は出典の報道・公式発表を要約したものです。正確な内容は出典を確認してください。最終更新 {fmtUpdated}
+      </p>
+    </div>
+
+    <form class="filters card" id="news-filter" role="search" aria-label="ニュースを絞り込む">
+      <label class="kw">
+        <span class="visually-hidden">キーワード</span>
+        <input type="search" name="q" placeholder="キーワード・CVE番号で絞り込む…" autocomplete="off" />
+      </label>
+      <label>
+        <span class="lbl">分類</span>
+        <select name="cat">
+          <option value="">すべて</option>
+          {categories.map((c) => (
+            <option value={c.id}>{c.label}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="lbl">重要度</span>
+        <select name="sev">
+          <option value="">すべて</option>
+          {SEVERITIES.map((s) => (
+            <option value={s.id}>{s.label}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="lbl">タグ</span>
+        <select name="tag">
+          <option value="">すべて</option>
+          {usedTags.map((t) => (
+            <option value={t.id}>{t.label}</option>
+          ))}
+        </select>
+      </label>
+      <div class="foot">
+        <output id="news-count" class="mono" aria-live="polite">
+          {counts.items} 件
+        </output>
+        <button type="reset" class="reset">
+          条件をクリア
+        </button>
+      </div>
+    </form>
+
+    <div class="news">
+      {days.map((day) => {
+        const list = items.filter((it) => it.date === day);
+        return (
+          <section class="day" data-day>
+            <h2 class="day-head">
+              <time datetime={day}>{fmtDay(day)}</time>
+              <small class="mono">{list.length} 件</small>
+            </h2>
+            {list.map((it) => (
+              <article
+                class="item card"
+                id={it.id}
+                data-cat={it.category}
+                data-sev={it.severity}
+                data-tags={it.tags.join(" ")}
+                data-search={[
+                  it.title,
+                  it.summary,
+                  it.impact ?? "",
+                  it.action ?? "",
+                  ...it.cves.map((c) => c.id),
+                  ...it.tags.map(tagLabel),
+                  ...it.terms.map((t) => termById(t)?.term ?? ""),
+                  ...it.sources.map((s) => s.name),
+                ]
+                  .join(" ")
+                  .toLowerCase()}
+              >
+                <div class="meta">
+                  <span class={`sev sev-${it.severity}`}>{severityLabel(it.severity)}</span>
+                  <span class="cat">{categoryLabel(it.category)}</span>
+                  {it.unverified && <span class="unv">公式発表未確認</span>}
+                </div>
+                <h3>
+                  <a href={`#${it.id}`}>{it.title}</a>
+                </h3>
+                <p class="summary">{it.summary}</p>
+                {it.unverified && it.unverified_note && <p class="unv-note">{it.unverified_note}</p>}
+                {(it.impact || it.action || it.cves.length > 0) && (
+                  <dl class="facts">
+                    {it.cves.length > 0 && (
+                      <>
+                        <dt>CVE</dt>
+                        <dd class="mono">
+                          {it.cves.map((c, i) => (
+                            <>
+                              {i > 0 && ", "}
+                              <a
+                                href={`https://www.cve.org/CVERecord?id=${c.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {c.id}
+                              </a>
+                              {c.cvss != null && <span class="cvss"> CVSS {c.cvss}</span>}
+                            </>
+                          ))}
+                        </dd>
+                      </>
+                    )}
+                    {it.impact && (
+                      <>
+                        <dt>影響</dt>
+                        <dd>{it.impact}</dd>
+                      </>
+                    )}
+                    {it.action && (
+                      <>
+                        <dt>対応</dt>
+                        <dd>{it.action}</dd>
+                      </>
+                    )}
+                  </dl>
+                )}
+                <div class="row">
+                  {it.tags.map((t) => (
+                    <a class="chip" href={`?tag=${t}`} data-tag-link={t}>
+                      #{tagLabel(t)}
+                    </a>
+                  ))}
+                  {it.terms.map((id) => {
+                    const t = termById(id);
+                    return t ? (
+                      <a class="chip term" href={termUrl(id)}>
+                        {t.term}
+                      </a>
+                    ) : null;
+                  })}
+                </div>
+                <p class="src">
+                  出典:{" "}
+                  {it.sources.map((s, i) => (
+                    <>
+                      {i > 0 && " / "}
+                      <a href={s.url} target="_blank" rel="noopener noreferrer">
+                        {s.name}
+                      </a>
+                    </>
+                  ))}
+                </p>
+              </article>
+            ))}
+          </section>
+        );
+      })}
+      <p class="empty" id="news-empty" hidden>
+        条件に合うニュースはありません。
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 860px;
+  }
+  .lnk,
+  .src a,
+  .facts a {
+    color: var(--link);
+  }
+  .lnk:hover,
+  .src a:hover,
+  .facts a:hover {
+    text-decoration: underline;
+  }
+  .note {
+    font-size: 13px;
+    color: var(--faint) !important;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 14px;
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+  .filters .kw {
+    grid-column: 1 / -1;
+  }
+  .filters label {
+    display: grid;
+    gap: 4px;
+  }
+  .lbl {
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .filters input,
+  .filters select {
+    width: 100%;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .filters input:focus-visible,
+  .filters select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .foot output {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .reset {
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .reset:hover {
+    color: var(--fg-strong);
+    border-color: var(--border-strong);
+  }
+  .day-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 36px 0 12px;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    color: var(--fg-strong);
+  }
+  .day-head small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  .item {
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    scroll-margin-top: 80px;
+  }
+  .item:target {
+    border-color: var(--accent);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .sev,
+  .unv {
+    padding: 1px 8px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid currentColor;
+  }
+  .sev-critical {
+    color: #fca5a5;
+  }
+  .sev-high {
+    color: #fdba74;
+  }
+  .sev-medium {
+    color: #fde047;
+  }
+  .sev-info {
+    color: #93c5fd;
+  }
+  :root[data-theme="light"] .sev-critical {
+    color: #b91c1c;
+  }
+  :root[data-theme="light"] .sev-high {
+    color: #c2410c;
+  }
+  :root[data-theme="light"] .sev-medium {
+    color: #854d0e;
+  }
+  :root[data-theme="light"] .sev-info {
+    color: #1d4ed8;
+  }
+  .cat {
+    color: var(--muted);
+  }
+  .unv {
+    color: var(--muted);
+    font-weight: 500;
+    border-style: dashed;
+  }
+  .item h3 {
+    margin: 8px 0 6px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--fg-strong);
+  }
+  .item h3 a:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 0;
+    font-size: 15px;
+  }
+  .unv-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+  .facts dt {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .cvss {
+    color: var(--faint);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .chip.term {
+    border-style: dashed;
+  }
+  .src {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--faint);
+    overflow-wrap: anywhere;
+  }
+  .empty {
+    padding: 32px 0;
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    .filters {
+      grid-template-columns: 1fr;
+    }
+    .item {
+      padding: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Filter news by keyword (all words must match), category, severity and tag.
+  // The filter is mirrored in the URL (?q=&cat=&sev=&tag=) so a filtered view can be shared.
+  const form = document.getElementById("news-filter") as HTMLFormElement;
+  const count = document.getElementById("news-count") as HTMLOutputElement;
+  const empty = document.getElementById("news-empty") as HTMLElement;
+  const items = [...document.querySelectorAll<HTMLElement>(".news .item")];
+  const days = [...document.querySelectorAll<HTMLElement>(".news [data-day]")];
+  const KEYS = ["q", "cat", "sev", "tag"] as const;
+  const field = (k: string) => form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement;
+
+  const apply = (updateUrl = true) => {
+    const words = field("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+    const cat = field("cat").value;
+    const sev = field("sev").value;
+    const tag = field("tag").value;
+    let shown = 0;
+    for (const el of items) {
+      const hit =
+        (!cat || el.dataset.cat === cat) &&
+        (!sev || el.dataset.sev === sev) &&
+        (!tag || (el.dataset.tags ?? "").split(" ").includes(tag)) &&
+        words.every((w) => (el.dataset.search ?? "").includes(w));
+      el.hidden = !hit;
+      if (hit) shown++;
+    }
+    for (const d of days) d.hidden = !d.querySelector(".item:not([hidden])");
+    empty.hidden = shown > 0;
+    count.value = shown === items.length ? `${items.length} 件` : `${shown} / ${items.length} 件`;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      for (const k of KEYS) {
+        const v = field(k).value.trim();
+        if (v) url.searchParams.set(k, v);
+        else url.searchParams.delete(k);
+      }
+      history.replaceState(null, "", url);
+    }
+  };
+
+  // Restore the filter from the URL.
+  const params = new URLSearchParams(location.search);
+  for (const k of KEYS) {
+    const v = params.get(k);
+    const el = field(k);
+    if (v && (el instanceof HTMLInputElement || [...el.options].some((o) => o.value === v))) el.value = v;
+  }
+  apply(false);
+
+  form.addEventListener("input", () => apply());
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("reset", () => setTimeout(() => apply()));
+  // Tag chips filter in place instead of reloading the page.
+  document.querySelectorAll<HTMLAnchorElement>("[data-tag-link]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      field("tag").value = a.dataset.tagLink ?? "";
+      apply();
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }),
+  );
+</script>
