@@ -178,7 +178,9 @@ test("term graph selects a term and shows its definition and news", async ({ pag
   await page.goto("/security-news/glossary/graph/");
   const node = page.locator('#term-graph .node[data-rank="0"]').first();
   const id = await node.getAttribute("data-id");
-  await node.click();
+  // Click the circle itself: the node's box also covers its label, and the middle of
+  // that box can fall on a neighbouring term once the layout changes with new data.
+  await node.locator(".dot").click();
   await expect(page).toHaveURL(new RegExp(`[?&]term=${id}`));
   await expect(page.locator("#graph-panel h2")).toBeVisible();
   await expect(page.locator("#graph-panel .foot a")).toHaveAttribute("href", `/security-news/glossary/#${id}`);
