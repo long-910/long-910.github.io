@@ -209,3 +209,14 @@ test("term graph search, filters and route are kept in the URL", async ({ page }
   await expect(page.locator("#graph-filters input[name=co]")).not.toBeChecked();
   await expect(page.locator("#graph-panel h2")).toContainText("KEV");
 });
+
+test("home page introduces the security news section", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator("section.secnews");
+  await expect(tile.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(tile.locator(".sn-latest li")).toHaveCount(3);
+  await expect(tile.locator('a[href="/security-news/"]')).toBeVisible();
+  await expect(tile.locator('a[href="/security-news/glossary/"]')).toBeVisible();
+  await expect(tile.locator(".sn-graph")).toHaveAttribute("href", "/security-news/glossary/graph/");
+  await expect(tile.locator(".sn-graph")).toHaveAccessibleName(/TERM GRAPH.*用語の関係図/);
+});
