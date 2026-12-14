@@ -1,0 +1,496 @@
+{
+  "schema": 1,
+  "terms": [
+    {
+      "id": "apt",
+      "term": "APT",
+      "en": "Advanced Persistent Threat",
+      "kana": "えーぴーてぃー",
+      "definition": "国家などを背景に、特定の組織へ長期間潜伏して情報を盗み続ける攻撃者・攻撃。標的型で、発見されにくい手口を重ねる。",
+      "related": [
+        "phishing",
+        "c2",
+        "supply-chain-attack"
+      ]
+    },
+    {
+      "id": "authentication-bypass",
+      "term": "認証バイパス",
+      "en": "Authentication Bypass",
+      "kana": "にんしょうばいぱす",
+      "definition": "正しい資格情報なしに認証を通過できてしまう欠陥。管理画面で起きると、そのまま乗っ取りにつながる。",
+      "related": [
+        "privilege-escalation",
+        "rce"
+      ]
+    },
+    {
+      "id": "buffer-overflow",
+      "term": "バッファオーバーフロー",
+      "en": "Buffer Overflow",
+      "kana": "ばっふぁおーばーふろー",
+      "definition": "確保したメモリ領域を超えてデータを書き込む欠陥。隣のデータや戻りアドレスを書き換え、DoSやコード実行に悪用される。",
+      "related": [
+        "out-of-bounds-write",
+        "memory-leak",
+        "rce"
+      ]
+    },
+    {
+      "id": "c2",
+      "term": "C2サーバー",
+      "en": "Command and Control",
+      "kana": "しーつー",
+      "definition": "侵入した端末に命令を送り、盗んだデータを受け取る攻撃者側のサーバー。通信を正規の通信に見せかけることが多い。",
+      "related": [
+        "havoc",
+        "sliver",
+        "cobalt-strike"
+      ]
+    },
+    {
+      "id": "certificate-authority",
+      "term": "認証局(CA)",
+      "en": "Certificate Authority",
+      "kana": "にんしょうきょく",
+      "definition": "TLS証明書を発行し、サイトの正当性を保証する機関。ブラウザが信頼するCAの鍵の種類が変わると、証明書の更新が必要になる。",
+      "related": [
+        "elliptic-curve",
+        "pqc",
+        "code-signing"
+      ]
+    },
+    {
+      "id": "client-side-validation",
+      "term": "クライアント側の検証",
+      "en": "Client-side Validation",
+      "kana": "くらいあんとがわのけんしょう",
+      "definition": "入力チェックやアクセス制御をブラウザ側だけで行う作り。利用者が書き換えられるため、サーバー側で検証しないと簡単に回避される。",
+      "related": [
+        "authentication-bypass",
+        "unauthorized-access"
+      ]
+    },
+    {
+      "id": "cobalt-strike",
+      "term": "Cobalt Strike",
+      "en": "Cobalt Strike",
+      "kana": "こばるとすとらいく",
+      "definition": "Fortraが販売するレッドチーム向けの攻撃シミュレーションツール。クラック版が攻撃者に広く使われ、検知の定番対象でもある。",
+      "related": [
+        "c2",
+        "red-team",
+        "havoc"
+      ]
+    },
+    {
+      "id": "code-injection",
+      "term": "コードインジェクション",
+      "en": "Code Injection",
+      "kana": "こーどいんじぇくしょん",
+      "definition": "外部から渡した文字列がプログラムとして評価・実行されてしまう欠陥。Evalインジェクションや動的コンパイルの悪用もこの一種。",
+      "related": [
+        "rce",
+        "web-shell"
+      ]
+    },
+    {
+      "id": "code-signing",
+      "term": "コード署名",
+      "en": "Code Signing",
+      "kana": "こーどしょめい",
+      "definition": "ソフトウェアや更新パッケージに電子署名を付け、作成者と改ざんの有無を確かめられるようにする仕組み。署名鍵が漏れると偽の更新を配れてしまう。",
+      "related": [
+        "private-key",
+        "supply-chain-attack"
+      ]
+    },
+    {
+      "id": "credential-theft",
+      "term": "資格情報の窃取",
+      "en": "Credential Theft",
+      "kana": "しかくじょうほうのせっしゅ",
+      "definition": "パスワード、APIトークン、クラウドの鍵などを盗むこと。開発者の環境変数やCIのシークレットが狙われやすい。",
+      "related": [
+        "supply-chain-attack",
+        "privilege-escalation"
+      ]
+    },
+    {
+      "id": "cve",
+      "term": "CVE",
+      "en": "Common Vulnerabilities and Exposures",
+      "kana": "しーぶいいー",
+      "definition": "公開された脆弱性に付ける共通の識別番号(例: CVE-2026-142748)。製品やベンダーをまたいで同じ脆弱性を指せる。",
+      "related": [
+        "cvss",
+        "kev"
+      ]
+    },
+    {
+      "id": "cvss",
+      "term": "CVSS",
+      "en": "Common Vulnerability Scoring System",
+      "kana": "しーぶいえすえす",
+      "definition": "脆弱性の深刻度を0.0〜10.0で表す共通指標。9.0以上が緊急(Critical)。悪用状況は含まないため、KEVと合わせて優先度を決める。",
+      "related": [
+        "cve",
+        "kev"
+      ]
+    },
+    {
+      "id": "data-breach",
+      "term": "データ侵害",
+      "en": "Data Breach",
+      "kana": "でーたしんがい",
+      "definition": "個人情報や機密情報が権限のない第三者に閲覧・持ち出しされること。日本では個人情報保護委員会への報告が必要な場合がある。",
+      "related": [
+        "unauthorized-access",
+        "third-party-risk"
+      ]
+    },
+    {
+      "id": "elliptic-curve",
+      "term": "楕円曲線暗号(P-256)",
+      "en": "Elliptic Curve Cryptography",
+      "kana": "だえんきょくせんあんごう",
+      "definition": "楕円曲線上の計算の難しさを使う公開鍵暗号。P-256は最も広く使われる曲線で、TLS証明書や車載のV2X・セキュアブートにも使われる。",
+      "related": [
+        "pqc",
+        "certificate-authority",
+        "private-key"
+      ]
+    },
+    {
+      "id": "havoc",
+      "term": "Havoc",
+      "en": "Havoc C2 Framework",
+      "kana": "はぼっく",
+      "definition": "オープンソースのC2フレームワーク。インプラント「Demon」を使い、Cobalt Strikeの代わりに攻撃者が使う例が増えている。",
+      "related": [
+        "c2",
+        "cobalt-strike",
+        "sliver"
+      ]
+    },
+    {
+      "id": "ioc",
+      "term": "IoC(侵害の痕跡)",
+      "en": "Indicator of Compromise",
+      "kana": "あいおーしー",
+      "definition": "侵害を示す手がかり。攻撃元IP、ファイル名、ハッシュ値、ドメインなど。ベンダーが公表したIoCで自社の侵害有無を確かめる。",
+      "related": [
+        "apt",
+        "c2"
+      ]
+    },
+    {
+      "id": "kev",
+      "term": "KEV",
+      "en": "Known Exploited Vulnerabilities Catalog",
+      "kana": "けぶ",
+      "definition": "米CISAが公開する「実際に悪用が確認された脆弱性」の一覧。米連邦機関には対応期限が課される。パッチ優先度の有力な目安。",
+      "related": [
+        "cve",
+        "cvss"
+      ]
+    },
+    {
+      "id": "machine-key",
+      "term": "machineKey",
+      "en": "ASP.NET machineKey",
+      "kana": "ましんきー",
+      "definition": "ASP.NETがViewStateやCookieの暗号化・署名に使う鍵。漏れると攻撃者が正規のデータを偽造でき、パッチ後も侵入を続けられるため入れ替えが必要。",
+      "related": [
+        "web-shell",
+        "rce",
+        "credential-theft"
+      ]
+    },
+    {
+      "id": "mark-of-the-web",
+      "term": "Mark of the Web",
+      "en": "Mark of the Web",
+      "kana": "まーくおぶざうぇぶ",
+      "definition": "Windowsがインターネットから来たファイルに付ける印。これがあるとSmartScreenや保護ビューが警告する。アーカイブの多重化などで外す手口がある。",
+      "related": [
+        "phishing"
+      ]
+    },
+    {
+      "id": "memory-leak",
+      "term": "メモリ漏えい",
+      "en": "Memory Disclosure",
+      "kana": "めもりろうえい",
+      "definition": "本来見せないメモリの内容が応答に混ざる欠陥。鍵やセッション情報が漏れると、他の攻撃の足がかりになる。",
+      "related": [
+        "machine-key",
+        "buffer-overflow"
+      ]
+    },
+    {
+      "id": "network-segmentation",
+      "term": "ネットワーク分離",
+      "en": "Network Segmentation",
+      "kana": "ねっとわーくぶんり",
+      "definition": "ネットワークを用途ごとに区切り、通信を必要最小限にする対策。OT・制御機器や車両系はパッチまでの主要な緩和策になる。",
+      "related": [
+        "plc",
+        "telematics"
+      ]
+    },
+    {
+      "id": "nonce",
+      "term": "ノンス",
+      "en": "Nonce",
+      "kana": "のんす",
+      "definition": "署名や暗号化で一度だけ使う値。ECDSAやSchnorr署名では、偏りや再利用があると秘密鍵を計算で求められてしまう。",
+      "related": [
+        "private-key",
+        "elliptic-curve"
+      ]
+    },
+    {
+      "id": "oob-patch",
+      "term": "定例外パッチ",
+      "en": "Out-of-band Patch",
+      "kana": "ていれいがいぱっち",
+      "definition": "月例の更新日を待たずに緊急で出す修正。実際の悪用が確認されている場合に出ることが多い。",
+      "related": [
+        "kev",
+        "cve"
+      ]
+    },
+    {
+      "id": "out-of-bounds-write",
+      "term": "境界外書き込み",
+      "en": "Out-of-bounds Write",
+      "kana": "きょうかいがいかきこみ",
+      "definition": "配列やバッファの範囲外に書き込む欠陥(CWE-787)。組込みやPLCのランタイムで見つかるとRCEに直結しやすい。",
+      "related": [
+        "buffer-overflow",
+        "rce",
+        "plc"
+      ]
+    },
+    {
+      "id": "password-hash",
+      "term": "ハッシュ化パスワード",
+      "en": "Password Hash",
+      "kana": "はっしゅかぱすわーど",
+      "definition": "パスワードを元に戻せない形に変換して保存したもの。漏れても直ちに平文はわからないが、弱いパスワードは総当たりで割り出されるため変更が推奨される。",
+      "related": [
+        "data-breach",
+        "credential-theft"
+      ]
+    },
+    {
+      "id": "phishing",
+      "term": "フィッシング",
+      "en": "Phishing",
+      "kana": "ふぃっしんぐ",
+      "definition": "実在の組織や人物を装ったメール・SMSで、リンクや添付を開かせたり情報を入力させたりする攻撃。標的型の入口として最も多い。",
+      "related": [
+        "apt",
+        "mark-of-the-web",
+        "credential-theft"
+      ]
+    },
+    {
+      "id": "plc",
+      "term": "PLC",
+      "en": "Programmable Logic Controller",
+      "kana": "ぴーえるしー",
+      "definition": "工場設備などを制御する産業用コントローラー。CODESYSは多くのPLCで使われるランタイムで、脆弱性があると製造ラインに影響する。",
+      "related": [
+        "network-segmentation",
+        "out-of-bounds-write"
+      ]
+    },
+    {
+      "id": "pqc",
+      "term": "耐量子暗号(PQC)",
+      "en": "Post-Quantum Cryptography",
+      "kana": "たいりょうしあんごう",
+      "definition": "量子計算機でも解読が難しいとされる暗号方式。ML-KEMやML-DSAなど。長寿命の製品(車両など)ほど早めの移行計画が必要。",
+      "related": [
+        "elliptic-curve",
+        "certificate-authority"
+      ]
+    },
+    {
+      "id": "private-key",
+      "term": "秘密鍵",
+      "en": "Private Key",
+      "kana": "ひみつかぎ",
+      "definition": "公開鍵暗号で本人だけが持つ鍵。署名や復号に使う。漏れると、なりすまし署名や資産の移動ができてしまう。",
+      "related": [
+        "nonce",
+        "code-signing",
+        "elliptic-curve"
+      ]
+    },
+    {
+      "id": "privilege-escalation",
+      "term": "権限昇格",
+      "en": "Privilege Escalation",
+      "kana": "けんげんしょうかく",
+      "definition": "一般ユーザーなど低い権限から、管理者やrootの権限を得ること。侵入後の横展開や永続化の前段階になる。",
+      "related": [
+        "authentication-bypass",
+        "rce"
+      ]
+    },
+    {
+      "id": "race-condition",
+      "term": "競合状態",
+      "en": "Race Condition",
+      "kana": "きょうごうじょうたい",
+      "definition": "複数の処理が同時に動くとき、実行順序によって想定外の状態になる欠陥。Use-After-Freeの原因になることがある。",
+      "related": [
+        "use-after-free"
+      ]
+    },
+    {
+      "id": "ransomware",
+      "term": "ランサムウェア",
+      "en": "Ransomware",
+      "kana": "らんさむうぇあ",
+      "definition": "データを暗号化したり盗んだりして、復旧や非公開と引き換えに身代金を要求するマルウェア・攻撃。公開サーバーの脆弱性が入口になりやすい。",
+      "related": [
+        "data-breach",
+        "rce"
+      ]
+    },
+    {
+      "id": "rce",
+      "term": "RCE(リモートコード実行)",
+      "en": "Remote Code Execution",
+      "kana": "あーるしーいー",
+      "definition": "ネットワーク越しに任意のコードを実行できる欠陥。認証不要のRCEは最も危険度が高い。",
+      "related": [
+        "code-injection",
+        "authentication-bypass",
+        "web-shell"
+      ]
+    },
+    {
+      "id": "red-team",
+      "term": "レッドチーム",
+      "en": "Red Team",
+      "kana": "れっどちーむ",
+      "definition": "攻撃者の立場で組織を実際に攻撃し、防御の弱点を確かめる演習・チーム。そのためのツールが攻撃者に流用されることもある。",
+      "related": [
+        "cobalt-strike"
+      ]
+    },
+    {
+      "id": "sliver",
+      "term": "Sliver",
+      "en": "Sliver C2 Framework",
+      "kana": "すりばー",
+      "definition": "オープンソースのC2・レッドチーム用フレームワーク。国家系の攻撃者も使っている。",
+      "related": [
+        "c2",
+        "havoc",
+        "apt"
+      ]
+    },
+    {
+      "id": "ssrf",
+      "term": "SSRF",
+      "en": "Server-Side Request Forgery",
+      "kana": "えすえすあーるえふ",
+      "definition": "サーバーに細工したリクエストを送らせ、外部から届かない内部ネットワークやメタデータサービスにアクセスする攻撃。",
+      "related": [
+        "credential-theft"
+      ]
+    },
+    {
+      "id": "supply-chain-attack",
+      "term": "サプライチェーン攻撃",
+      "en": "Supply Chain Attack",
+      "kana": "さぷらいちぇーんこうげき",
+      "definition": "取引先、委託先、利用しているソフトウェアや配布経路を経由して本来の標的に侵入する攻撃。パッケージの改ざんや更新の乗っ取りが典型。",
+      "related": [
+        "third-party-risk",
+        "code-signing",
+        "credential-theft"
+      ]
+    },
+    {
+      "id": "telematics",
+      "term": "テレマティクス",
+      "en": "Telematics",
+      "kana": "てれまてぃくす",
+      "definition": "車両と通信網・クラウドをつなぎ、位置や状態のデータ送信、遠隔操作を行う仕組み。車両への遠隔攻撃の主な入口になっている。",
+      "related": [
+        "network-segmentation",
+        "data-breach"
+      ]
+    },
+    {
+      "id": "third-party-risk",
+      "term": "委託先リスク",
+      "en": "Third-party Risk",
+      "kana": "いたくさきりすく",
+      "definition": "委託先やSaaS、決済代行などの外部事業者の侵害によって、自社の顧客データやサービスが影響を受けるリスク。",
+      "related": [
+        "supply-chain-attack",
+        "data-breach"
+      ]
+    },
+    {
+      "id": "unauthorized-access",
+      "term": "不正アクセス",
+      "en": "Unauthorized Access",
+      "kana": "ふせいあくせす",
+      "definition": "権限のない者がシステムやデータにアクセスすること。日本では不正アクセス禁止法で禁じられている。",
+      "related": [
+        "data-breach",
+        "authentication-bypass"
+      ]
+    },
+    {
+      "id": "use-after-free",
+      "term": "Use-After-Free",
+      "en": "Use-After-Free",
+      "kana": "ゆーずあふたーふりー",
+      "definition": "解放済みのメモリを使い続けてしまう欠陥。メモリ破壊を引き起こし、権限昇格やコード実行に悪用される。",
+      "related": [
+        "race-condition",
+        "privilege-escalation"
+      ]
+    },
+    {
+      "id": "web-shell",
+      "term": "Webシェル",
+      "en": "Web Shell",
+      "kana": "うぇぶしぇる",
+      "definition": "Webサーバーに置かれる不正なスクリプト。ブラウザから任意のコマンドを実行でき、侵入後の足場になる。",
+      "related": [
+        "rce",
+        "machine-key"
+      ]
+    },
+    {
+      "id": "public-dns-resolver",
+      "term": "公開DNSリゾルバー",
+      "en": "Public DNS Resolver",
+      "kana": "こうかいでぃーえぬえすりぞるばー",
+      "definition": "誰でも使えるドメイン名の問い合わせ先(1.1.1.1や8.8.8.8など)。機器に固定で設定されることも多く、提供が止まると名前解決ができなくなる。",
+      "related": []
+    },
+    {
+      "id": "autonomous-attack-agent",
+      "term": "自律型AI攻撃エージェント",
+      "en": "Autonomous AI Attack Agent",
+      "kana": "じりつがたえーあいこうげきえーじぇんと",
+      "definition": "標的を与えると、偵察から侵入、データ窃取や送金までをAIが自動で進める攻撃ツール。人手より速く、多数の組織を同時に狙える。",
+      "related": [
+        "unauthorized-access",
+        "privilege-escalation"
+      ]
+    }
+  ]
+}

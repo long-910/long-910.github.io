@@ -1,0 +1,1007 @@
+{
+  "schema": 1,
+  "updated": "2026-12-14T13:10:00+09:00",
+  "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
+  "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
+  "categories": [
+    {
+      "id": "vuln",
+      "label": "脆弱性"
+    },
+    {
+      "id": "incident-jp",
+      "label": "国内インシデント"
+    },
+    {
+      "id": "incident-world",
+      "label": "海外インシデント"
+    },
+    {
+      "id": "threat",
+      "label": "脅威・攻撃キャンペーン"
+    },
+    {
+      "id": "policy",
+      "label": "政策・業界動向"
+    }
+  ],
+  "tags": [
+    {
+      "id": "kev",
+      "label": "KEV掲載"
+    },
+    {
+      "id": "exploited",
+      "label": "悪用確認"
+    },
+    {
+      "id": "windows-iis",
+      "label": "Windows/IIS"
+    },
+    {
+      "id": "network-device",
+      "label": "ネットワーク機器"
+    },
+    {
+      "id": "supply-chain",
+      "label": "サプライチェーン"
+    },
+    {
+      "id": "cloud-hosting",
+      "label": "クラウド・ホスティング"
+    },
+    {
+      "id": "dev-tools",
+      "label": "開発ツール"
+    },
+    {
+      "id": "personal-data",
+      "label": "個人情報漏えい"
+    },
+    {
+      "id": "government",
+      "label": "政府機関"
+    },
+    {
+      "id": "espionage",
+      "label": "諜報活動"
+    },
+    {
+      "id": "ot-ics",
+      "label": "OT・制御システム"
+    },
+    {
+      "id": "automotive",
+      "label": "車載・モビリティ"
+    },
+    {
+      "id": "crypto",
+      "label": "暗号・鍵"
+    },
+    {
+      "id": "ai",
+      "label": "AI"
+    },
+    {
+      "id": "mobile",
+      "label": "モバイル"
+    },
+    {
+      "id": "dns",
+      "label": "DNS"
+    },
+    {
+      "id": "finance",
+      "label": "金融"
+    }
+  ],
+  "items": [
+    {
+      "id": "2026-12-09-nemesiis",
+      "date": "2026-12-09",
+      "title": "ASP.NETの「NemesIIS」が公開直後から大量悪用、侵害は3,000台超",
+      "summary": "classic ASP.NETの動的コンパイル処理にあるコードインジェクション。認証なしで任意コードを実行でき、既定構成でも成立する。Huntressは約3,374台・約3,051組織の侵害を確認。攻撃者はAIフレームワークARTEXでmachineKeyやDB資格情報、Vaultトークンを探し、Webシェル設置も試みている。CISAはランサムウェア攻撃での利用も警告。パッチ適用後もmachineKeyの入れ替えが必要。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "windows-iis",
+        "kev",
+        "exploited",
+        "ai"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        }
+      ],
+      "impact": ".NET Framework上のASP.NETを動かすIISサーバー。Windows Server 2012/2012 R2は更新なし",
+      "action": ".NET Framework更新とCVE-2026-105519の定例外更新を適用し再起動。侵害が疑われる場合はmachineKeyとDB資格情報を入れ替え、w3wp.exeの不審な子プロセスやWebシェルを確認",
+      "terms": [
+        "rce",
+        "code-injection",
+        "machine-key",
+        "web-shell",
+        "kev",
+        "cvss",
+        "privilege-escalation",
+        "ransomware"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html"
+        },
+        {
+          "name": "Security Affairs",
+          "url": "https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-iis-oob",
+      "date": "2026-12-11",
+      "title": "MicrosoftがIISの別の悪用中RCEに定例外パッチ",
+      "summary": "パス同値の解決不備によるIISのリモートコード実行。ASP.NETのフォーム認証と構成ベースのアクセス制限を使うアプリが条件。Microsoftは悪用を把握しており、CISAのKEVにも追加された。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "windows-iis",
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-105519",
+          "cvss": 8.1
+        }
+      ],
+      "impact": "サポート中のWindows / Windows ServerのIIS(フォーム認証と構成ベースのアクセス制限を使う構成)",
+      "action": "定例外更新を適用して再起動。侵害が疑われる場合はmachineKeyを確認・入れ替え",
+      "terms": [
+        "oob-patch",
+        "rce",
+        "kev",
+        "machine-key",
+        "authentication-bypass"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-iis2bleed",
+      "date": "2026-12-11",
+      "title": "HTTP.sysのメモリ漏えい「IIS2Bleed」に探索が始まる",
+      "summary": "パッチ済みのHTTP.sysのメモリ漏えいで、web.configのmachineKeyが漏れるおそれがある。Previdianは7つのIPから61回の試行を記録。NemesIISと組み合わせた悪用が懸念される。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "windows-iis"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-145705",
+          "cvss": 7.5
+        }
+      ],
+      "impact": "Windows のHTTP.sysを使うIISサーバー",
+      "action": "更新を適用し、machineKeyの漏えい有無を確認",
+      "terms": [
+        "memory-leak",
+        "machine-key",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-fortimanager",
+      "date": "2026-12-10",
+      "title": "FortiManager/FortiAnalyzerの認証バイパスが悪用中",
+      "summary": "管理インターフェースの不適切な認証により、細工したHTTP(S)リクエストで認証なしにコードやコマンドを実行できる。Fortinetは悪用を確認し、攻撃元IPと/tmp/a_auth_keys.bakという痕跡ファイルを公表。同時にCVE-2026-149137(9.8)とFortiWebのCVE-2026-142383(9.8)も修正。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "network-device",
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-147577",
+          "cvss": 9.6
+        },
+        {
+          "id": "CVE-2026-149137",
+          "cvss": 9.8
+        },
+        {
+          "id": "CVE-2026-142383",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "FortiManager / FortiAnalyzer(Cloud含む)8.0.1〜8.0.2、7.6.8",
+      "action": "8.0.3 / 7.6.9以降へ更新。すぐ更新できない場合は管理画面へのアクセスを信頼済みホストに限定",
+      "terms": [
+        "authentication-bypass",
+        "ioc",
+        "kev",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-cisa-kev-six",
+      "date": "2026-12-09",
+      "title": "CISAがKEVに6件追加、Cisco・F5・WhatsApp・Linuxカーネルなど",
+      "summary": "Cisco Secure Email GatewayのコードインジェクションでrootでのRCE、F5 BIG-IP APM(VDIプロファイル)のEvalインジェクション、F5 AI GuardrailsのSSRF、WhatsApp for AndroidのIP漏えい、Linuxカーネル BPF reuseportのUse-After-Free、NemesIISが追加された。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited",
+        "network-device",
+        "mobile"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-131530",
+          "cvss": 6.5
+        },
+        {
+          "id": "CVE-2026-145717",
+          "cvss": 9.8
+        },
+        {
+          "id": "CVE-2026-144435",
+          "cvss": 8.5
+        },
+        {
+          "id": "CVE-2026-23871",
+          "cvss": 3.5
+        },
+        {
+          "id": "CVE-2026-52910",
+          "cvss": 6.4
+        },
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "Cisco Secure Email Gateway(AsyncOS)、F5 BIG-IP APM、F5 AI Guardrails/Red Team、WhatsApp for Android、Linuxカーネル",
+      "action": "該当製品を確認し、各ベンダーの更新を適用",
+      "terms": [
+        "kev",
+        "code-injection",
+        "ssrf",
+        "use-after-free",
+        "race-condition",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "Security Affairs",
+          "url": "https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-netscaler",
+      "date": "2026-12-11",
+      "title": "Citrix NetScalerに重大な脆弱性6件、認証バイパスやRCE",
+      "summary": "NetScaler SVMの認証バイパス(9.4)、ADC/Gatewayのメモリオーバーフロー、Consoleでの低権限ユーザーからrootへの昇格など。Citrixは現時点で悪用を確認していない。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "network-device"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-141110",
+          "cvss": 9.4
+        },
+        {
+          "id": "CVE-2026-141111",
+          "cvss": 9.3
+        },
+        {
+          "id": "CVE-2026-141112",
+          "cvss": 9.3
+        },
+        {
+          "id": "CVE-2026-141113",
+          "cvss": 9.3
+        },
+        {
+          "id": "CVE-2026-141122",
+          "cvss": 9.4
+        },
+        {
+          "id": "CVE-2026-141123",
+          "cvss": 9.4
+        }
+      ],
+      "impact": "NetScaler ADC / Gateway 14.1・13.1、SVM、Console",
+      "action": "ADC/Gateway 14.1-73.64、13.1-64.43、Console 14.1-74.36以降へ更新",
+      "terms": [
+        "authentication-bypass",
+        "buffer-overflow",
+        "privilege-escalation",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-vite",
+      "date": "2026-12-11",
+      "title": "ネットワーク公開されたVite開発サーバーが悪用され、Havocを展開",
+      "summary": "細工したモジュールIDでファイル読み取りやコマンド実行ができる。CVE公開から24時間以内の12/1に悪用が始まり、12/5から大量スキャン。偽の電池化学データにシェルコードを隠したRust製ローダーでHavoc Demonを実行し、AI・クラウド・GitHubのトークンも狙う。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "dev-tools",
+        "kev",
+        "exploited",
+        "ai"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-140097",
+          "cvss": 9.1
+        }
+      ],
+      "impact": "--host や server.host で開発サーバーをネットワークに公開しているViteプロジェクト",
+      "action": "vite 8.3.7 / 8.2.5 / 8.1.7 / 7.3.8 / 6.4.6、vite-plus 1.5.1以降へ。開発サーバーを外部に公開しない",
+      "terms": [
+        "c2",
+        "havoc",
+        "rce",
+        "kev",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-codesys",
+      "date": "2026-12-03",
+      "title": "CODESYS Controlに認証不要のRCE、PLCを乗っ取られるおそれ",
+      "summary": "オンラインサービス処理の境界外書き込みで、ネットワークから認証なしにコード実行できる。26製品が対象で、PFC100/200やPLCnext、Raspberry Pi版も含む。悪用は未確認。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "ot-ics"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-127148",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "CODESYS Control系 3.0.0.0〜3.5.22.50未満、SL系 3.5.0.0〜4.24.0.0未満",
+      "action": "3.5.22.50を適用(SL系の4.24.0.0は12月提供予定)。それまではランタイムを信頼できないネットワークに出さない",
+      "terms": [
+        "plc",
+        "out-of-bounds-write",
+        "rce",
+        "network-segmentation"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-ledger",
+      "date": "2026-12-12",
+      "title": "Ledger SDKの乱数の偏りで秘密鍵が復元されるおそれ",
+      "summary": "署名に使う一度きりの乱数(ノンス)に偏りがあり、同じ鍵で十分な数の署名があると秘密鍵を導ける。BitcoinアプリのTaproot送金など8アプリが対象。更新だけでは過去の署名が残るため、資金の移動が必要。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "crypto"
+      ],
+      "cves": [],
+      "impact": "Bitcoinアプリ2.6.0未満(Taproot=bc1pで送金した口座)、Kaspa、Qtumなど7アプリ",
+      "action": "アプリ更新後、新しいリカバリーフレーズまたは口座へ資金を移す",
+      "terms": [
+        "nonce",
+        "private-key"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-hcp-terraform",
+      "date": "2026-12-12",
+      "title": "HashiCorp、HCP Terraformへの不正アクセスで一部顧客に影響",
+      "summary": "ホスト型のHCP Terraformが停止したまま。state、変数、プロバイダー資格情報、トークンを保持しうるため影響が大きい。セルフマネージド版は対象外。別件でCIへの攻撃も報告。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "cloud-hosting",
+        "dev-tools"
+      ],
+      "cves": [],
+      "impact": "HCP Terraform / HCP Waypointの一部顧客(個別通知済み)",
+      "action": "通知の有無と監査ログを確認。依存関係をロックファイルで固定し、自動更新を一時停止。資格情報の入れ替えに備える",
+      "terms": [
+        "supply-chain-attack",
+        "ioc",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-github",
+      "date": "2026-12-11",
+      "title": "GitHub、5月のサプライチェーン攻撃で約4,300の内部リポジトリ流出を確認",
+      "summary": "npmの@tanstackパッケージ改ざんで盗まれたトークンから、改ざん版のNx Console拡張が社員のPCに自動更新で入り、GitHub CLIのトークンが盗まれた。企業顧客が提供した運用・管理データが含まれていた。顧客のリポジトリ内のデータは影響なし。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "dev-tools"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-48027",
+          "cvss": 9.3
+        }
+      ],
+      "impact": "通知を受けた一部の企業顧客。GHE Serverの更新署名鍵の入れ替え未了の管理者",
+      "action": "GitHub Enterprise Serverの署名鍵の入れ替えを済ませる",
+      "terms": [
+        "supply-chain-attack",
+        "credential-theft",
+        "code-signing"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/github-confirms-enterprise-customer.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-cobalt-strike",
+      "date": "2026-12-08",
+      "title": "FortraがCobalt Strikeの全ライセンスを失効",
+      "summary": "配布サーバーで「AIを使ったセキュリティイベント」を検知したため。正規の侵入テストツールだが、クラック版が攻撃者に広く使われてきた。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "supply-chain",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "Cobalt Strikeの全利用者(ライセンス再発行)",
+      "action": "利用者は再発行手順に従う",
+      "terms": [
+        "cobalt-strike",
+        "c2",
+        "red-team"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-us-cybercom",
+      "date": "2026-12-10",
+      "title": "米サイバー軍と国防総省のネットワークに侵入、国務省の決済システムも",
+      "summary": "サイバー軍の内部ネットワーク2つが侵害され、別のサプライチェーン侵害で国防総省のソフトウェア開発が停止。約2週間前には国務省の国際決済システムも侵害された。侵入経路は不明。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "government",
+        "supply-chain",
+        "espionage"
+      ],
+      "cves": [],
+      "impact": "米サイバー軍、国防総省、国務省ほか",
+      "action": "",
+      "terms": [
+        "supply-chain-attack",
+        "apt"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-border-passports",
+      "date": "2026-12-10",
+      "title": "各国の出入国システムの欠陥で、要人を含む数百万件の旅券情報が露出",
+      "summary": "研究者がナイジェリアやザンビアなどの出入国ポータルのログイン画面にクライアント側の脆弱性を発見し、Black Hat Europeで発表。ナイジェリアは侵害を認め、英国は王室の旅券情報の流出主張を調査中。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "government",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "6か国の出入国・国境管理システムの利用者",
+      "action": "",
+      "terms": [
+        "data-breach",
+        "client-side-validation"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-australia",
+      "date": "2026-12-09",
+      "title": "豪州で攻撃続く、Woolworthsは再び侵害、豪郵便は500万件",
+      "summary": "Woolworthsは1,400万件の顧客情報流出に続く2度目の侵害で、ネット通販を停止し店舗の品薄も。Australia Postでは住所情報500万件が盗まれ、ホテル数社も被害を報告。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "Woolworths、Australia Post、ホテル数社の顧客",
+      "action": "",
+      "terms": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-apexx",
+      "date": "2026-12-12",
+      "title": "決済代行Apexxの侵害でRyanairなど航空会社の乗客情報が流出",
+      "summary": "Ryanairは少なくとも50万件。Jet2、Virgin Atlanticにも影響。決済情報は盗まれていないとみられる。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "supply-chain",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "Ryanair、Jet2、Virgin Atlanticの乗客",
+      "action": "",
+      "terms": [
+        "third-party-risk",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-doordash",
+      "date": "2026-12-07",
+      "title": "DoorDashの侵害で2億7,300万人超の住所が露出",
+      "summary": "Have I Been Pwnedが、11月の攻撃に関連して住所や受け渡し場所が流出したことを確認。通知を受けていないという利用者も多い。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "DoorDash利用者",
+      "action": "",
+      "terms": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-us-unemployment",
+      "date": "2026-12-11",
+      "title": "米国の複数州で失業保険システムが攻撃を受け停止",
+      "summary": "ニュージャージー州は住民データのダウンロードを阻止したと発表。テキサス州、ペンシルベニア州も影響を受け、連邦政府が対応を調整している。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "government"
+      ],
+      "cves": [],
+      "impact": "米国の州労働・失業保険機関",
+      "action": "",
+      "terms": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-stormbamboo",
+      "date": "2026-12-13",
+      "title": "中国系StormBambooが洪水を装うフィッシングでSliverを配布",
+      "summary": "ネパール州政府の乗っ取ったアカウントから、死者確認を求めるメールを200超の宛先へ。TAR.GZの中にZIPを入れてMark of the Webを外し、SmartScreenの警告を避ける。ローダーHEADACHEがSliverを実行。",
+      "category": "threat",
+      "severity": "medium",
+      "tags": [
+        "espionage"
+      ],
+      "cves": [],
+      "impact": "チベット・ネパールの組織ほか",
+      "action": "アーカイブ内アーカイブの実行ファイルに注意",
+      "terms": [
+        "phishing",
+        "sliver",
+        "c2",
+        "mark-of-the-web",
+        "apt"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-p256",
+      "date": "2026-12-09",
+      "title": "ChromeがP-256のCA鍵を2027年3月から信頼しない方針",
+      "summary": "広く使われる楕円曲線P-256が想定より弱い可能性が指摘された。CloudflareとLet's Encryptも2027年により強い証明書へ移行予定。AnthropicとOpenAIは暗号研究へのモデル利用を制限した。",
+      "category": "policy",
+      "severity": "high",
+      "tags": [
+        "crypto",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "P-256の証明書を使うWebサイト・サービス",
+      "action": "自社の証明書と鍵アルゴリズムを棚卸しし、移行計画を立てる",
+      "terms": [
+        "elliptic-curve",
+        "pqc",
+        "certificate-authority"
+      ],
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-upstream-auto",
+      "date": "2026-12-02",
+      "title": "Upstream報告: 2025年の車・モビリティ関連サイバー事案は494件",
+      "summary": "92%が遠隔からの攻撃で、86%は車両への物理的な接近が不要。67%がテレマティクスとクラウドに関わり、68%がデータ・プライバシー侵害につながった。",
+      "category": "policy",
+      "severity": "info",
+      "tags": [
+        "automotive",
+        "cloud-hosting"
+      ],
+      "cves": [],
+      "impact": "OEM、モビリティサービス、テレマティクス基盤",
+      "action": "",
+      "terms": [
+        "telematics"
+      ],
+      "sources": [
+        {
+          "name": "Wisevoter",
+          "url": "https://wisevoter.com/world/2026/12/02/car-cyber-incidents-2025-upstream-report"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-nhn-techorus",
+      "date": "2026-12-07",
+      "title": "NHN テコラスのデータセンター管理サーバーに不正アクセス、Cygamesの一部タイトル停止",
+      "summary": "12/6 18:05に発生。一部顧客の環境情報と認証情報が漏えいし、メール配信サービスMMDSは停止中。第2報で別の侵入経路も判明。Cygamesは本番環境をAWSへ移すと決めた。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting",
+        "supply-chain",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "フルマネージドホスティング等の一部顧客とその利用者",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "third-party-risk"
+      ],
+      "sources": [
+        {
+          "name": "NHN テコラス",
+          "url": "https://nhn-techorus.com/support/detail/QsLiJWT9"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-wadax",
+      "date": "2026-12-10",
+      "title": "WADAX「あんしんWPサーバー」に不正アクセス、712契約のデータ持ち出し",
+      "summary": "12/3に侵入、12/4に管理者権限を奪取。サイト内容、メール、DB、WordPress設定ファイルなどが流出。原因はサーバー管理の不備。盗んだ情報を使ったカード会社なりすましのメールが確認されている。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "wps102〜105の4台、712契約(12/9時点)",
+      "action": "WordPress管理者・メール・DBのパスワードを変更。カード会社を名乗る連絡に注意",
+      "terms": [
+        "unauthorized-access",
+        "privilege-escalation",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "GMOグローバルサイン・ホールディングス",
+          "url": "https://www.gmogshd.com/news/news-17676"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-seibu",
+      "date": "2026-12-07",
+      "title": "SEIBU PRINCE CLUBの会員情報 約286万人分が漏えい",
+      "summary": "アプリで会員誌を表示する仕組みに、11/19〜12/1に第三者が繰り返しアクセスし会員情報を照会。氏名・住所・生年月日・PASMO番号など。パスワードとカード番号は含まれない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "mobile"
+      ],
+      "cves": [],
+      "impact": "SEIBU PRINCE CLUB会員 約286万人",
+      "action": "",
+      "terms": [
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "西武ホールディングス",
+          "url": "https://www.seibuholdings.co.jp/file/20261207_spcweb_jp.pdf"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-palcloset",
+      "date": "2026-12-08",
+      "title": "PAL CLOSETで会員情報 約960万件が漏えい(第2報)",
+      "summary": "ECサイトのサーバーへの不正アクセス。氏名、メール、ハッシュ化パスワード、生年月日、電話番号、住所など。システムの一部の脆弱性を突かれた。カード情報は保持していない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "会員 約960万件(注文 約408万件を含む)",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "password-hash"
+      ],
+      "sources": [
+        {
+          "name": "週刊セキュリティ注意喚起(Qiita)",
+          "url": "https://qiita.com/IdealArchitects_Miyajima/items/d5816aaf5bc43d1dbcbd"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は週次のまとめ記事(Qiita)で、当事者の公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-09-wowow-karte",
+      "date": "2026-12-09",
+      "title": "WOWOW、委託先プレイドのKARTE経由で約531万件の情報流出(第2報)",
+      "summary": "マーケティングツールKARTEへの不正アクセスで、WOWOWが連携していたデータの一部が流出。生年月日、性別、内部IDなど。メールアドレスやカード情報は含まれない。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "supply-chain",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "5,312,081件",
+      "action": "",
+      "terms": [
+        "third-party-risk",
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "週刊セキュリティ注意喚起(Qiita)",
+          "url": "https://qiita.com/IdealArchitects_Miyajima/items/d5816aaf5bc43d1dbcbd"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は週次のまとめ記事(Qiita)で、当事者の公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-08-fukoku",
+      "date": "2026-12-08",
+      "title": "富国生命、マイページへの不正アクセスで約32万件の顧客情報漏えい(第2報)",
+      "summary": "契約者322,234件、うち205,477件で保険料引き落とし口座の情報が漏えい。原因は調査中で、12月中旬に個別通知予定。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "契約者 322,234件",
+      "action": "",
+      "terms": [
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "週刊セキュリティ注意喚起(Qiita)",
+          "url": "https://qiita.com/IdealArchitects_Miyajima/items/d5816aaf5bc43d1dbcbd"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は週次のまとめ記事(Qiita)で、当事者の公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-10-afb",
+      "date": "2026-12-10",
+      "title": "フォーイットのアフィリエイト「afb」に不正アクセス、最大約48万件",
+      "summary": "12/5〜6にシステムの脆弱性を突かれDBにアクセスされ、ダウンロードの痕跡あり。12/7に監視で検知。パートナーの口座情報も含む。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "パートナー最大約48万件、広告主最大約1万件",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "password-hash"
+      ],
+      "sources": [
+        {
+          "name": "週刊セキュリティ注意喚起(Qiita)",
+          "url": "https://qiita.com/IdealArchitects_Miyajima/items/d5816aaf5bc43d1dbcbd"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は週次のまとめ記事(Qiita)で、当事者の公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-07-hankoya",
+      "date": "2026-12-07",
+      "title": "ハンコヤドットコムで最大約291万件の顧客情報が持ち出されたおそれ(第3報)",
+      "summary": "サーバーへの不正アクセス。2008〜2026年の顧客情報で、ハッシュ化パスワードも含む。全サービスを止めて新環境へ移行中。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "最大 約291万件",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "password-hash"
+      ],
+      "sources": [
+        {
+          "name": "週刊セキュリティ注意喚起(Qiita)",
+          "url": "https://qiita.com/IdealArchitects_Miyajima/items/d5816aaf5bc43d1dbcbd"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は週次のまとめ記事(Qiita)で、当事者の公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-13-cloudflare-belgium",
+      "date": "2026-12-13",
+      "title": "Cloudflare、裁判所の遮断命令で1月2日にベルギーでの1.1.1.1提供を終了",
+      "summary": "ブリュッセル商事裁判所が、DAZNなどの申し立てで海賊版サイトの遮断を命令。従わないと1日最大10万ユーロの制裁金。Cloudflareは控訴中だが、審理前に制裁金が発生するため2027年1月2日にベルギーから1.1.1.1を撤退する。同じ命令はGoogle Public DNSとCisco OpenDNSも対象。DNSを固定したルーターやIoT機器は、メーカーが設定を更新しないと動かなくなるおそれ。",
+      "category": "policy",
+      "severity": "medium",
+      "tags": [
+        "dns",
+        "cloud-hosting"
+      ],
+      "cves": [],
+      "impact": "ベルギーで1.1.1.1を使う利用者と、1.1.1.1を固定設定したIoT機器・ルーター。位置判定の誤りで国外の利用者にも影響しうる",
+      "action": "1.1.1.1を固定で使う機器や拠点は、別のDNSリゾルバーへの切り替えやメーカーの更新を確認",
+      "terms": [
+        "public-dns-resolver"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/cloudflare-to-stop-its-1111-dns-service-in-belgium-on-january-2/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-groupib-ai-heist",
+      "date": "2026-12-13",
+      "title": "Group-IB、AIエージェントが金融機関から資金を盗む攻撃を報告",
+      "summary": "Group-IBによると、標的を指定するだけで侵入を自動で進めるAIツールが夏以降に広がった。10月19日にはインド・ハイデラバードの貸金業者から87分間で183回(約28秒に1回)の送金が行われた。AI主導の侵入は金融機関55組織で確認され、うち54件は8月〜12月上旬。被害額は記載なし。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "ai",
+        "finance"
+      ],
+      "cves": [],
+      "impact": "銀行・貸金業者など金融機関",
+      "action": "送金の速度や回数の異常検知、APIや外部公開システムの入口の点検。詳細な対策はGroup-IBの報告書本体",
+      "terms": [
+        "autonomous-attack-agent",
+        "unauthorized-access"
+      ],
+      "unverified": true,
+      "unverified_note": "Group-IBの報告ページのみで確認。被害を受けた貸金業者や当局の発表は確認していません。",
+      "sources": [
+        {
+          "name": "Group-IB",
+          "url": "https://group-ib.com/landing/heist-on-autopilot/"
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,8 @@ const PAGES = [
   "/categories/",
   "/about/",
   "/certifications/",
+  "/security-news/",
+  "/security-news/glossary/",
   "/extensions/",
   "/uses/",
   "/privacy-policy/",
@@ -149,4 +151,24 @@ test("heading anchors are added to posts", async ({ page }) => {
   await page.goto("/posts/uv-python/");
   const a = page.locator("#post-content h2 .heading-anchor").first();
   await expect(a).toHaveAttribute("href", /^#.+/);
+});
+
+test("security news filters by tag and keyword, and links to the glossary", async ({ page }) => {
+  await page.goto("/security-news/");
+  const items = page.locator(".news .item");
+  const total = await items.count();
+  expect(total).toBeGreaterThan(0);
+  await page.locator(".news .item [data-tag-link]").first().click();
+  await expect(page).toHaveURL(/[?&]tag=/);
+  const visible = page.locator(".news .item:not([hidden])");
+  expect(await visible.count()).toBeLessThanOrEqual(total);
+  await page.locator("#news-filter input[name=q]").fill("zzzz-no-such-news");
+  await expect(page.locator("#news-empty")).toBeVisible();
+  await page.locator("#news-filter button[type=reset]").click();
+  await expect(visible).toHaveCount(total);
+  const term = page.locator(".news .item a.chip.term").first();
+  const href = await term.getAttribute("href");
+  expect(href).toMatch(/^\/security-news\/glossary\/#/);
+  await page.goto(href!);
+  await expect(page.locator(`.glossary .term${href!.slice(href!.indexOf("#"))}`)).toBeVisible();
 });

@@ -34,6 +34,7 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - `sec_reference/` must not be published: it was removed from the site and is ignored by git (a workflow in another repository used to push it here).
 - `src/data/profile.ts` — Site metadata, social links, stack, extensions, projects.
 - `src/data/series.ts` — Post series (ordered by date when shown).
+- `src/data/security-news/` — Security news digest (`news.json`) and glossary (`glossary.json`), copied from the private `long-910/security-news` repository with `node scripts/sync-security-news.mjs <path to its checkout>` (the script validates categories, tags, terms and https sources before copying). Rendered at `/security-news/` (filter by keyword, category, severity, tag; mirrored in `?q=&cat=&sev=&tag=`) and `/security-news/glossary/` by `src/lib/security-news.ts`. Do not edit the JSON here by hand: change it in `security-news` and sync.
 
 **Build pipeline**
 
