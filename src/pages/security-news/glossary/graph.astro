@@ -68,7 +68,7 @@ const description = `セキュリティ用語集の ${nodes.length} 語のつな
       </p>
     </div>
 
-    <form class="filters" id="graph-filters" role="search" onsubmit="return false">
+    <form class="filters" id="graph-filters" role="search">
       <label class="find">
         <span class="visually-hidden">用語を探す</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
@@ -703,6 +703,9 @@ const description = `セキュリティ用語集の ${nodes.length} 語のつな
   const panel = document.getElementById("graph-panel")!;
   const form = document.getElementById("graph-filters") as HTMLFormElement;
   const find = document.getElementById("graph-find") as HTMLInputElement;
+  // Never submit (reloading the page): Enter in the search box is handled below.
+  // A listener, not an inline onsubmit, which the Content-Security-Policy blocks.
+  form.addEventListener("submit", (e) => e.preventDefault());
   const hudMain = document.getElementById("hud-main")!;
   const hudSub = document.getElementById("hud-sub")!;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
