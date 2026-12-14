@@ -11,6 +11,7 @@ const PAGES = [
   "/certifications/",
   "/security-news/",
   "/security-news/glossary/",
+  "/security-news/glossary/graph/",
   "/extensions/",
   "/uses/",
   "/privacy-policy/",
@@ -171,4 +172,22 @@ test("security news filters by tag and keyword, and links to the glossary", asyn
   expect(href).toMatch(/^\/security-news\/glossary\/#/);
   await page.goto(href!);
   await expect(page.locator(`.glossary .term${href!.slice(href!.indexOf("#"))}`)).toBeVisible();
+});
+
+test("term graph selects a term and shows its definition and news", async ({ page }) => {
+  await page.goto("/security-news/glossary/graph/");
+  const node = page.locator('#term-graph .node[data-rank="0"]').first();
+  const id = await node.getAttribute("data-id");
+  await node.click();
+  await expect(page).toHaveURL(new RegExp(`[?&]term=${id}`));
+  await expect(page.locator("#graph-panel h2")).toBeVisible();
+  await expect(page.locator("#graph-panel .more a")).toHaveAttribute("href", `/security-news/glossary/#${id}`);
+  await expect(page.locator("#term-graph")).toHaveClass(/focus/);
+  const neighbour = page.locator("#graph-panel .nb button").first();
+  if (await neighbour.count()) {
+    await neighbour.click();
+    await expect(page).not.toHaveURL(new RegExp(`[?&]term=${id}(&|$)`));
+  }
+  await page.selectOption("#graph-pick", id!);
+  await expect(page.locator(`#term-graph .node.sel[data-id="${id}"]`)).toHaveCount(1);
 });

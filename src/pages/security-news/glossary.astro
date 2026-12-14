@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { GRAPH_URL } from "../../lib/term-graph";
 import { terms, termById, termGroup, itemsForTerm, itemUrl, NEWS_URL, fmtDay, counts } from "../../lib/security-news";
 
 const groups = [...new Set(terms.map(termGroup))];
@@ -15,7 +16,11 @@ const description = `セキュリティニュースに出てくる用語 ${count
         <a class="lnk" href={NEWS_URL}>
           セキュリティニュース
         </a>
-        に出てくる用語 {counts.terms} 語。各用語から、その用語が出てくるニュースに移動できます。
+        に出てくる用語 {counts.terms} 語。各用語から、その用語が出てくるニュースに移動できます。用語どうしのつながりは
+        <a class="lnk" href={GRAPH_URL}>
+          関係図
+        </a>
+        で見られます。
       </p>
     </div>
 
