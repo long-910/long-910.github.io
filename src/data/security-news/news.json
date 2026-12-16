@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15T07:50:00+09:00",
+  "updated": "2026-12-16T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -1155,6 +1155,149 @@
         {
           "name": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-trendmicro-nemesiis",
+      "date": "2026-12-15",
+      "title": "トレンドマイクロ、NemesIIS悪用でパートナーポータルの顧客情報が流出",
+      "summary": "トレンドマイクロは、IISサーバー1台がNemesIIS(CVE-2026-142748)を突かれ、パートナーポータルの一部顧客の氏名、会社名、メールアドレス、ユーザー名、ログインパスワードが流出したと発表。12月8日の修正公開直後から世界規模で攻撃が始まったとしている。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "windows-iis",
+        "exploited",
+        "personal-data"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "トレンドマイクロのパートナーポータル利用者の一部",
+      "action": "ポータル利用者はパスワードを変更し、同じパスワードの使い回し先も変える。IISを運用する組織はパッチ適用とmachineKeyの入れ替え",
+      "terms": [
+        "rce",
+        "data-breach",
+        "credential-theft",
+        "machine-key"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194244"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、ほかの報道やトレンドマイクロの公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-15-deutz-serdia",
+      "date": "2026-12-15",
+      "title": "Deutzのエンジン診断ソフトSerDiaに供給網攻撃、数百社に影響",
+      "summary": "独エンジンメーカーDeutzの診断ソフトSerDiaの更新配信ドメインが侵害され、認証情報を盗むVBScriptが更新として配られた。Microsoftは数百社の1,000台超が影響を受けたと推定し、攻撃はAIエージェント型の攻撃フレームワークで自動化された可能性があるとしている。12月2日に最初の感染。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "SerDiaを使う企業の端末1,000台超(Microsoft推定)",
+      "action": "該当端末を隔離して作り直し、その端末で使った認証情報、鍵、セッション、トークンを入れ替える。安全な復旧手順が出るまでSerDiaの更新機能と社内配布を止める",
+      "terms": [
+        "supply-chain-attack",
+        "infostealer",
+        "credential-theft",
+        "autonomous-attack-agent"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-eu-sanctions-iran",
+      "date": "2026-12-15",
+      "title": "EU、欧州スーパーの冷蔵設備を攻撃したイラン系部隊に制裁",
+      "summary": "EUは、10月に欧州700店超のスーパーで冷蔵・冷凍庫の制御装置を乗っ取り庫内を50℃まで上げた攻撃について、IRGC傘下のShahid Kavehと個人3名を制裁。資産凍結と渡航禁止。EU理事会は少なくとも15件の火災と大量の在庫損失があったとしている。",
+      "category": "policy",
+      "severity": "medium",
+      "tags": [
+        "ot-ics",
+        "government"
+      ],
+      "cves": [],
+      "impact": "欧州のスーパー700店超の冷蔵設備",
+      "action": "店舗設備の制御装置をインターネットから切り離し、既定のパスワードと遠隔保守の経路を見直す",
+      "terms": [
+        "sanctions",
+        "apt",
+        "network-segmentation"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/eu-sanctions-iranian-hackers-over-supermarket-refrigerator-attacks/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-apple-347",
+      "date": "2026-12-15",
+      "title": "Appleが347件を修正、Chromeで悪用されたlibxsltの脆弱性も",
+      "summary": "AppleはiOS、iPadOS、macOS、visionOS、Safari 27.3などで347件を修正。11月にChromeで悪用が確認されたlibxsltのCVE-2026-125350も含むが、Apple利用者への悪用は確認されていない。macOSではOpenSSHとCUPSにRCEの恐れがある脆弱性も直した。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "mobile",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-125350",
+          "cvss": null
+        }
+      ],
+      "impact": "iPhone、iPad、Mac、Vision Proの利用者",
+      "action": "各OSとSafariを最新版に更新する",
+      "terms": [
+        "rce",
+        "privilege-escalation",
+        "cve"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-woolworths-loss",
+      "date": "2026-12-15",
+      "title": "豪Woolworths、2度の侵害で損失1億8,000万豪ドル、ネット通販は停止続く",
+      "summary": "12月4日と8日の侵害で顧客約1,400万人分の氏名、住所、連絡先、生年月日が流出し、数百万件がダークウェブで売りに出たと報じられた。同社は損失を1億8,000万豪ドルと開示。ネット通販は再開未定で、店舗の品薄や取引先の損失も広がっている。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "Woolworthsの顧客約1,400万人と取引先",
+      "action": "",
+      "terms": [
+        "data-breach",
+        "third-party-risk"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek(AP)",
+          "url": "https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores/"
         }
       ]
     }

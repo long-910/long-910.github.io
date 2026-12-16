@@ -525,6 +525,29 @@
         "supply-chain-attack",
         "credential-theft"
       ]
+    },
+    {
+      "id": "infostealer",
+      "term": "インフォスティーラー",
+      "en": "Infostealer",
+      "kana": "いんふぉすてぃーらー",
+      "definition": "感染した端末からブラウザの保存パスワードやセッションCookie、SSH鍵、クラウドの設定などを集めて攻撃者に送るマルウェア。盗んだ情報は次の侵入や売買に使われる。",
+      "related": [
+        "credential-theft",
+        "supply-chain-attack",
+        "c2"
+      ]
+    },
+    {
+      "id": "sanctions",
+      "term": "制裁(サイバー制裁)",
+      "en": "Sanctions",
+      "kana": "せいさい",
+      "definition": "サイバー攻撃に関わった個人や組織に対し、国や地域が資産凍結や渡航禁止、取引の禁止を科す措置。攻撃の帰属を公に示し、資金の流れを断つ狙いがある。",
+      "related": [
+        "apt",
+        "unauthorized-access"
+      ]
     }
   ]
 }
