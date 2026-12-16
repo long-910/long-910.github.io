@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-16T07:50:00+09:00",
+  "updated": "2026-12-17T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -101,6 +101,10 @@
     {
       "id": "takedown",
       "label": "摘発・テイクダウン"
+    },
+    {
+      "id": "browser",
+      "label": "ブラウザ"
     }
   ],
   "items": [
@@ -1300,6 +1304,126 @@
           "url": "https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores/"
         }
       ]
+    },
+    {
+      "id": "2026-12-16-ctc-stagecrew",
+      "date": "2026-12-16",
+      "title": "CTCのクラウドサービスStageCrewに不正アクセス、認証情報が流出",
+      "summary": "伊藤忠テクノソリューションズは、12月12日に不審なIPからStageCrewへの不正アクセスがあり、同じIPから契約者の別システムへの侵入も試みられたと発表。15日に保持していた一部の認証情報の流出を確認し、サービス全体を停止。侵入経路と流出範囲は調査中。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting"
+      ],
+      "cves": [],
+      "impact": "StageCrewの契約者と、過去の利用者・試用者",
+      "action": "StageCrewの利用者・試用者は、関連する認証情報を変更し、自社システムへの不審なアクセスを確認する",
+      "terms": [
+        "unauthorized-access",
+        "credential-theft",
+        "third-party-risk"
+      ],
+      "sources": [
+        {
+          "name": "伊藤忠テクノソリューションズ",
+          "url": "https://www.ctc-g.co.jp/news/release/20261216-02206.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-kev-vcenter-onlyoffice",
+      "date": "2026-12-16",
+      "title": "KEVに2件追加、VMware vCenterの認証回避とONLYOFFICEのコマンド実行",
+      "summary": "CISAは12月15日、悪用が確認されたVMware vCenter Server(CVE-2026-123903、ディレクトリサービスの認証回避で管理者作成やSSO情報取得の恐れ)と、ONLYOFFICE Workspace(CVE-2026-142119、ViewState検証の不備で任意コマンド実行)をKEVに追加。米行政機関の対応期限は12月18日。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-123903",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-142119",
+          "cvss": null
+        }
+      ],
+      "impact": "VMware vCenter Server、Linux上でMonoを使うONLYOFFICE Workspace",
+      "action": "vCenterはBroadcomの11月24日のアドバイザリ、ONLYOFFICEは11月18日の更新を適用し、侵害の痕跡も調べる",
+      "terms": [
+        "kev",
+        "authentication-bypass",
+        "rce",
+        "cve"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194258"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、CISAの発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-16-nikkansports",
+      "date": "2026-12-16",
+      "title": "日刊スポーツの新聞製作システムにランサム被害の疑い、約30紙の番組表に影響",
+      "summary": "12月8日に日刊スポーツ新聞東京本社の新聞製作システムで障害が起き、ランサムウェアが原因とみられる。番組表の作成を受託している約30社の新聞で、9日から番組表の体裁が乱れたり一部が載らなかったりした。12日にはほぼ平常に戻ったとしている。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "ransomware",
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "日刊スポーツと、番組表の作成を委託する新聞社約30社",
+      "action": "",
+      "terms": [
+        "ransomware",
+        "third-party-risk"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194011"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57010.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-chrome-159",
+      "date": "2026-12-16",
+      "title": "Chrome 159の更新で脆弱性236件を修正、22件がクリティカル",
+      "summary": "Googleは12月15日、デスクトップ版Chrome 159.0.8154.107/.108で236件を修正したと報じられた。クリティカル22件のうち18件はUse After Freeで、細工したHTMLを開くだけでサンドボックス外のコード実行に至る恐れがあるものも含む。悪用の報告はない。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "browser"
+      ],
+      "cves": [],
+      "impact": "Windows、macOS、LinuxのChrome利用者",
+      "action": "Chromeを最新版に更新して再起動する",
+      "terms": [
+        "use-after-free",
+        "buffer-overflow",
+        "type-confusion",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194253"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみです。ほかの報道は12月8日のChrome 159(159.0.8154.58、273件、クリティカル6件)を伝えており、この12月15日の更新はGoogleの発表で確認していません。"
     }
   ]
 }

@@ -548,6 +548,18 @@
         "apt",
         "unauthorized-access"
       ]
+    },
+    {
+      "id": "type-confusion",
+      "term": "型の取り違え(型混同)",
+      "en": "Type Confusion",
+      "kana": "かたのとりちがえ",
+      "definition": "プログラムがあるデータを本来とは別の型として扱ってしまう不具合。メモリの読み書きを誤らせ、任意コードの実行につながることがある。ブラウザのJavaScriptエンジンでよく見つかる。",
+      "related": [
+        "use-after-free",
+        "out-of-bounds-write",
+        "rce"
+      ]
     }
   ]
 }
