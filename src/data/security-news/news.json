@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T07:50:00+09:00",
+  "updated": "2026-12-18T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -1424,6 +1424,164 @@
       ],
       "unverified": true,
       "unverified_note": "出典はSecurity NEXTの1紙のみです。ほかの報道は12月8日のChrome 159(159.0.8154.58、273件、クリティカル6件)を伝えており、この12月15日の更新はGoogleの発表で確認していません。"
+    },
+    {
+      "id": "2026-12-17-iis2bleed-exploited",
+      "date": "2026-12-17",
+      "title": "IIS2Bleedの悪用をMicrosoftが確認、CISAもKEVに追加",
+      "summary": "Microsoftは、12月8日に修正したHTTP.sysの欠陥IIS2Bleed(CVE-2026-145705)について、悪用の確かな証拠があると更新した。machineKeyやデータベース接続文字列が盗まれ、RCEにつながるおそれがある。CISAがKEVに追加し、米行政機関に週末までのパッチ適用を求めた。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "windows-iis",
+        "exploited",
+        "kev"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-145705",
+          "cvss": 7.5
+        }
+      ],
+      "impact": "HTTP.sysを使うIISサーバー(SharePoint、オンプレミスExchangeのOutlook on the Webなど)",
+      "action": "更新を適用し、そのあとでmachineKeyなど漏れた可能性のある秘密情報を入れ替える。すぐ適用できない場合はhttp.sysのHTTP/2とHTTP/3を無効にする",
+      "terms": [
+        "memory-leak",
+        "machine-key",
+        "kev",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はBleepingComputerの1紙のみで、MicrosoftとCISAの発表は直接確認していません。12月11日の記事の続報です。"
+    },
+    {
+      "id": "2026-12-17-cisco-asa-ftd",
+      "date": "2026-12-17",
+      "title": "Cisco ASA/FTDのVPN機能にCVSS 10.0の欠陥、悪用を確認",
+      "summary": "Cisco Secure Firewall ASAとFTDのVPN用Webサーバーに、認証なしでroot権限のコード実行やクラッシュを起こせる欠陥(CVE-2026-131524)があり、悪用が確認された。リモートアクセスVPNが有効な機器が対象。修正は9月16日のリリースに含まれていた。CISAがKEVに追加。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "network-device",
+        "exploited",
+        "kev"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-131524",
+          "cvss": 10
+        }
+      ],
+      "impact": "リモートアクセスVPNを有効にしたCisco ASA/FTD",
+      "action": "修正版に更新する。更新では入り込んだ攻撃者は追い出せないので、侵害の痕跡も調べる",
+      "terms": [
+        "rce",
+        "kev",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "SC Media",
+          "url": "https://www.scworld.com/brief/cisco-warns-of-active-exploitation-in-secure-firewall-software"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSC Mediaの1紙のみで、Ciscoのアドバイザリは直接確認していません。"
+    },
+    {
+      "id": "2026-12-17-barracuda-esg",
+      "date": "2026-12-17",
+      "title": "Barracuda ESGに認証なしのコマンド実行、悪用でroot取得やログ削除",
+      "summary": "メールセキュリティ製品Barracuda ESGのWeb管理画面に、OSコマンドインジェクション(CVE-2026-151754、CVSS 4.0で9.2)。細工したメールのメタデータをログに残させ、認証不要の機能から呼び出す。すでに悪用され、root取得とログ削除が確認された。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "network-device",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-151754",
+          "cvss": 9.2
+        }
+      ],
+      "impact": "Barracuda Email Security Gateway",
+      "action": "Barracudaのアドバイザリに沿って修正を適用し、侵害の有無を調べる",
+      "terms": [
+        "code-injection",
+        "privilege-escalation",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194356"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、Barracudaのアドバイザリは直接確認していません。"
+    },
+    {
+      "id": "2026-12-17-just-myshop",
+      "date": "2026-12-17",
+      "title": "ジャストシステムのJust MyShop、会員情報 最大約149万件が参照された可能性",
+      "summary": "ジャストシステムは、通販サイトJust MyShopに第三者がアクセスし、会員の氏名、住所、電話番号、生年月日、メールアドレス、会員種別、法人名が最大148万5,216件参照された可能性があると発表。12月8日に発覚。パスワードとカード情報は含まれない。侵入経路は公表していない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "Just MyShop会員 最大148万5,216件",
+      "action": "会員は同社を装ったメールや電話に注意する",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194213"
+        },
+        {
+          "name": "テクノエッジ",
+          "url": "https://www.techno-edge.net/article/2026/12/15/6018.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-secom-trust-revoke",
+      "date": "2026-12-17",
+      "title": "セコムトラスト、シリアル番号が予測できた証明書 約14万件を12/19に失効",
+      "summary": "セコムトラストシステムズは、証明書のシリアル番号を作る疑似乱数を発行システムの起動時刻で初期化しており、番号を予測されるおそれがあったとして、TLSサーバー証明書とS/MIME証明書 約14万件を12月19日までに失効する。Mozillaの指摘を受けた判断で、JPRSやNIIの分も含む。",
+      "category": "policy",
+      "severity": "high",
+      "tags": [
+        "crypto"
+      ],
+      "cves": [],
+      "impact": "11月5日の修正前に発行されたセコムトラストのTLS/S/MIME証明書(JPRS、NII経由を含む)",
+      "action": "対象の証明書を使うサイトや利用者は、12月19日までに証明書を発行し直して差し替える",
+      "terms": [
+        "certificate-authority",
+        "csprng"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194365"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57069.html"
+        }
+      ]
     }
   ]
 }

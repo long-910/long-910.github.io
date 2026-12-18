@@ -560,6 +560,18 @@
         "out-of-bounds-write",
         "rce"
       ]
+    },
+    {
+      "id": "csprng",
+      "term": "暗号論的擬似乱数生成器",
+      "en": "CSPRNG",
+      "kana": "あんごうろんてきぎじらんすうせいせいき",
+      "definition": "鍵やノンス、証明書のシリアル番号など、予測されては困る値を作るための乱数生成器。出力から次の値や内部状態を推測できないことが求められ、起動時刻のような推測できる値で初期化すると要件を満たさない。",
+      "related": [
+        "nonce",
+        "private-key",
+        "certificate-authority"
+      ]
     }
   ]
 }
