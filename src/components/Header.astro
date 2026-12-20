@@ -45,11 +45,10 @@ const isCurrent = (href: string) =>
       ))}
     </nav>
     <details class="lang-menu" data-lang-menu>
-      <summary class="icon-btn" aria-label={`${ui.language}: ${LANG_META[lang].label}`}>
+      <summary class="icon-btn" title={`${ui.language}: ${LANG_META[lang].label}`}>
         <Icon name="globe" />
-        <span class="lang-code" aria-hidden="true">
-          {LANG_META[lang].short}
-        </span>
+        <span class="visually-hidden">{ui.language}:</span>
+        <span class="lang-code">{LANG_META[lang].short}</span>
       </summary>
       <ul>
         {LANGS.map((l) => (
