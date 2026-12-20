@@ -1,11 +1,33 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { GENRES, PLATFORMS, PHASES, STARTERS, STAGE_LABELS, platformById } from "../../data/ctf";
+import { GENRES, PLATFORMS, PHASES, STARTERS, STAGE_LABELS, PROTECTIONS, platformById } from "../../data/ctf";
 import { termById, termUrl, GLOSSARY_URL } from "../../lib/security-news";
 
-const genreById = (id: string) => GENRES.find((g) => g.id === id);
+const genreById = (id: string) => GENRES.find((g) => g.id === id)!;
 const description =
-  "CTF の学習ロードマップ。Web・Crypto・Forensics・Reversing・Pwn・OSINT・Misc の 7 ジャンルを入門・中級・上級の 3 段階で整理し、練習サイトと道具をまとめました。";
+  "CTF の学習ロードマップ。Web・Crypto・Forensics・Reversing・Pwn・OSINT・Misc の 7 ジャンルを入門・中級・上級の 3 段階に分け、スキルツリーと図解、練習サイトの難易度でまとめました。";
+
+// Skill tree map (desktop): start node on the left, one lane per genre.
+const MAP = { w: 920, h: 548, startX: 72, startY: 274, genreX: 232, lv: [430, 610, 790], top: 56, gap: 73 };
+const laneY = (i: number) => MAP.top + i * MAP.gap;
+const RULE_ICONS = {
+  target: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 12h.01"],
+  clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"],
+  lock: ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
+};
+const rules = [
+  {
+    icon: RULE_ICONS.target,
+    title: "攻撃は問題サーバーだけ",
+    body: "指定範囲の外（運営の基盤や他の参加者）は攻撃しない。",
+  },
+  {
+    icon: RULE_ICONS.clock,
+    title: "writeup は公開してよい時期に",
+    body: "大会は終了後に。Hack The Box は引退した問題だけ。",
+  },
+  { icon: RULE_ICONS.lock, title: "フラグを共有しない", body: "開催中にチーム外と解法やフラグを共有しない。" },
+];
 ---
 
 <BaseLayout title="CTF 学習ロードマップ" description={description}>
@@ -14,179 +36,342 @@ const description =
       <span class="eyebrow">CTF · Roadmap</span>
       <h1>CTF 学習ロードマップ</h1>
       <p>
-        CTF（Capture The Flag）は、問題に隠された「フラグ」と呼ばれる文字列を攻撃技術で取り出す競技です。7 ジャンルを 3
-        段階に分け、何をどの順で学び、どこで練習すればよいかをまとめました。用語は
+        問題に隠された「フラグ」を攻撃技術で取り出す競技、CTF。7 ジャンルを 3 段階に分けた地図です。用語は
         <a class="lnk" href={GLOSSARY_URL}>
           セキュリティ用語集
         </a>
-        にあります。
+        へ。
       </p>
     </div>
 
-    <!-- 1. Phases -->
-    <section aria-labelledby="phases-h">
-      <h2 class="section-title" id="phases-h">
-        進め方の全体像
+    <!-- Skill tree map -->
+    <section aria-labelledby="map-h">
+      <h2 class="visually-hidden" id="map-h">
+        スキルツリー
       </h2>
-      <ol class="phases">
-        {PHASES.map((p, i) => (
-          <li class="phase card">
-            <span class="phase-n mono" aria-hidden="true">
-              {String(i).padStart(2, "0")}
-            </span>
-            <h3>
-              <span class="visually-hidden">ステップ {i + 1}: </span>
-              {p.title}
-            </h3>
-            <p>{p.body}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="formats card">
-        <h3>CTF の 3 つの形式</h3>
-        <dl>
-          <div>
-            <dt>Jeopardy</dt>
-            <dd>ジャンル別の問題を解いて点を取る、最も一般的な形式。このページはこの形式を前提にしています。</dd>
-          </div>
-          <div>
-            <dt>Attack &amp; Defense</dt>
-            <dd>各チームが同じサーバーを守りながら、他チームのサーバーを攻める形式。</dd>
-          </div>
-          <div>
-            <dt>King of the Hill</dt>
-            <dd>1 台のサーバーを奪い合い、制圧している時間で競う形式。</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- 2. Skill tree -->
-    <section aria-labelledby="tree-h">
-      <h2 class="section-title" id="tree-h">
-        ジャンル × 段階のスキルツリー
-      </h2>
-      <p class="lead">横に進むほど難しくなります。各マスを選ぶと、そのジャンルの詳しい解説に移動します。</p>
-      <div class="tree">
-        <div class="tree-head" aria-hidden="true">
-          <span></span>
+      <figure class="map card">
+        <svg
+          class="map-svg"
+          viewBox={`0 0 ${MAP.w} ${MAP.h}`}
+          role="group"
+          aria-labelledby="map-title"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <title id="map-title">
+            基礎体力から 7 ジャンルへ枝分かれし、各ジャンルが入門・中級・上級の 3 段階に進むスキルツリー
+          </title>
           {STAGE_LABELS.map((s, i) => (
-            <span class="mono">
+            <text class="m-col" x={MAP.lv[i]} y="22" text-anchor="middle">
               Lv.{i + 1} {s}
-            </span>
+            </text>
           ))}
-        </div>
-        <ul class="lanes">
-          {GENRES.map((g) => (
-            <li class="lane" style={`--c:${g.color}`}>
-              <a class="lane-name" href={`#${g.id}`}>
-                <span class="dot" aria-hidden="true"></span>
-                {g.name}
-              </a>
-              <ol class="lane-stages" aria-label={`${g.name} の段階`}>
-                {g.stages.map((s, i) => (
-                  <li>
-                    <a href={`#${g.id}`} class="node">
-                      <span class="node-lv mono">
-                        Lv.{i + 1}
-                        <span class="visually-hidden"> {STAGE_LABELS[i]}</span>
-                      </span>
-                      <span class="node-title">{s.title}</span>
-                    </a>
-                  </li>
+          {GENRES.map((g, i) => {
+            const y = laneY(i);
+            const mx = (MAP.startX + MAP.genreX) / 2;
+            return (
+              <path
+                class="m-branch"
+                d={`M${MAP.startX + 36},${MAP.startY} C${mx + 20},${MAP.startY} ${mx},${y} ${MAP.genreX - 28},${y}`}
+                stroke={g.color}
+              />
+            );
+          })}
+          <g class="m-start">
+            <circle cx={MAP.startX} cy={MAP.startY} r="36" />
+            <text x={MAP.startX} y={MAP.startY - 2} text-anchor="middle" class="m-start-t">
+              START
+            </text>
+            <text x={MAP.startX} y={MAP.startY + 16} text-anchor="middle" class="m-start-s">
+              基礎体力
+            </text>
+          </g>
+          {GENRES.map((g, i) => {
+            const y = laneY(i);
+            return (
+              <a href={`#${g.id}`} class="m-lane" aria-label={`${g.name}: ${g.stages.map((s) => s.title).join("、")}`}>
+                <line class="m-track" x1={MAP.genreX + 110} y1={y} x2={MAP.lv[2]} y2={y} stroke={g.color} />
+                <circle class="m-genre" cx={MAP.genreX} cy={y} r="26" stroke={g.color} />
+                <svg
+                  x={MAP.genreX - 13}
+                  y={y - 13}
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke={g.color}
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  {g.icon.map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+                <text class="m-name" x={MAP.genreX + 36} y={y + 5}>
+                  {g.name}
+                </text>
+                {g.stages.map((s, j) => (
+                  <g>
+                    <circle
+                      class="m-lv"
+                      cx={MAP.lv[j]}
+                      cy={y}
+                      r={9 + j * 2}
+                      fill={g.color}
+                      fill-opacity={[0.25, 0.6, 1][j]}
+                      stroke={g.color}
+                    />
+                    <text class="m-stage" x={MAP.lv[j]} y={y + 30} text-anchor="middle">
+                      {s.title}
+                    </text>
+                  </g>
                 ))}
-              </ol>
+              </a>
+            );
+          })}
+        </svg>
+
+        <!-- Same tree for narrow screens -->
+        <ul class="map-list">
+          {GENRES.map((g) => (
+            <li style={`--c:${g.color}`}>
+              <a href={`#${g.id}`}>
+                <span class="ml-head">
+                  <span class="gicon sm" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      {g.icon.map((d) => (
+                        <path d={d} />
+                      ))}
+                    </svg>
+                  </span>
+                  {g.name}
+                </span>
+                <ol class="ml-stages">
+                  {g.stages.map((s, j) => (
+                    <li>
+                      <span class={`ml-dot l${j + 1}`} aria-hidden="true"></span>
+                      <span class="visually-hidden">
+                        Lv.{j + 1} {STAGE_LABELS[j]}:{" "}
+                      </span>
+                      {s.title}
+                    </li>
+                  ))}
+                </ol>
+              </a>
             </li>
           ))}
         </ul>
-      </div>
+        <figcaption>円が大きく濃いほど上の段階。ジャンルを選ぶと詳しい解説へ移動します。</figcaption>
+      </figure>
     </section>
 
-    <!-- 3. Where to start -->
+    <!-- Phases -->
+    <section aria-labelledby="phases-h">
+      <h2 class="section-title" id="phases-h">
+        進め方
+      </h2>
+      <ol class="road">
+        {PHASES.map((p, i) => (
+          <li>
+            <span class="road-n mono" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span class="visually-hidden">ステップ {i + 1}: </span>
+            <strong>{p.title}</strong>
+            <span class="road-b">{p.body}</span>
+            <span class="road-w mono">{p.where}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Starters -->
     <section aria-labelledby="start-h">
       <h2 class="section-title" id="start-h">
-        どこから始めるか
+        経歴別のおすすめ入口
       </h2>
-      <p class="lead">普段の仕事や得意分野に近いジャンルから入ると、最初の 1 問が早く解けて続けやすくなります。</p>
       <ul class="starters">
         {STARTERS.map((s) => (
           <li class="card">
             <span class="from">{s.from}</span>
-            <span class="arrow" aria-hidden="true">
-              →
-            </span>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
             <span class="to">
               {s.to.map((id) => {
-                const g = genreById(id)!;
+                const g = genreById(id);
                 return (
-                  <a class="gchip" href={`#${g.id}`} style={`--c:${g.color}`}>
+                  <a class="gbadge" href={`#${g.id}`} style={`--c:${g.color}`}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      {g.icon.map((d) => (
+                        <path d={d} />
+                      ))}
+                    </svg>
                     {g.name}
                   </a>
                 );
               })}
             </span>
-            <span class="why">{s.why}</span>
           </li>
         ))}
       </ul>
     </section>
 
-    <!-- 4. Genre details -->
+    <!-- Genres -->
     <section aria-labelledby="genres-h">
       <h2 class="section-title" id="genres-h">
-        ジャンル別の詳細
+        ジャンル別ガイド
       </h2>
-      <nav class="chips genre-nav" aria-label="ジャンル">
-        {GENRES.map((g) => (
-          <a class="gchip" href={`#${g.id}`} style={`--c:${g.color}`}>
-            {g.name}
-          </a>
-        ))}
-      </nav>
       {GENRES.map((g) => (
         <article class="genre card" id={g.id} style={`--c:${g.color}`}>
-          <header class="genre-head">
-            <h3>
-              {g.name}
-              <span class="en">{g.en}</span>
-            </h3>
-            <p class="summary">{g.summary}</p>
-            <p class="fit">
-              <span class="tag">向いている人</span>
-              {g.fit}
-            </p>
+          <header class="g-head">
+            <span class="gicon lg" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                {g.icon.map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+            </span>
+            <div>
+              <h3>
+                {g.name}
+                <span class="en">{g.en}</span>
+              </h3>
+              <p class="summary">{g.summary}</p>
+              <span class="fit">{g.fit}</span>
+            </div>
           </header>
 
-          <ol class="steps">
-            {g.stages.map((s, i) => (
-              <li class="step">
-                <div class="step-mark mono" aria-hidden="true">
-                  {i + 1}
-                </div>
-                <div class="step-body">
-                  <h4>
-                    <span class="lv mono">
-                      Lv.{i + 1} {STAGE_LABELS[i]}
-                    </span>
-                    {s.title}
-                  </h4>
-                  <ul class="skills">
-                    {s.skills.map((k) => (
-                      <li>{k}</li>
+          <figure class="diagram">
+            <figcaption>{g.flow.title}</figcaption>
+            {g.flow.kind === "flow" && (
+              <ol class="flow">
+                {g.flow.nodes.map((n) => (
+                  <li class:list={["fnode", { hot: n.hot }]}>
+                    {n.hot && <span class="hot-tag">狙いどころ</span>}
+                    <strong>{n.label}</strong>
+                    {n.sub && <span class="fsub">{n.sub}</span>}
+                    {n.chips && (
+                      <span class="fchips">
+                        {n.chips.map((c) => (
+                          <span>{c}</span>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {g.flow.kind === "layers" && (
+              <div class="layers">
+                <ol>
+                  {g.flow.nodes.map((n, i) => (
+                    <li class:list={{ hot: n.hot }} style={`--d:${i}`}>
+                      <strong>{n.label}</strong>
+                      <span class="fsub">{n.sub}</span>
+                      {n.hot && <span class="hot-tag">最も上級</span>}
+                    </li>
+                  ))}
+                </ol>
+                <span class="depth" aria-hidden="true">
+                  深い
+                </span>
+              </div>
+            )}
+            {g.flow.kind === "stack" && (
+              <div class="stackwrap">
+                <div class="stack">
+                  <span class="addr mono" aria-hidden="true">
+                    低いアドレス
+                  </span>
+                  <ol>
+                    {g.flow.nodes.map((n, i) => (
+                      <li class:list={{ hot: n.hot, buf: i === 0 }}>
+                        <strong>{n.label}</strong>
+                        <span class="fsub">{n.sub}</span>
+                        {n.hot && <span class="hot-tag">狙いどころ</span>}
+                      </li>
                     ))}
-                  </ul>
-                  <p class="goal">
-                    <span class="tag">到達目標</span>
-                    {s.goal}
-                  </p>
+                  </ol>
+                  <span class="addr mono" aria-hidden="true">
+                    高いアドレス
+                  </span>
+                  <span class="overflow" aria-hidden="true">
+                    入力があふれる向き
+                  </span>
                 </div>
+                <ul class="shields" aria-label="主な保護機構">
+                  {PROTECTIONS.map((p) => (
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+                      </svg>
+                      <span>
+                        <strong class="mono">{p.name}</strong>
+                        {p.desc}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </figure>
+
+          <ol class="levels">
+            {g.stages.map((s, i) => (
+              <li class="lvl">
+                <span class="meter" aria-hidden="true">
+                  {[0, 1, 2].map((k) => (
+                    <span class:list={{ on: k <= i }} />
+                  ))}
+                </span>
+                <span class="lv mono">
+                  Lv.{i + 1} {STAGE_LABELS[i]}
+                </span>
+                <h4>{s.title}</h4>
+                <ul class="skills">
+                  {s.skills.map((k) => (
+                    <li>{k}</li>
+                  ))}
+                </ul>
+                <p class="goal">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+                  </svg>
+                  <span>
+                    <span class="visually-hidden">到達目標: </span>
+                    {s.goal}
+                  </span>
+                </p>
               </li>
             ))}
           </ol>
 
-          <div class="genre-foot">
+          <div class="g-foot">
             <div>
-              <h4 class="mini">主な道具</h4>
+              <h4 class="mini">道具</h4>
               <ul class="chips">
                 {g.tools.map((t) => (
                   <li class="chip mono">{t}</li>
@@ -195,123 +380,142 @@ const description =
             </div>
             <div>
               <h4 class="mini">練習場所</h4>
-              <ul class="practice">
+              <ul class="chips">
                 {g.practice.map((id) => {
                   const p = platformById(id)!;
                   return (
                     <li>
-                      <a href={p.url}>{p.name}</a>
-                      <span class="lvl">{p.level}</span>
+                      <a class="chip site" href={p.url}>
+                        {p.name}
+                      </a>
                     </li>
                   );
                 })}
               </ul>
             </div>
-            {g.terms.length > 0 && (
-              <div>
-                <h4 class="mini">用語集</h4>
-                <ul class="chips">
-                  {g.terms.map((id) => (
-                    <li>
-                      <a class="chip term-chip" href={termUrl(id)}>
-                        {termById(id)?.term ?? id}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div>
+              <h4 class="mini">用語集</h4>
+              <ul class="chips">
+                {g.terms.map((id) => (
+                  <li>
+                    <a class="chip term" href={termUrl(id)}>
+                      {termById(id)?.term ?? id}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </article>
       ))}
     </section>
 
-    <!-- 5. Platforms -->
+    <!-- Platforms -->
     <section aria-labelledby="platforms-h">
       <h2 class="section-title" id="platforms-h">
-        練習サイトとジャンルの対応表
+        練習サイトの難易度とジャンル
       </h2>
-      <p class="lead">
-        <span class="lg">
-          <span class="cov cov-2" aria-hidden="true"></span>主な分野
-        </span>
-        <span class="lg">
-          <span class="cov cov-1" aria-hidden="true"></span>問題あり
-        </span>
-        。いずれも基本は無料で始められます（一部は有料プランあり）。
-      </p>
-      <div class="matrix-wrap" role="region" aria-label="練習サイトとジャンルの対応表" tabindex="0">
-        <table class="matrix">
-          <thead>
-            <tr>
-              <th scope="col">サイト</th>
-              {GENRES.map((g) => (
-                <th scope="col" class="gcol" style={`--c:${g.color}`}>
-                  <span class="dot" aria-hidden="true"></span>
-                  {g.name.replace(" / General", "")}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PLATFORMS.map((p) => (
-              <tr>
-                <th scope="row">
-                  <a href={p.url}>{p.name}</a>
-                  <span class="meta">
-                    {p.lang} · {p.level}
-                  </span>
-                </th>
-                {GENRES.map((g) => {
-                  const v = p.covers[g.id];
-                  return (
-                    <td style={`--c:${g.color}`}>
-                      {v ? (
-                        <>
-                          <span class={`cov cov-${v}`} aria-hidden="true"></span>
-                          <span class="visually-hidden">{v === 2 ? "主な分野" : "問題あり"}</span>
-                        </>
-                      ) : (
-                        <span class="visually-hidden">なし</span>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
+      <div class="plat card">
+        <div class="p-legend" aria-hidden="true">
+          <span></span>
+          <span class="zones">
+            {STAGE_LABELS.map((s) => (
+              <span>{s}</span>
             ))}
-          </tbody>
-        </table>
+          </span>
+          <span class="gdots">
+            {GENRES.map((g) => (
+              <span class="gd-h" style={`--c:${g.color}`} title={g.name}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  {g.icon.map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+              </span>
+            ))}
+          </span>
+        </div>
+        <ul class="p-rows">
+          {PLATFORMS.map((p) => (
+            <li>
+              <span class="p-name">
+                <a href={p.url}>{p.name}</a>
+                <span class="p-lang">{p.lang}</span>
+              </span>
+              <span class="track">
+                <span class="visually-hidden">
+                  難易度 {STAGE_LABELS[p.from]}
+                  {p.to !== p.from && `〜${STAGE_LABELS[p.to]}`}
+                </span>
+                <span
+                  class="bar"
+                  style={`left:${(p.from / 3) * 100}%;width:${((p.to - p.from + 1) / 3) * 100}%`}
+                  aria-hidden="true"
+                ></span>
+              </span>
+              <span class="gdots">
+                <span class="visually-hidden">
+                  主な分野:{" "}
+                  {GENRES.filter((g) => p.covers[g.id] === 2)
+                    .map((g) => g.name)
+                    .join("、") || "なし"}
+                  。問題あり:{" "}
+                  {GENRES.filter((g) => p.covers[g.id] === 1)
+                    .map((g) => g.name)
+                    .join("、") || "なし"}
+                </span>
+                {GENRES.map((g) => (
+                  <span class={`gd v${p.covers[g.id] ?? 0}`} style={`--c:${g.color}`} aria-hidden="true"></span>
+                ))}
+              </span>
+              <span class="p-note">{p.note}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="p-key">
+          <span>
+            <span class="gd v2" aria-hidden="true"></span>主な分野
+          </span>
+          <span>
+            <span class="gd v1" aria-hidden="true"></span>問題あり
+          </span>
+          <span>上の列のアイコンは左から {GENRES.map((g) => g.name).join("・")}</span>
+        </p>
       </div>
-      <ul class="platform-notes">
-        {PLATFORMS.map((p) => (
-          <li>
-            <strong>{p.name}</strong>
-            {p.note}
-          </li>
-        ))}
-      </ul>
     </section>
 
-    <!-- 6. Etiquette -->
+    <!-- Rules -->
     <section aria-labelledby="rules-h">
       <h2 class="section-title" id="rules-h">
         守ること
       </h2>
       <ul class="rules">
-        <li class="card">
-          <h3>攻撃してよいのは問題サーバーだけ</h3>
-          <p>大会や練習サイトが指定した範囲の外（運営の基盤や他の参加者）を攻撃しない。手元の練習は自分の環境で。</p>
-        </li>
-        <li class="card">
-          <h3>writeup は公開してよい時期に</h3>
-          <p>
-            大会の writeup は終了後に。常設サイトは規約に従い、Hack The Box は引退（Retired）した問題だけを公開する。
-          </p>
-        </li>
-        <li class="card">
-          <h3>フラグを共有しない</h3>
-          <p>開催中の大会でチーム外とフラグや解法を共有するのは、ほぼすべての大会で禁止されています。</p>
-        </li>
+        {rules.map((r) => (
+          <li class="card">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              {r.icon.map((d) => (
+                <path d={d} />
+              ))}
+            </svg>
+            <h3>{r.title}</h3>
+            <p>{r.body}</p>
+          </li>
+        ))}
       </ul>
       <p class="note">
         大会の予定は{" "}
@@ -326,23 +530,16 @@ const description =
 
 <style>
   .narrow {
-    max-width: 960px;
+    max-width: 980px;
   }
   .lnk,
-  .practice a,
-  .platform-notes a,
-  .matrix th a {
+  .p-name a {
     color: var(--link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-  .lead {
-    margin: -6px 0 18px;
-    color: var(--muted);
-    font-size: 15px;
-  }
   .note {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 13px;
     color: var(--faint);
   }
@@ -356,225 +553,250 @@ const description =
   h4 {
     color: var(--fg-strong);
   }
-
-  /* Phases */
-  .phases {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    counter-reset: phase;
-  }
-  .phase {
-    position: relative;
-    padding: 16px 16px 14px;
-  }
-  .phase:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 30px;
-    right: -12px;
-    width: 12px;
-    height: 2px;
-    background: var(--accent);
-  }
-  .phase-n {
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--accent);
-  }
-  .phase h3 {
-    margin: 10px 0 4px;
-    font-size: 16px;
-  }
-  .phase p {
-    margin: 0;
-    font-size: 13.5px;
-    color: var(--muted);
-    line-height: 1.65;
-  }
-  .formats {
-    margin-top: 12px;
-    padding: 16px 20px;
-  }
-  .formats h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
-  }
-  .formats dl {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+  figure {
     margin: 0;
   }
-  .formats dt {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .formats dd {
-    margin: 2px 0 0;
-    font-size: 13.5px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
 
-  /* Skill tree */
-  .tree,
-  .lanes {
-    display: grid;
-    gap: 8px;
+  /* ===== Map ===== */
+  .map {
+    padding: 18px 18px 12px;
+    background:
+      radial-gradient(circle at 8% 50%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%),
+      var(--surface);
   }
-  .tree-head,
-  .lane {
-    display: grid;
-    grid-template-columns: 150px 1fr;
-    align-items: center;
-    gap: 12px;
+  .map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
-  .tree-head {
-    grid-template-columns: 150px repeat(3, 1fr);
-    font-size: 11.5px;
+  .map-svg text {
+    font-family: var(--font-sans);
+  }
+  .m-col {
+    font-size: 12px;
     letter-spacing: 0.08em;
-    color: var(--faint);
+    fill: var(--faint);
   }
-  .lane-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .m-branch {
+    fill: none;
+    stroke-width: 2;
+    stroke-opacity: 0.55;
+  }
+  .m-start circle {
+    fill: var(--accent);
+  }
+  .m-start-t {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: var(--accent-ink);
+  }
+  .m-start-s {
+    font-size: 10.5px;
     font-weight: 600;
-    font-size: 14px;
-    color: var(--fg-strong);
+    fill: var(--accent-ink);
   }
-  .lane-name:hover {
+  .m-track {
+    stroke-width: 2;
+    stroke-opacity: 0.45;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+  }
+  .m-genre {
+    fill: var(--surface-2);
+    stroke-width: 2;
+  }
+  .m-name {
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--fg-strong);
+  }
+  .m-lv {
+    stroke-width: 2;
+    transition: transform 0.15s;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .m-stage {
+    font-size: 12.5px;
+    fill: var(--fg);
+  }
+  .m-lane:hover .m-lv,
+  .m-lane:focus-visible .m-lv {
+    transform: scale(1.18);
+  }
+  .m-lane:hover .m-name,
+  .m-lane:focus-visible .m-name {
     text-decoration: underline;
   }
-  .dot {
-    display: inline-block;
-    flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--c);
+  .map figcaption {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--faint);
+    text-align: center;
   }
-  .lane-stages {
+  .map-list {
+    display: none;
+  }
+
+  /* genre icon tiles */
+  .gicon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 14%, var(--surface));
+    border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent);
+    border-radius: 12px;
+  }
+  .gicon svg {
+    width: 60%;
+    height: 60%;
+  }
+  .gicon.sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .gicon.lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+  }
+
+  /* ===== Road ===== */
+  .road {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
   }
-  /* the line that joins the three stages of a lane */
-  .lane-stages::before {
+  .road::before {
     content: "";
     position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 50%;
-    height: 2px;
-    background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 25%, transparent));
+    top: 21px;
+    left: 12%;
+    right: 12%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, transparent));
+    border-radius: 2px;
   }
-  .node {
+  .road li {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    height: 100%;
-    padding: 8px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--c);
-    border-radius: var(--radius-sm);
-    transition:
-      border-color 0.15s,
-      transform 0.15s;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
   }
-  .lane-stages li:nth-child(2) .node {
-    background: color-mix(in srgb, var(--c) 7%, var(--surface));
+  .road-n {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 4px solid var(--bg);
+    border-radius: 50%;
   }
-  .lane-stages li:nth-child(3) .node {
-    background: color-mix(in srgb, var(--c) 14%, var(--surface));
-  }
-  .node:hover {
-    border-color: var(--c);
-    transform: translateY(-1px);
-  }
-  .node-lv {
-    font-size: 10.5px;
-    color: var(--faint);
-  }
-  .node-title {
-    font-size: 13.5px;
+  .road strong {
     color: var(--fg-strong);
-    line-height: 1.4;
+  }
+  .road-b {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .road-w {
+    margin-top: 4px;
+    padding: 1px 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
   }
 
-  /* Starters */
+  /* ===== Starters ===== */
   .starters {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .starters li {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: 10px;
     padding: 14px 16px;
   }
   .from {
-    font-weight: 600;
+    font-weight: 700;
     color: var(--fg-strong);
   }
   .arrow {
-    color: var(--faint);
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .to {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
-  .why {
-    grid-column: 1 / -1;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-  .gchip {
+  .gbadge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 2px 10px;
-    font-size: 12.5px;
+    padding: 4px 12px 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--fg-strong);
     background: color-mix(in srgb, var(--c) 14%, var(--surface));
     border: 1px solid color-mix(in srgb, var(--c) 55%, var(--border));
     border-radius: 999px;
-    white-space: nowrap;
   }
-  .gchip:hover {
+  .gbadge svg {
+    width: 18px;
+    height: 18px;
+    color: var(--c);
+  }
+  .gbadge:hover {
     border-color: var(--c);
   }
-  .genre-nav {
-    margin: 0 0 16px;
-  }
 
-  /* Genre cards */
+  /* ===== Genre ===== */
   .genre {
-    margin-bottom: 18px;
-    padding: 22px 24px 18px;
-    border-top: 4px solid var(--c);
+    position: relative;
+    margin-bottom: 20px;
+    padding: 24px;
+    overflow: hidden;
     scroll-margin-top: 80px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 45%), var(--surface);
+    border-top: 4px solid var(--c);
   }
   .genre:target {
     box-shadow: 0 0 0 2px var(--c);
   }
-  .genre-head h3 {
+  .g-head {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .g-head h3 {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 12px;
+    gap: 2px 12px;
     margin: 0;
-    font-size: 22px;
+    font-size: 24px;
+    line-height: 1.3;
   }
   .en {
     font-size: 13px;
@@ -582,86 +804,297 @@ const description =
     color: var(--faint);
   }
   .summary {
-    margin: 6px 0 0;
+    margin: 4px 0 6px;
     font-size: 15px;
   }
-  .fit,
-  .goal {
-    margin: 8px 0 0;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-  .tag {
+  .fit {
     display: inline-block;
-    margin-right: 8px;
-    padding: 0 7px;
-    font-size: 11px;
+    padding: 1px 10px;
+    font-size: 12px;
+    color: var(--fg-strong);
+    background: color-mix(in srgb, var(--c) 16%, var(--surface-2));
+    border-radius: 999px;
+  }
+
+  /* diagrams */
+  .diagram {
+    margin: 20px 0 0;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .diagram > figcaption {
+    margin-bottom: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--fg-strong);
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    border-radius: 5px;
   }
-  .steps {
-    margin: 18px 0 0;
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 26px;
   }
-  .step {
+  .fnode {
     position: relative;
-    display: grid;
-    grid-template-columns: 32px 1fr;
-    gap: 14px;
-    padding-bottom: 16px;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 12px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
   }
-  .step:not(:last-child)::before {
+  .fnode:not(:last-child)::after {
     content: "";
     position: absolute;
-    left: 15px;
-    top: 32px;
-    bottom: 0;
-    width: 2px;
-    background: color-mix(in srgb, var(--c) 45%, transparent);
+    top: 50%;
+    right: -21px;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    background: var(--c);
+    clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%);
   }
-  .step-mark {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
+  .fnode strong {
     font-size: 14px;
+    color: var(--fg-strong);
+  }
+  .fsub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .hot {
+    border: 2px solid var(--c) !important;
+    background: color-mix(in srgb, var(--c) 12%, var(--surface)) !important;
+  }
+  .hot-tag {
+    align-self: flex-start;
+    margin-bottom: 4px;
+    padding: 0 7px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--fg-strong);
-    background: color-mix(in srgb, var(--c) 22%, var(--surface));
-    border: 2px solid var(--c);
-    border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 35%, var(--surface));
+    border-radius: 5px;
   }
-  .step h4 {
+  .fchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .fchips span {
+    padding: 0 7px;
+    font-size: 11.5px;
+    color: var(--fg);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+  }
+  .layers {
+    display: flex;
+    gap: 12px;
+  }
+  .layers ol {
+    flex: 1;
+    display: grid;
+    gap: 6px;
+  }
+  .layers li {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 10px;
-    margin: 4px 0 6px;
-    font-size: 16px;
+    gap: 4px 12px;
+    margin-left: calc(var(--d) * 6%);
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--c) calc(6% + var(--d) * 8%), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .layers li strong {
+    min-width: 5em;
+    color: var(--fg-strong);
+  }
+  .layers .hot-tag {
+    margin: 0 0 0 auto;
+  }
+  .depth {
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--muted);
+    border-right: 3px solid var(--c);
+    border-image: linear-gradient(transparent, var(--c)) 1;
+  }
+  .stackwrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .stack {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding-left: 34px;
+  }
+  .stack ol {
+    display: grid;
+    border: 2px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stack li {
+    display: flex;
+    flex-direction: column;
+    padding: 9px 14px;
+    background: var(--surface);
+  }
+  .stack li + li {
+    border-top: 1px dashed var(--border-strong);
+  }
+  .stack li.buf {
+    min-height: 74px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--surface),
+      var(--surface) 8px,
+      color-mix(in srgb, var(--c) 8%, var(--surface)) 8px,
+      color-mix(in srgb, var(--c) 8%, var(--surface)) 16px
+    );
+  }
+  .stack li strong {
+    font-size: 13.5px;
+    color: var(--fg-strong);
+  }
+  .stack .hot {
+    border-radius: 0 0 8px 8px;
+  }
+  .stack .hot-tag {
+    margin: 4px 0 0;
+  }
+  .addr {
+    font-size: 11px;
+    color: var(--faint);
+  }
+  .overflow {
+    position: absolute;
+    left: 0;
+    top: 24px;
+    bottom: 24px;
+    width: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    color: var(--fg-strong);
+    background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 30%, transparent));
+    clip-path: polygon(15% 0, 85% 0, 85% 92%, 100% 92%, 50% 100%, 0 92%, 15% 92%);
+    border-radius: 4px;
+  }
+  .shields {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .shields li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .shields svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: color-mix(in srgb, var(--c) 25%, transparent);
+    stroke: var(--c);
+    stroke-width: 1.6;
+  }
+  .shields strong {
+    display: block;
+    font-size: 12.5px;
+    color: var(--fg-strong);
+  }
+
+  /* levels */
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .lvl {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .meter {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .meter span {
+    height: 6px;
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+  .meter .on {
+    background: var(--c);
   }
   .lv {
     font-size: 11px;
-    font-weight: 500;
     color: var(--faint);
+  }
+  .lvl h4 {
+    margin: -4px 0 2px;
+    font-size: 16px;
   }
   .skills {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
   }
   .skills li {
-    padding: 2px 10px;
-    font-size: 13px;
-    background: var(--surface-2);
+    padding: 1px 8px;
+    font-size: 12.5px;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 6px;
   }
-  .genre-foot {
+  .goal {
+    display: flex;
+    gap: 6px;
+    margin: auto 0 0;
+    padding-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .goal svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    fill: color-mix(in srgb, var(--c) 40%, transparent);
+    stroke: var(--c);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .g-foot {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+    margin-top: 16px;
     padding-top: 14px;
     border-top: 1px solid var(--border);
   }
@@ -671,161 +1104,286 @@ const description =
     letter-spacing: 0.1em;
     color: var(--faint);
   }
-  .genre-foot .chips {
+  .g-foot .chips {
     gap: 6px;
   }
-  .term-chip {
+  .chip.site,
+  .chip.term {
     color: var(--link);
   }
-  .practice li {
+
+  /* ===== Platforms ===== */
+  .plat {
+    padding: 16px 20px;
+  }
+  .p-legend,
+  .p-rows li {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .p-legend {
+    padding-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--faint);
+    border-bottom: 1px solid var(--border);
+  }
+  .zones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+  }
+  .gdots {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    justify-items: center;
+  }
+  .gd-h {
+    width: 18px;
+    height: 18px;
+    color: var(--c);
+  }
+  .gd-h svg {
+    width: 100%;
+    height: 100%;
+  }
+  .p-rows li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .p-name {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 8px;
+    align-items: baseline;
+    gap: 2px 8px;
     font-size: 14px;
   }
-  .lvl {
+  .p-lang {
+    font-size: 11px;
+    color: var(--faint);
+  }
+  .track {
+    position: relative;
+    height: 14px;
+    background: linear-gradient(
+      90deg,
+      var(--surface-2) 0 33.2%,
+      var(--border) 33.2% 33.4%,
+      var(--surface-2) 33.4% 66.6%,
+      var(--border) 66.6% 66.8%,
+      var(--surface-2) 66.8%
+    );
+    border-radius: 7px;
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--link)));
+    border-radius: 7px;
+  }
+  .gd {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .gd.v1 {
+    border: 2px solid var(--c, var(--muted));
+  }
+  .gd.v2 {
+    background: var(--c, var(--muted));
+  }
+  .p-note {
+    grid-column: 2 / -1;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .p-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 10px 0 0;
     font-size: 12px;
     color: var(--faint);
   }
-  .to-sheet {
-    margin: 14px 0 0;
-    font-size: 14px;
-  }
-
-  /* Matrix */
-  .lg {
+  .p-key > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-right: 14px;
-    --c: var(--accent);
-  }
-  .matrix-wrap {
-    overflow-x: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .matrix {
-    width: 100%;
-    min-width: 720px;
-    border-collapse: collapse;
-    font-size: 13.5px;
-  }
-  .matrix th,
-  .matrix td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-    vertical-align: middle;
-  }
-  .matrix tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-  .matrix thead th {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--fg-strong);
-    white-space: nowrap;
-  }
-  .gcol .dot {
-    margin-right: 4px;
-    vertical-align: 0;
-  }
-  .matrix th[scope="row"] {
-    text-align: left;
-    white-space: nowrap;
-  }
-  .meta {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 400;
-    color: var(--faint);
-  }
-  .cov {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid var(--c);
-    vertical-align: middle;
-  }
-  .cov-2 {
-    background: var(--c);
-  }
-  .platform-notes {
-    display: grid;
-    gap: 6px;
-    margin-top: 14px;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-  .platform-notes strong {
-    margin-right: 8px;
-    color: var(--fg-strong);
   }
 
-  /* Rules */
+  /* ===== Rules ===== */
   .rules {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .rules li {
-    padding: 16px 18px;
+    padding: 18px;
+  }
+  .rules svg {
+    width: 30px;
+    height: 30px;
+    color: var(--accent);
   }
   .rules h3 {
-    margin: 0 0 6px;
+    margin: 8px 0 4px;
     font-size: 15px;
   }
   .rules p {
     margin: 0;
     font-size: 13.5px;
     color: var(--muted);
-    line-height: 1.65;
   }
 
+  /* ===== Narrow screens ===== */
   @media (max-width: 860px) {
-    .phases {
-      grid-template-columns: repeat(2, 1fr);
+    .flow {
+      flex-direction: column;
+      gap: 22px;
     }
-    .phase::after {
+    .fnode:not(:last-child)::after {
+      top: auto;
+      bottom: -19px;
+      right: 50%;
+      transform: translateX(50%) rotate(90deg);
+    }
+    .levels,
+    .g-foot,
+    .rules,
+    .stackwrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .p-legend {
       display: none;
     }
-    .formats dl,
-    .rules,
-    .starters {
-      grid-template-columns: 1fr;
+    .p-rows li {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
-    .genre-foot {
-      grid-template-columns: 1fr;
+    .track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .gdots {
+      grid-template-columns: repeat(7, 16px);
+    }
+    .p-note {
+      grid-column: 1 / -1;
     }
   }
-  @media (max-width: 640px) {
-    .phases {
-      grid-template-columns: 1fr;
-    }
-    .tree-head {
+  @media (max-width: 720px) {
+    .map-svg {
       display: none;
     }
-    .lane {
-      grid-template-columns: 1fr;
-      gap: 6px;
-      padding: 10px 0 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .lane-stages {
+    .map-list {
+      display: grid;
       gap: 6px;
     }
-    .node {
-      padding: 6px 8px;
+    .map-list > li > a {
+      display: block;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--c);
+      border-radius: 12px;
     }
-    .node-title {
+    .ml-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--fg-strong);
+    }
+    .ml-stages {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
       font-size: 12px;
+      color: var(--fg);
+    }
+    .ml-stages::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      right: 16%;
+      height: 2px;
+      background: color-mix(in srgb, var(--c) 50%, transparent);
+    }
+    .ml-stages li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1.35;
+    }
+    .ml-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--c);
+      border: 2px solid var(--c);
+      border-radius: 50%;
+    }
+    .ml-dot.l1 {
+      background: color-mix(in srgb, var(--c) 25%, var(--surface-2));
+    }
+    .ml-dot.l2 {
+      background: color-mix(in srgb, var(--c) 60%, var(--surface-2));
+    }
+    .road {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .road::before {
+      top: 22px;
+      bottom: 22px;
+      left: 21px;
+      right: auto;
+      width: 3px;
+      height: auto;
+    }
+    .road li {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: center;
+      text-align: left;
+    }
+    .road-n {
+      grid-row: span 3;
+      margin: 0;
+    }
+    .road-w {
+      justify-self: start;
+    }
+    .starters {
+      grid-template-columns: minmax(0, 1fr);
     }
     .genre {
-      padding: 18px 16px 14px;
+      padding: 18px 16px;
+    }
+    .g-head {
+      gap: 12px;
+    }
+    .gicon.lg {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+    .g-head h3 {
+      font-size: 20px;
+    }
+    .plat {
+      padding: 12px 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-lv {
+      transition: none;
     }
   }
 </style>
