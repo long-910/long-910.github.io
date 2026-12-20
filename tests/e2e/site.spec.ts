@@ -18,6 +18,11 @@ const PAGES = [
   "/series/",
   "/series/claude-code/",
   "/en/",
+  "/en/about/",
+  "/en/certifications/",
+  "/zh/",
+  "/zh/about/",
+  "/zh/certifications/",
   "/posts/uv-python/",
   "/posts/claude-code-3d-printing/",
 ];
@@ -98,6 +103,36 @@ test("language switch on the extensions page", async ({ page }) => {
   await expect(page.locator("#content-en")).toBeHidden();
   await page.reload();
   await expect(page.locator("#content-ja")).toBeVisible();
+});
+
+test("language menu switches to the same page in Chinese and back", async ({ page }) => {
+  await page.goto("/about/");
+  await page.locator("[data-lang-menu] summary").click();
+  await page.locator('[data-lang-menu] a[hreflang="zh-Hans"]').click();
+  await expect(page).toHaveURL(/\/zh\/about\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+  await expect(page.locator("h1")).toBeVisible();
+  await page.locator("[data-lang-menu] summary").click();
+  await page.locator('[data-lang-menu] a[hreflang="ja"]').click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+});
+
+test("translated pages list their language versions", async ({ page }) => {
+  await page.goto("/en/certifications/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  for (const [hl, href] of [
+    ["ja", "https://910.jp/certifications/"],
+    ["en", "https://910.jp/en/certifications/"],
+    ["zh-Hans", "https://910.jp/zh/certifications/"],
+  ])
+    await expect(page.locator(`link[rel="alternate"][hreflang="${hl}"]`)).toHaveAttribute("href", href);
+});
+
+test("?lang= picks the language on the extensions page", async ({ page }) => {
+  await page.goto("/extensions/?lang=zh");
+  await expect(page.locator("#content-zh")).toBeVisible();
+  await expect(page.locator("#content-ja")).toBeHidden();
 });
 
 test("merged tags redirect to the new tag page", async ({ page }) => {

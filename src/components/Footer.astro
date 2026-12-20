@@ -1,7 +1,10 @@
 ---
 import Icon from "./Icon.astro";
 import { LINKS, SITE } from "../data/profile";
+import { LANGS, LANG_META, langFromPath, localHref, switchTarget, t } from "../i18n";
 const year = new Date().getFullYear();
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
 ---
 
 <footer class="site-footer">
@@ -10,14 +13,18 @@ const year = new Date().getFullYear();
       © {year} <a href="https://github.com/long-910">{SITE.author}</a>
     </span>
     <span>
-      VS Code Extension Publisher: <a href="/extensions/">long-kudo</a>
+      VS Code Extension Publisher: <a href={localHref("/extensions/", lang)}>long-kudo</a>
     </span>
-    <a href="/privacy-policy/">Privacy Policy</a>
-    <a href="/en/" hreflang="en" lang="en">
-      English
-    </a>
+    <a href={localHref("/privacy-policy/", lang)}>{ui.privacy}</a>
+    <span class="footer-langs">
+      {LANGS.filter((l) => l !== lang).map((l) => (
+        <a href={switchTarget(Astro.url.pathname, l)} hreflang={LANG_META[l].hreflang} lang={LANG_META[l].htmlLang}>
+          {LANG_META[l].label}
+        </a>
+      ))}
+    </span>
     <span>
-      Built with{" "}
+      {ui.builtWith}{" "}
       <a href="https://astro.build" target="_blank" rel="noopener">
         Astro
       </a>
@@ -37,3 +44,10 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-langs {
+    display: inline-flex;
+    gap: 14px;
+  }
+</style>

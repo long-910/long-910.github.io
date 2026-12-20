@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { getPosts, postUrl, slugify } from "../lib/posts";
 import { SITE } from "../data/profile";
+import { LANGS, LOCALIZED_PAGES, localizePath } from "../i18n";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
@@ -18,7 +19,8 @@ export const GET: APIRoute = async () => {
     { loc: "/tags/" },
     { loc: "/series/" },
     ...SERIES.map((s) => ({ loc: `/series/${s.id}/` })),
-    { loc: "/en/" },
+    // English and Chinese versions of the translated pages
+    ...LANGS.filter((l) => l !== "ja").flatMap((l) => LOCALIZED_PAGES.map((p) => ({ loc: localizePath(p, l) }))),
     { loc: "/categories/" },
     ...pages.map((p) => ({ loc: `/${p.id}/` })),
     ...posts.map((p) => ({ loc: postUrl(p), lastmod: p.data.last_modified_at ?? p.data.date })),

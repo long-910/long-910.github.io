@@ -1,0 +1,229 @@
+---
+// Short landing page for English and Chinese visitors (/en/, /zh/). Posts are written in Japanese.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../Icon.astro";
+import CertGrid from "../CertGrid.astro";
+import { SITE, LINKS, EXTENSIONS, descOf } from "../../data/profile";
+import { getPosts, postUrl, fmtDate } from "../../lib/posts";
+import { homeLd } from "../../lib/jsonld";
+import { localizePath, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Exclude<Lang, "ja">;
+}
+const { lang } = Astro.props;
+const posts = (await getPosts()).slice(0, 6);
+const TEXT = {
+  en: {
+    title: "About this site (English)",
+    description: "Tech blog by long-910 and the official website of VS Code publisher long-kudo.",
+    eyebrow: "910.jp · English",
+    h1: "Automotive embedded",
+    h1Accent: "× offensive security",
+    about: "About me →",
+    extensions: "VS Code extensions",
+    details: "Details →",
+    certs: "Certifications",
+    latest: "Latest posts (Japanese)",
+    all: "All posts →",
+    news: "Security news (Japanese)",
+    newsText:
+      "A daily digest of vulnerabilities, incidents and attack campaigns, with severity, what to do and a glossary.",
+    open: "Open →",
+  },
+  zh: {
+    title: "关于本站（简体中文）",
+    description: "long-910 的技术博客，也是 VS Code 发布者 long-kudo 的官方网站。",
+    eyebrow: "910.jp · 简体中文",
+    h1: "车载嵌入式",
+    h1Accent: "× 进攻性安全",
+    about: "关于我 →",
+    extensions: "VS Code 扩展",
+    details: "详情 →",
+    certs: "证书",
+    latest: "最新文章（日文）",
+    all: "全部文章 →",
+    news: "安全新闻（日文）",
+    newsText: "每天汇总漏洞、安全事件和攻击活动，附带严重程度、应对措施和术语表。",
+    open: "打开 →",
+  },
+}[lang];
+---
+
+<BaseLayout title={TEXT.title} description={TEXT.description} jsonLd={homeLd()}>
+  <div class="container en">
+    <section class="hero">
+      <img src={SITE.avatar} alt="" width="96" height="96" />
+      <div>
+        <span class="eyebrow">{TEXT.eyebrow}</span>
+        <h1>
+          {TEXT.h1} <span class="accent">{TEXT.h1Accent}</span>
+        </h1>
+        {lang === "en" ? (
+          <p>
+            I'm <b>long-910</b>, a software engineer working on automotive embedded systems (ADAS / autonomous driving).
+            I write about security (CEH Master, HackTheBox), AI-assisted development with Claude Code, and the VS Code
+            extensions I publish as <b>long-kudo</b>. Posts are written in Japanese.
+          </p>
+        ) : (
+          <p>
+            我是 <b>long-910</b>，从事车载嵌入式系统（ADAS / 自动驾驶）开发的软件工程师。这里主要写安全（CEH
+            Master、HackTheBox）、用 Claude Code 进行 AI 辅助开发，以及我以 <b>long-kudo</b> 名义发布的 VS Code
+            扩展。文章以日文撰写。
+          </p>
+        )}
+        <div class="links">
+          {LINKS.map((l) => (
+            <a
+              class="icon-btn"
+              href={l.url}
+              aria-label={l.name}
+              target={l.url.startsWith("http") ? "_blank" : undefined}
+              rel="noopener"
+            >
+              <Icon name={l.icon} />
+            </a>
+          ))}
+          <a class="chip" href={localizePath("/about/", lang)}>
+            {TEXT.about}
+          </a>
+          <a class="chip" href="/" hreflang="ja" lang="ja">
+            日本語のトップへ →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">
+      {TEXT.extensions} <a href={`/extensions/?lang=${lang}`}>{TEXT.details}</a>
+    </h2>
+    <div class="ext-grid">
+      {EXTENSIONS.map((e) => (
+        <a
+          class="card ext"
+          href={`https://marketplace.visualstudio.com/items?itemName=long-kudo.${e.id}`}
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="eyebrow">long-kudo</span>
+          <b>{e.name}</b>
+          <p>{descOf(e, lang)}</p>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="section-title">
+      {TEXT.certs} <a href={localizePath("/certifications/", lang)}>{TEXT.details}</a>
+    </h2>
+    <CertGrid />
+
+    <h2 class="section-title">
+      {TEXT.news} <a href="/security-news/">{TEXT.open}</a>
+    </h2>
+    <p class="news-text">{TEXT.newsText}</p>
+
+    <h2 class="section-title">
+      {TEXT.latest} <a href="/archives/">{TEXT.all}</a>
+    </h2>
+    <ul class="latest">
+      {posts.map((p) => (
+        <li>
+          <time class="mono">{fmtDate(p.data.date)}</time>
+          <a href={postUrl(p)} lang="ja">
+            {p.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .en {
+    max-width: 960px;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 28px;
+    align-items: start;
+    margin: 40px 0 20px;
+  }
+  .hero img {
+    border-radius: 24px;
+    border: 1px solid var(--border);
+  }
+  h1 {
+    margin: 6px 0 12px;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg-strong);
+  }
+  .accent {
+    color: var(--accent);
+  }
+  .hero p {
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .ext-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .ext {
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+  }
+  .ext b {
+    font-size: 18px;
+    color: var(--fg-strong);
+  }
+  .ext p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .news-text {
+    margin: 0 0 8px;
+    color: var(--muted);
+  }
+  .latest {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 40px;
+  }
+  .latest li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .latest time {
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .latest a:hover {
+    color: var(--fg-strong);
+  }
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .latest li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

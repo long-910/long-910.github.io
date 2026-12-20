@@ -44,10 +44,17 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - Mermaid code blocks are rendered to inline SVG at build time by `rehype-mermaid` (needs Playwright's Chromium; `npx playwright install chromium`), wrapped by `rehype-mermaid-wrap.mjs`. `package.json` `overrides` makes it use the same mermaid version as the project.
 - External images in `certifications.yml` and post `image:` front matter are downloaded at build time into `public/assets/remote/` (`src/lib/remote-assets.mjs`); if a download fails the original URL is kept.
 - `scripts/csp.mjs` adds a Content-Security-Policy `<meta>` to every page with SHA-256 hashes of inline scripts. Do not add inline event handlers (`onclick=`) — use `<script>` + `addEventListener`. New third-party origins must be added to the lists in that script.
-- Structured data (JSON-LD) comes from `src/lib/jsonld.ts`. Series are defined in `src/data/series.ts` (`/series/`, a box on each post). `/en/` is a short English landing page (hreflang alternates with `/`).
+- Structured data (JSON-LD) comes from `src/lib/jsonld.ts`. Series are defined in `src/data/series.ts` (`/series/`, a box on each post).
 - `src/pages/og/[slug].png.ts` generates a 1200×630 OGP image per post with satori + resvg (font: `@expo-google-fonts/noto-sans-jp`).
 - Search: Pagefind indexes elements marked `data-pagefind-body` (post pages); the ⌘K dialog is `src/components/SearchDialog.astro`.
 - HackTheBox stats are read at build time from the GitHub profile README (`long-910/long-910`) with a fallback in `src/lib/htb.ts`.
+
+**Languages**
+
+- Japanese is the default (no prefix); English is under `/en/`, Simplified Chinese under `/zh/` (`html lang="zh-Hans"`). Helpers, UI strings and the list of translated pages are in `src/i18n/index.ts`.
+- Translated pages: home (`/en/`, `/zh/` are a short landing page, `src/components/pages/LandingPage.astro`), About and Certifications. Each page body is a component in `src/components/pages/` with a `lang` prop; the files in `src/pages/`, `src/pages/en/` and `src/pages/zh/` only pick the language. Add a page to `LOCALIZED_PAGES` when it exists in all three languages (hreflang alternates, sitemap and the language menu use that list).
+- Header, footer and search dialog strings follow the URL's language. The header language menu goes to the same page in the other language when it is translated, to `?lang=` on pages with an in-page EN / JA / ZH toggle (extensions, privacy policy), otherwise to that language's home.
+- Posts, the security news digest and the glossary are Japanese only. `desc_en` / `desc_zh` in `src/data/profile.ts` translate extension and project descriptions.
 
 **Design**
 

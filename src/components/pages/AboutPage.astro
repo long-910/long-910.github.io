@@ -1,0 +1,233 @@
+---
+// About page body, shared by /about/, /en/about/ and /zh/about/.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CertGrid from "../CertGrid.astro";
+import Icon from "../Icon.astro";
+import { SITE, LINKS, PROJECTS, LANG_COLORS, TAGLINE, descOf } from "../../data/profile";
+import { localizePath, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const TEXT = {
+  ja: {
+    title: "About",
+    expertise: "Expertise",
+    expertiseText: "Automotive Embedded / ADAS / Autonomous Driving",
+    security: "Security",
+    securityText: "Pentesting, Binary Analysis, CTF（HackTheBox）",
+    hardware: "Hardware",
+    cpu: "CPU / OS · Languages",
+    cpuText: "Arm, x86, RTOS · Rust, C++, TypeScript, Python",
+    certs: "Certifications",
+    details: "詳細 →",
+    projects: "Projects",
+    elsewhere: "Elsewhere",
+  },
+  en: {
+    title: "About",
+    expertise: "Expertise",
+    expertiseText: "Automotive Embedded / ADAS / Autonomous Driving",
+    security: "Security",
+    securityText: "Pentesting, Binary Analysis, CTF (HackTheBox)",
+    hardware: "Hardware",
+    cpu: "CPU / OS · Languages",
+    cpuText: "Arm, x86, RTOS · Rust, C++, TypeScript, Python",
+    certs: "Certifications",
+    details: "Details →",
+    projects: "Projects",
+    elsewhere: "Elsewhere",
+  },
+  zh: {
+    title: "关于",
+    expertise: "专业领域",
+    expertiseText: "汽车嵌入式 / ADAS / 自动驾驶",
+    security: "安全",
+    securityText: "渗透测试、二进制分析、CTF（HackTheBox）",
+    hardware: "硬件",
+    cpu: "CPU / OS · 编程语言",
+    cpuText: "Arm、x86、RTOS · Rust、C++、TypeScript、Python",
+    certs: "证书",
+    details: "详情 →",
+    projects: "项目",
+    elsewhere: "其他平台",
+  },
+}[lang];
+---
+
+<BaseLayout title={TEXT.title} description={TAGLINE[lang]}>
+  <div class="container">
+    <section class="intro">
+      <img src={SITE.avatar} alt="" width="120" height="120" />
+      <div>
+        <span class="eyebrow">About</span>
+        <h1>
+          small long <span class="mono">@long-910</span>
+        </h1>
+        <p>{TAGLINE[lang]}</p>
+        <blockquote>Good good study, day day up</blockquote>
+      </div>
+    </section>
+
+    <div class="facts">
+      <div class="card">
+        <span class="eyebrow">{TEXT.expertise}</span>
+        <p>{TEXT.expertiseText}</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">{TEXT.security}</span>
+        <p>{TEXT.securityText}</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">{TEXT.hardware}</span>
+        <p>NVIDIA DRIVE Orin, Renesas R-Car, Toshiba Visconti</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">{TEXT.cpu}</span>
+        <p>{TEXT.cpuText}</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">
+      {TEXT.certs} <a href={localizePath("/certifications/", lang)}>{TEXT.details}</a>
+    </h2>
+    <CertGrid />
+
+    <h2 class="section-title">
+      {TEXT.projects}{" "}
+      <a href="https://github.com/long-910" target="_blank" rel="noopener">
+        GitHub →
+      </a>
+    </h2>
+    <div class="projects">
+      {PROJECTS.map((p) => (
+        <a class="card proj" href={`https://github.com/long-910/${p.name}`} target="_blank" rel="noopener">
+          <b>{p.name}</b>
+          <p>{descOf(p, lang)}</p>
+          <span class="lang">
+            <i style={`background:${LANG_COLORS[p.lang] ?? "#888"}`}></i>
+            {p.lang}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="section-title">{TEXT.elsewhere}</h2>
+    <div class="chips">
+      {LINKS.map((l) => (
+        <a class="chip" href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel="noopener me">
+          <Icon name={l.icon} class="icon sm" /> {l.name}
+        </a>
+      ))}
+      <a class="chip" href="https://marketplace.visualstudio.com/publishers/long-kudo" target="_blank" rel="noopener">
+        VS Marketplace: long-kudo
+      </a>
+      <a class="chip" href="https://ko-fi.com/long910" target="_blank" rel="noopener">
+        Ko-fi
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+<style>
+  .intro {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    padding: 48px 0 8px;
+  }
+  .intro img {
+    width: 120px;
+    height: 120px;
+    border-radius: 28px;
+    object-fit: cover;
+    border: 2px solid var(--border-strong);
+    flex: none;
+  }
+  .intro h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(28px, 4vw, 40px);
+    letter-spacing: -0.03em;
+    color: var(--fg-strong);
+  }
+  .intro h1 .mono {
+    font-size: 0.45em;
+    font-weight: 400;
+    color: var(--faint);
+    letter-spacing: 0;
+  }
+  .intro p {
+    margin: 0;
+    color: var(--muted);
+  }
+  blockquote {
+    margin: 14px 0 0;
+    padding: 6px 14px;
+    border-left: 3px solid var(--accent);
+    color: var(--fg);
+    background: var(--surface);
+    border-radius: 0 10px 10px 0;
+    display: inline-block;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .facts .card {
+    padding: 16px 18px;
+  }
+  .facts p {
+    margin: 4px 0 0;
+    color: var(--fg-strong);
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+  }
+  .proj:hover {
+    border-color: var(--border-strong);
+  }
+  .proj b {
+    color: var(--fg-strong);
+  }
+  .proj p {
+    margin: 0;
+    flex: 1;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .lang {
+    font-size: 12px;
+    color: var(--faint);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lang i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  :global(.icon.sm) {
+    width: 14px;
+    height: 14px;
+  }
+  @media (max-width: 640px) {
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
