@@ -1,0 +1,126 @@
+---
+// One security news item, short form (weekly digest). The full item is on /security-news/#<id>.
+import { type NewsItem, categoryLabel, severityLabel, itemUrl, fmtDay } from "../lib/security-news";
+
+interface Props {
+  item: NewsItem;
+  /** Show impact and action too */
+  full?: boolean;
+  /** Heading level of the title */
+  level?: 2 | 3;
+}
+const { item: it, full = false, level = 3 } = Astro.props;
+const H = `h${level}` as "h2" | "h3";
+---
+
+<article class="brief card">
+  <div class="meta">
+    <span class={`sev sev-${it.severity}`}>{severityLabel(it.severity)}</span>
+    <span class="cat">{categoryLabel(it.category)}</span>
+    <time datetime={it.date}>{fmtDay(it.date)}</time>
+    {it.unverified && <span class="unv">公式発表未確認</span>}
+  </div>
+  <H class="title">
+    <a href={itemUrl(it.id)}>{it.title}</a>
+  </H>
+  <p class="summary">{it.summary}</p>
+  {full && (it.impact || it.action) && (
+    <dl class="facts">
+      {it.impact && (
+        <>
+          <dt>影響</dt>
+          <dd>{it.impact}</dd>
+        </>
+      )}
+      {it.action && (
+        <>
+          <dt>対応</dt>
+          <dd>{it.action}</dd>
+        </>
+      )}
+    </dl>
+  )}
+</article>
+
+<style>
+  .brief {
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sev,
+  .unv {
+    padding: 1px 8px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid currentColor;
+  }
+  .sev-critical {
+    color: #fca5a5;
+  }
+  .sev-high {
+    color: #fdba74;
+  }
+  .sev-medium {
+    color: #fde047;
+  }
+  .sev-info {
+    color: #93c5fd;
+  }
+  :root[data-theme="light"] .sev-critical {
+    color: #b91c1c;
+  }
+  :root[data-theme="light"] .sev-high {
+    color: #c2410c;
+  }
+  :root[data-theme="light"] .sev-medium {
+    color: #854d0e;
+  }
+  :root[data-theme="light"] .sev-info {
+    color: #1d4ed8;
+  }
+  .unv {
+    font-weight: 500;
+    border-style: dashed;
+  }
+  .title {
+    margin: 8px 0 6px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--fg-strong);
+  }
+  .title a:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 0;
+    font-size: 15px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+  .facts dt {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 640px) {
+    .brief {
+      padding: 14px 16px;
+    }
+  }
+</style>

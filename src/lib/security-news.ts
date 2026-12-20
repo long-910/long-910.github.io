@@ -112,3 +112,75 @@ export const counts = {
   from: items.at(-1)?.date ?? "",
   to: items[0]?.date ?? "",
 };
+
+// ===== Weekly digest (/security-news/weekly/) =====
+
+export const WEEKLY_URL = `${NEWS_URL}weekly/`;
+export const NEWS_FEED_URL = `${NEWS_URL}feed.xml`;
+export const WEEKLY_FEED_URL = `${WEEKLY_URL}feed.xml`;
+
+const SEV_RANK: Record<Severity, number> = { critical: 0, high: 1, medium: 2, info: 3 };
+const exploited = (it: NewsItem) => it.tags.includes("exploited") || it.tags.includes("kev");
+const day = (date: string) => new Date(`${date}T12:00:00Z`);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Monday of the week that contains `date` ("2026-12-17" → "2026-12-14"). Weeks run Monday to Sunday (JST dates). */
+export function weekStart(date: string): string {
+  const d = day(date);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return iso(d);
+}
+
+/** Sunday of the week that starts on `start`. */
+export function weekEnd(start: string): string {
+  const d = day(start);
+  d.setUTCDate(d.getUTCDate() + 6);
+  return iso(d);
+}
+
+/** Most important first: severity, then exploited / KEV, then newest. */
+export function byImportance(a: NewsItem, b: NewsItem): number {
+  return (
+    SEV_RANK[a.severity] - SEV_RANK[b.severity] ||
+    Number(exploited(b)) - Number(exploited(a)) ||
+    b.date.localeCompare(a.date)
+  );
+}
+
+export interface Week {
+  /** Monday, also the URL segment: /security-news/weekly/2026-12-14/ */
+  id: string;
+  start: string;
+  end: string;
+  items: NewsItem[];
+  /** Main news of the week: critical and high items (at least 3, at most 8), most important first */
+  top: NewsItem[];
+  /** The rest, newest first */
+  rest: NewsItem[];
+  /** The week is not over yet (as of the newest news day) */
+  partial: boolean;
+}
+
+const TOP_MIN = 3;
+const TOP_MAX = 8;
+
+export function buildWeeks(its: NewsItem[] = items, newest = its[0]?.date ?? ""): Week[] {
+  const groups = new Map<string, NewsItem[]>();
+  for (const it of its) {
+    const id = weekStart(it.date);
+    groups.set(id, [...(groups.get(id) ?? []), it]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([id, list]) => {
+      const ranked = [...list].sort(byImportance);
+      const major = ranked.filter((it) => SEV_RANK[it.severity] <= SEV_RANK.high).length;
+      const top = ranked.slice(0, Math.min(TOP_MAX, Math.max(TOP_MIN, major)));
+      const rest = list.filter((it) => !top.includes(it));
+      const end = weekEnd(id);
+      return { id, start: id, end, items: list, top, rest, partial: newest < end };
+    });
+}
+
+export const weeks = buildWeeks();
+export const weekUrl = (id: string) => `${WEEKLY_URL}${id}/`;
