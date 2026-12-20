@@ -1,0 +1,831 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { GENRES, PLATFORMS, PHASES, STARTERS, STAGE_LABELS, platformById } from "../../data/ctf";
+import { termById, termUrl, GLOSSARY_URL } from "../../lib/security-news";
+
+const genreById = (id: string) => GENRES.find((g) => g.id === id);
+const description =
+  "CTF の学習ロードマップ。Web・Crypto・Forensics・Reversing・Pwn・OSINT・Misc の 7 ジャンルを入門・中級・上級の 3 段階で整理し、練習サイトと道具をまとめました。";
+---
+
+<BaseLayout title="CTF 学習ロードマップ" description={description}>
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">CTF · Roadmap</span>
+      <h1>CTF 学習ロードマップ</h1>
+      <p>
+        CTF（Capture The Flag）は、問題に隠された「フラグ」と呼ばれる文字列を攻撃技術で取り出す競技です。7 ジャンルを 3
+        段階に分け、何をどの順で学び、どこで練習すればよいかをまとめました。用語は
+        <a class="lnk" href={GLOSSARY_URL}>
+          セキュリティ用語集
+        </a>
+        にあります。
+      </p>
+    </div>
+
+    <!-- 1. Phases -->
+    <section aria-labelledby="phases-h">
+      <h2 class="section-title" id="phases-h">
+        進め方の全体像
+      </h2>
+      <ol class="phases">
+        {PHASES.map((p, i) => (
+          <li class="phase card">
+            <span class="phase-n mono" aria-hidden="true">
+              {String(i).padStart(2, "0")}
+            </span>
+            <h3>
+              <span class="visually-hidden">ステップ {i + 1}: </span>
+              {p.title}
+            </h3>
+            <p>{p.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="formats card">
+        <h3>CTF の 3 つの形式</h3>
+        <dl>
+          <div>
+            <dt>Jeopardy</dt>
+            <dd>ジャンル別の問題を解いて点を取る、最も一般的な形式。このページはこの形式を前提にしています。</dd>
+          </div>
+          <div>
+            <dt>Attack &amp; Defense</dt>
+            <dd>各チームが同じサーバーを守りながら、他チームのサーバーを攻める形式。</dd>
+          </div>
+          <div>
+            <dt>King of the Hill</dt>
+            <dd>1 台のサーバーを奪い合い、制圧している時間で競う形式。</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 2. Skill tree -->
+    <section aria-labelledby="tree-h">
+      <h2 class="section-title" id="tree-h">
+        ジャンル × 段階のスキルツリー
+      </h2>
+      <p class="lead">横に進むほど難しくなります。各マスを選ぶと、そのジャンルの詳しい解説に移動します。</p>
+      <div class="tree">
+        <div class="tree-head" aria-hidden="true">
+          <span></span>
+          {STAGE_LABELS.map((s, i) => (
+            <span class="mono">
+              Lv.{i + 1} {s}
+            </span>
+          ))}
+        </div>
+        <ul class="lanes">
+          {GENRES.map((g) => (
+            <li class="lane" style={`--c:${g.color}`}>
+              <a class="lane-name" href={`#${g.id}`}>
+                <span class="dot" aria-hidden="true"></span>
+                {g.name}
+              </a>
+              <ol class="lane-stages" aria-label={`${g.name} の段階`}>
+                {g.stages.map((s, i) => (
+                  <li>
+                    <a href={`#${g.id}`} class="node">
+                      <span class="node-lv mono">
+                        Lv.{i + 1}
+                        <span class="visually-hidden"> {STAGE_LABELS[i]}</span>
+                      </span>
+                      <span class="node-title">{s.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. Where to start -->
+    <section aria-labelledby="start-h">
+      <h2 class="section-title" id="start-h">
+        どこから始めるか
+      </h2>
+      <p class="lead">普段の仕事や得意分野に近いジャンルから入ると、最初の 1 問が早く解けて続けやすくなります。</p>
+      <ul class="starters">
+        {STARTERS.map((s) => (
+          <li class="card">
+            <span class="from">{s.from}</span>
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+            <span class="to">
+              {s.to.map((id) => {
+                const g = genreById(id)!;
+                return (
+                  <a class="gchip" href={`#${g.id}`} style={`--c:${g.color}`}>
+                    {g.name}
+                  </a>
+                );
+              })}
+            </span>
+            <span class="why">{s.why}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 4. Genre details -->
+    <section aria-labelledby="genres-h">
+      <h2 class="section-title" id="genres-h">
+        ジャンル別の詳細
+      </h2>
+      <nav class="chips genre-nav" aria-label="ジャンル">
+        {GENRES.map((g) => (
+          <a class="gchip" href={`#${g.id}`} style={`--c:${g.color}`}>
+            {g.name}
+          </a>
+        ))}
+      </nav>
+      {GENRES.map((g) => (
+        <article class="genre card" id={g.id} style={`--c:${g.color}`}>
+          <header class="genre-head">
+            <h3>
+              {g.name}
+              <span class="en">{g.en}</span>
+            </h3>
+            <p class="summary">{g.summary}</p>
+            <p class="fit">
+              <span class="tag">向いている人</span>
+              {g.fit}
+            </p>
+          </header>
+
+          <ol class="steps">
+            {g.stages.map((s, i) => (
+              <li class="step">
+                <div class="step-mark mono" aria-hidden="true">
+                  {i + 1}
+                </div>
+                <div class="step-body">
+                  <h4>
+                    <span class="lv mono">
+                      Lv.{i + 1} {STAGE_LABELS[i]}
+                    </span>
+                    {s.title}
+                  </h4>
+                  <ul class="skills">
+                    {s.skills.map((k) => (
+                      <li>{k}</li>
+                    ))}
+                  </ul>
+                  <p class="goal">
+                    <span class="tag">到達目標</span>
+                    {s.goal}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div class="genre-foot">
+            <div>
+              <h4 class="mini">主な道具</h4>
+              <ul class="chips">
+                {g.tools.map((t) => (
+                  <li class="chip mono">{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 class="mini">練習場所</h4>
+              <ul class="practice">
+                {g.practice.map((id) => {
+                  const p = platformById(id)!;
+                  return (
+                    <li>
+                      <a href={p.url}>{p.name}</a>
+                      <span class="lvl">{p.level}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            {g.terms.length > 0 && (
+              <div>
+                <h4 class="mini">用語集</h4>
+                <ul class="chips">
+                  {g.terms.map((id) => (
+                    <li>
+                      <a class="chip term-chip" href={termUrl(id)}>
+                        {termById(id)?.term ?? id}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <!-- 5. Platforms -->
+    <section aria-labelledby="platforms-h">
+      <h2 class="section-title" id="platforms-h">
+        練習サイトとジャンルの対応表
+      </h2>
+      <p class="lead">
+        <span class="lg">
+          <span class="cov cov-2" aria-hidden="true"></span>主な分野
+        </span>
+        <span class="lg">
+          <span class="cov cov-1" aria-hidden="true"></span>問題あり
+        </span>
+        。いずれも基本は無料で始められます（一部は有料プランあり）。
+      </p>
+      <div class="matrix-wrap" role="region" aria-label="練習サイトとジャンルの対応表" tabindex="0">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th scope="col">サイト</th>
+              {GENRES.map((g) => (
+                <th scope="col" class="gcol" style={`--c:${g.color}`}>
+                  <span class="dot" aria-hidden="true"></span>
+                  {g.name.replace(" / General", "")}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {PLATFORMS.map((p) => (
+              <tr>
+                <th scope="row">
+                  <a href={p.url}>{p.name}</a>
+                  <span class="meta">
+                    {p.lang} · {p.level}
+                  </span>
+                </th>
+                {GENRES.map((g) => {
+                  const v = p.covers[g.id];
+                  return (
+                    <td style={`--c:${g.color}`}>
+                      {v ? (
+                        <>
+                          <span class={`cov cov-${v}`} aria-hidden="true"></span>
+                          <span class="visually-hidden">{v === 2 ? "主な分野" : "問題あり"}</span>
+                        </>
+                      ) : (
+                        <span class="visually-hidden">なし</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="platform-notes">
+        {PLATFORMS.map((p) => (
+          <li>
+            <strong>{p.name}</strong>
+            {p.note}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 6. Etiquette -->
+    <section aria-labelledby="rules-h">
+      <h2 class="section-title" id="rules-h">
+        守ること
+      </h2>
+      <ul class="rules">
+        <li class="card">
+          <h3>攻撃してよいのは問題サーバーだけ</h3>
+          <p>大会や練習サイトが指定した範囲の外（運営の基盤や他の参加者）を攻撃しない。手元の練習は自分の環境で。</p>
+        </li>
+        <li class="card">
+          <h3>writeup は公開してよい時期に</h3>
+          <p>
+            大会の writeup は終了後に。常設サイトは規約に従い、Hack The Box は引退（Retired）した問題だけを公開する。
+          </p>
+        </li>
+        <li class="card">
+          <h3>フラグを共有しない</h3>
+          <p>開催中の大会でチーム外とフラグや解法を共有するのは、ほぼすべての大会で禁止されています。</p>
+        </li>
+      </ul>
+      <p class="note">
+        大会の予定は{" "}
+        <a class="lnk" href="https://ctftime.org/">
+          CTFtime
+        </a>{" "}
+        で探せます。各サイトの内容や料金は変わることがあるため、参加前に公式ページを確認してください。
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 960px;
+  }
+  .lnk,
+  .practice a,
+  .platform-notes a,
+  .matrix th a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lead {
+    margin: -6px 0 18px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .note {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+  ol,
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  h3,
+  h4 {
+    color: var(--fg-strong);
+  }
+
+  /* Phases */
+  .phases {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    counter-reset: phase;
+  }
+  .phase {
+    position: relative;
+    padding: 16px 16px 14px;
+  }
+  .phase:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 30px;
+    right: -12px;
+    width: 12px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .phase-n {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .phase h3 {
+    margin: 10px 0 4px;
+    font-size: 16px;
+  }
+  .phase p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .formats {
+    margin-top: 12px;
+    padding: 16px 20px;
+  }
+  .formats h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+  .formats dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0;
+  }
+  .formats dt {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .formats dd {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Skill tree */
+  .tree,
+  .lanes {
+    display: grid;
+    gap: 8px;
+  }
+  .tree-head,
+  .lane {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .tree-head {
+    grid-template-columns: 150px repeat(3, 1fr);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+  }
+  .lane-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--fg-strong);
+  }
+  .lane-name:hover {
+    text-decoration: underline;
+  }
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .lane-stages {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  /* the line that joins the three stages of a lane */
+  .lane-stages::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 25%, transparent));
+  }
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    height: 100%;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c);
+    border-radius: var(--radius-sm);
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
+  }
+  .lane-stages li:nth-child(2) .node {
+    background: color-mix(in srgb, var(--c) 7%, var(--surface));
+  }
+  .lane-stages li:nth-child(3) .node {
+    background: color-mix(in srgb, var(--c) 14%, var(--surface));
+  }
+  .node:hover {
+    border-color: var(--c);
+    transform: translateY(-1px);
+  }
+  .node-lv {
+    font-size: 10.5px;
+    color: var(--faint);
+  }
+  .node-title {
+    font-size: 13.5px;
+    color: var(--fg-strong);
+    line-height: 1.4;
+  }
+
+  /* Starters */
+  .starters {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .starters li {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px 16px;
+  }
+  .from {
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+  .arrow {
+    color: var(--faint);
+  }
+  .to {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .why {
+    grid-column: 1 / -1;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .gchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    font-size: 12.5px;
+    color: var(--fg-strong);
+    background: color-mix(in srgb, var(--c) 14%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--c) 55%, var(--border));
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .gchip:hover {
+    border-color: var(--c);
+  }
+  .genre-nav {
+    margin: 0 0 16px;
+  }
+
+  /* Genre cards */
+  .genre {
+    margin-bottom: 18px;
+    padding: 22px 24px 18px;
+    border-top: 4px solid var(--c);
+    scroll-margin-top: 80px;
+  }
+  .genre:target {
+    box-shadow: 0 0 0 2px var(--c);
+  }
+  .genre-head h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 22px;
+  }
+  .en {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  .summary {
+    margin: 6px 0 0;
+    font-size: 15px;
+  }
+  .fit,
+  .goal {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .tag {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 0 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fg-strong);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+  }
+  .steps {
+    margin: 18px 0 0;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  .step-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--fg-strong);
+    background: color-mix(in srgb, var(--c) 22%, var(--surface));
+    border: 2px solid var(--c);
+    border-radius: 50%;
+  }
+  .step h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin: 4px 0 6px;
+    font-size: 16px;
+  }
+  .lv {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--faint);
+  }
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .skills li {
+    padding: 2px 10px;
+    font-size: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+  }
+  .genre-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .mini {
+    margin: 0 0 8px;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+  }
+  .genre-foot .chips {
+    gap: 6px;
+  }
+  .term-chip {
+    color: var(--link);
+  }
+  .practice li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    font-size: 14px;
+  }
+  .lvl {
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .to-sheet {
+    margin: 14px 0 0;
+    font-size: 14px;
+  }
+
+  /* Matrix */
+  .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 14px;
+    --c: var(--accent);
+  }
+  .matrix-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .matrix {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .matrix th,
+  .matrix td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .matrix tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .matrix thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg-strong);
+    white-space: nowrap;
+  }
+  .gcol .dot {
+    margin-right: 4px;
+    vertical-align: 0;
+  }
+  .matrix th[scope="row"] {
+    text-align: left;
+    white-space: nowrap;
+  }
+  .meta {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  .cov {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--c);
+    vertical-align: middle;
+  }
+  .cov-2 {
+    background: var(--c);
+  }
+  .platform-notes {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .platform-notes strong {
+    margin-right: 8px;
+    color: var(--fg-strong);
+  }
+
+  /* Rules */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .rules li {
+    padding: 16px 18px;
+  }
+  .rules h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+  .rules p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  @media (max-width: 860px) {
+    .phases {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .phase::after {
+      display: none;
+    }
+    .formats dl,
+    .rules,
+    .starters {
+      grid-template-columns: 1fr;
+    }
+    .genre-foot {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .phases {
+      grid-template-columns: 1fr;
+    }
+    .tree-head {
+      display: none;
+    }
+    .lane {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lane-stages {
+      gap: 6px;
+    }
+    .node {
+      padding: 6px 8px;
+    }
+    .node-title {
+      font-size: 12px;
+    }
+    .genre {
+      padding: 18px 16px 14px;
+    }
+  }
+</style>
