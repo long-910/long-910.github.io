@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ogPage } from "../../lib/og-pages";
 import { GRAPH_URL } from "../../lib/term-graph";
 import { terms, termById, termGroup, itemsForTerm, itemUrl, NEWS_URL, fmtDay, counts } from "../../lib/security-news";
 
@@ -7,7 +8,7 @@ const groups = [...new Set(terms.map(termGroup))];
 const description = `セキュリティニュースに出てくる用語 ${counts.terms} 語の解説と、その用語が出てくるニュースの一覧。`;
 ---
 
-<BaseLayout title="セキュリティ用語集" description={description}>
+<BaseLayout title="セキュリティ用語集" description={description} image={ogPage("glossary")}>
   <div class="container narrow">
     <div class="page-head">
       <span class="eyebrow">Security News · Glossary</span>
