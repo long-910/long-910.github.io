@@ -15,6 +15,13 @@ export const SITE = {
   lang: "ja",
 };
 
+/** Site description (meta description of the home page) in each language. */
+export const DESCRIPTION: Record<Lang, string> = {
+  ja: "long-910 の技術ブログ。車載組込みソフトウェア、セキュリティ（CEH Master / HackTheBox）、Claude Code を使った AI 駆動開発、VS Code 拡張（publisher long-kudo）について書いています。",
+  en: SITE.description,
+  zh: "long-910 的技术博客，内容涵盖车载嵌入式软件、安全（CEH Master / HackTheBox）、使用 Claude Code 的 AI 驱动开发，以及 VS Code 扩展（发布者 long-kudo）。",
+};
+
 /** SITE.tagline in each language. */
 export const TAGLINE: Record<Lang, string> = {
   ja: SITE.tagline,

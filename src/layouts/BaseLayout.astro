@@ -66,6 +66,10 @@ const isProd = import.meta.env.PROD;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={meta.ogLocale} />
+    {alternates &&
+      Object.keys(alternates)
+        .filter((l) => l !== lang)
+        .map((l) => <meta property="og:locale:alternate" content={LANG_META[l as Lang].ogLocale} />)}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
     <meta name="twitter:card" content={image === SITE.avatar ? "summary" : "summary_large_image"} />

@@ -1,5 +1,6 @@
 // schema.org structured data (JSON-LD) for search engines.
-import { SITE, LINKS } from "../data/profile";
+import { SITE, LINKS, DESCRIPTION } from "../data/profile";
+import { LANG_META, localizePath, type Lang } from "../i18n";
 import { type Post, postUrl, excerpt, categoryUrl } from "./posts";
 
 const abs = (path: string) => new URL(path, SITE.url).href;
@@ -23,8 +24,21 @@ export const website = {
   author: { "@id": person["@id"] },
 };
 
-export function homeLd() {
-  return { "@context": "https://schema.org", "@graph": [website, person] };
+/** Home page: the site in the page's language (/, /en/, /zh/), with the other languages as translations. */
+export function homeLd(lang: Lang = "ja") {
+  if (lang === "ja") return { "@context": "https://schema.org", "@graph": [website, person] };
+  const page = {
+    "@type": "WebPage",
+    "@id": `${abs(localizePath("/", lang))}#webpage`,
+    url: abs(localizePath("/", lang)),
+    name: SITE.title,
+    description: DESCRIPTION[lang],
+    inLanguage: LANG_META[lang].hreflang,
+    isPartOf: { "@id": website["@id"] },
+    translationOfWork: { "@id": website["@id"] },
+    author: { "@id": person["@id"] },
+  };
+  return { "@context": "https://schema.org", "@graph": [page, website, person] };
 }
 
 export function postLd(post: Post, modified?: Date | null) {
