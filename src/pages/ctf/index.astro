@@ -88,7 +88,7 @@ const rules = [
           {GENRES.map((g, i) => {
             const y = laneY(i);
             return (
-              <a href={`#${g.id}`} class="m-lane" aria-label={`${g.name}: ${g.stages.map((s) => s.title).join("、")}`}>
+              <a href={`#${g.id}`} class="m-lane">
                 <line class="m-track" x1={MAP.genreX + 110} y1={y} x2={MAP.lv[2]} y2={y} stroke={g.color} />
                 <circle class="m-genre" cx={MAP.genreX} cy={y} r="26" stroke={g.color} />
                 <svg
