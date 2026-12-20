@@ -6,6 +6,7 @@ import SearchDialog from "../components/SearchDialog.astro";
 import { SITE } from "../data/profile";
 import { ldJson } from "../lib/jsonld";
 import { LANG_META, alternatesFor, langFromPath, t, type Lang } from "../i18n";
+import { ogPage } from "../lib/og-pages";
 
 interface Props {
   title?: string;
@@ -25,7 +26,7 @@ interface Props {
 const {
   title,
   description = SITE.description,
-  image = SITE.avatar,
+  image,
   type = "website",
   publishedTime,
   modifiedTime,
@@ -37,7 +38,8 @@ const {
 const meta = LANG_META[lang];
 const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} — ${SITE.domain}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImage = new URL(image, SITE.url).href;
+// Pages without their own card use the home page's card in their language (src/lib/og-pages.ts).
+const ogImage = new URL(image ?? ogPage(`home-${lang}`), SITE.url).href;
 const isProd = import.meta.env.PROD;
 ---
 
@@ -66,9 +68,16 @@ const isProd = import.meta.env.PROD;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={meta.ogLocale} />
+    {alternates &&
+      Object.keys(alternates)
+        .filter((l) => l !== lang)
+        .map((l) => <meta property="og:locale:alternate" content={LANG_META[l as Lang].ogLocale} />)}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
-    <meta name="twitter:card" content={image === SITE.avatar ? "summary" : "summary_large_image"} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? SITE.title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@long_910" />
     <meta name="twitter:creator" content="@long_910" />
 

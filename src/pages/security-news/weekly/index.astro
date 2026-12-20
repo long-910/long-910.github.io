@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ogPage } from "../../../lib/og-pages";
 import {
   weeks,
   weekUrl,
@@ -14,7 +15,7 @@ import { weekLabel } from "../../../lib/news-feed";
 const description = `セキュリティニュースの週間まとめ。毎週の脆弱性・インシデント・攻撃動向から主要なものを選んでいます（${weeks.length} 週分）。`;
 ---
 
-<BaseLayout title="セキュリティニュース 週間まとめ" description={description}>
+<BaseLayout title="セキュリティニュース 週間まとめ" description={description} image={ogPage("security-news")}>
   <Fragment slot="head">
     <link rel="alternate" type="application/atom+xml" title="Security News 週間まとめ" href={WEEKLY_FEED_URL} />
   </Fragment>

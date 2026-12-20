@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ogPage } from "../../../lib/og-pages";
 import NewsBrief from "../../../components/NewsBrief.astro";
 import {
   weeks,
@@ -37,7 +38,7 @@ const description = `${label}のセキュリティニュース ${w.items.length}
   .join(" / ")}`;
 ---
 
-<BaseLayout title={title} description={description} type="article">
+<BaseLayout title={title} description={description} type="article" image={ogPage("security-news")}>
   <Fragment slot="head">
     <link rel="alternate" type="application/atom+xml" title="Security News 週間まとめ" href={WEEKLY_FEED_URL} />
   </Fragment>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ogPage } from "../../lib/og-pages";
 import {
   items,
   categories,
@@ -33,7 +34,7 @@ const fmtUpdated = new Intl.DateTimeFormat("ja-JP", {
 const description = `セキュリティニュースの日次まとめ。脆弱性・インシデント・攻撃動向を ${counts.items} 件収録（${counts.from} 〜 ${counts.to}）。`;
 ---
 
-<BaseLayout title="Security News" description={description}>
+<BaseLayout title="Security News" description={description} image={ogPage("security-news")}>
   <Fragment slot="head">
     <link rel="alternate" type="application/atom+xml" title="Security News" href={NEWS_FEED_URL} />
   </Fragment>

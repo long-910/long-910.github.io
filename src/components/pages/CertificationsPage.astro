@@ -1,6 +1,7 @@
 ---
 // Certifications page body, shared by /certifications/, /en/certifications/ and /zh/certifications/.
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ogPage } from "../../lib/og-pages";
 import CertGrid from "../CertGrid.astro";
 import { getHtbStats } from "../../lib/htb";
 import type { Lang } from "../../i18n";
@@ -38,7 +39,7 @@ const TEXT = {
 }[lang];
 ---
 
-<BaseLayout title={TEXT.title} description={TEXT.description}>
+<BaseLayout title={TEXT.title} description={TEXT.description} image={ogPage(`certifications-${lang}`)}>
   <div class="container">
     <div class="page-head">
       <span class="eyebrow">{TEXT.eyebrow}</span>

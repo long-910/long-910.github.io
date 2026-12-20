@@ -46,7 +46,7 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 - `scripts/csp.mjs` adds a Content-Security-Policy `<meta>` to every page with SHA-256 hashes of inline scripts. Do not add inline event handlers (`onclick=`) — use `<script>` + `addEventListener`. New third-party origins must be added to the lists in that script.
 - Post pages (`src/pages/posts/[slug].astro`): posts 1+ year old get an outdated-content notice (`staleYears()` in `src/lib/posts.ts`; counted from front matter `last_modified_at` or `date`, not the git date, because the Zenn sync rewrites files), a collapsible TOC below 1000px wide, and a zoom dialog for images shown smaller than their real size.
 - Structured data (JSON-LD) comes from `src/lib/jsonld.ts`. Series are defined in `src/data/series.ts` (`/series/`, a box on each post).
-- `src/pages/og/[slug].png.ts` generates a 1200×630 OGP image per post with satori + resvg (font: `@expo-google-fonts/noto-sans-jp`).
+- OGP images (1200×630, satori + resvg, drawn by `src/lib/og.ts`): `src/pages/og/[slug].png.ts` makes one per post; `src/pages/og/pages/[id].png.ts` makes the cards listed in `src/lib/og-pages.ts` (home, About, Certifications in each language, security news, glossary, graph, CTF). Pass `image={ogPage("…")}` to `BaseLayout`; pages without one use the home card of their language. Fonts: `@expo-google-fonts/noto-sans-jp`, plus `noto-sans-sc` for Chinese cards (Simplified-only characters are not in the Japanese font).
 - Search: Pagefind indexes elements marked `data-pagefind-body` (post pages); the ⌘K dialog is `src/components/SearchDialog.astro`.
 - HackTheBox stats are read at build time from the GitHub profile README (`long-910/long-910`) with a fallback in `src/lib/htb.ts`.
 

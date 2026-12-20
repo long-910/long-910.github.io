@@ -1,6 +1,7 @@
 ---
 // About page body, shared by /about/, /en/about/ and /zh/about/.
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ogPage } from "../../lib/og-pages";
 import CertGrid from "../CertGrid.astro";
 import Icon from "../Icon.astro";
 import { SITE, LINKS, PROJECTS, LANG_COLORS, TAGLINE, descOf } from "../../data/profile";
@@ -56,7 +57,7 @@ const TEXT = {
 }[lang];
 ---
 
-<BaseLayout title={TEXT.title} description={TAGLINE[lang]}>
+<BaseLayout title={TEXT.title} description={TAGLINE[lang]} image={ogPage(`about-${lang}`)}>
   <div class="container">
     <section class="intro">
       <img src={SITE.avatar} alt="" width="120" height="120" />
