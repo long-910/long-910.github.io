@@ -572,6 +572,18 @@
         "private-key",
         "certificate-authority"
       ]
+    },
+    {
+      "id": "session-hijacking",
+      "term": "セッションハイジャック",
+      "en": "Session Hijacking",
+      "kana": "せっしょんはいじゃっく",
+      "definition": "ログイン後に発行されるセッションCookieやトークンを盗み、本人になりすまして操作すること。ログイン済みの状態を奪うため、パスワードを知らなくても入れ、2要素認証も回避されることがある。",
+      "related": [
+        "credential-theft",
+        "phishing",
+        "infostealer"
+      ]
     }
   ]
 }

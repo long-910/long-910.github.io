@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T07:50:00+09:00",
+  "updated": "2026-12-20T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -105,6 +105,10 @@
     {
       "id": "browser",
       "label": "ブラウザ"
+    },
+    {
+      "id": "linux",
+      "label": "Linux"
     }
   ],
   "items": [
@@ -1503,7 +1507,8 @@
       "severity": "critical",
       "tags": [
         "network-device",
-        "exploited"
+        "exploited",
+        "kev"
       ],
       "cves": [
         {
@@ -1582,6 +1587,318 @@
           "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57069.html"
         }
       ]
+    },
+    {
+      "id": "2026-12-18-mhlw-kaigo",
+      "date": "2026-12-18",
+      "title": "厚労省の介護サービス情報公表システム経由で電子請求受付システムに不正アクセス、384ID",
+      "summary": "厚労省は、脆弱性を突かれ不正なプログラムを仕込まれた介護サービス情報公表システムを経由して、国保中央会の電子請求受付システムに不正アクセスがあったと発表。469IDで試行があり384IDで侵入を確認。事業所の振込口座やメールアドレスの変更申請も見つかり無効化した。被害は確認されていない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "government",
+        "finance"
+      ],
+      "cves": [],
+      "impact": "介護事業所の電子請求受付システムのID 384件ほか、停止中の関連8システム",
+      "action": "介護事業所は、振込口座や登録情報が勝手に変わっていないか確認し、パスワードの初期化の案内に従う",
+      "terms": [
+        "unauthorized-access",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "ビジネス+IT",
+          "url": "https://www.sbbit.jp/article/cont1/189450"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はビジネス+ITの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-18-konami-style",
+      "date": "2026-12-18",
+      "title": "コナミスタイル、登録者最大約224万件と配送先のべ約600万件が流出した可能性",
+      "summary": "通販サイトのコナミスタイルが12月16日に第三者に侵害され、2003年以降の登録者の氏名、住所、電話番号、生年月日、メールアドレス、購入履歴、ログインIDなど最大約224万件と、配送先のべ最大約600万件が流出した可能性がある。サービスを止め、原因を調査中。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "コナミスタイルの登録者 最大約224万件、配送先のべ最大約600万件",
+      "action": "登録者は同社を装ったメールに注意し、同じパスワードを使っている他のサービスで変更する",
+      "terms": [
+        "data-breach",
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194414"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-18-kev-pingam-drupal",
+      "date": "2026-12-18",
+      "title": "KEVにPingAMの権限昇格とDrupal JSON:APIの認可不備を追加",
+      "summary": "CISAは12月17日、悪用が確認されたPing IdentityのPingAM(CVE-2026-133146、自己登録で予約済みの識別子と同じユーザー名を使うと高い権限を得られる)とDrupalのJSON:APIモジュール(CVE-2026-154269、認証なしで制限された情報を取得)をKEVに追加。Barracuda ESGの欠陥も同時に追加された。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-133146",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-154269",
+          "cvss": null
+        }
+      ],
+      "impact": "利用者の自己登録を許すPingAM、JSON:APIモジュールを使うDrupal",
+      "action": "両製品を修正版に更新し、PingAMは侵害の有無も調べる",
+      "terms": [
+        "kev",
+        "privilege-escalation",
+        "cve"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194458"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-18-sonicwall-sma1000",
+      "date": "2026-12-18",
+      "title": "SonicWall SMA 1000の管理APIに認証回避、CVSS 9.8",
+      "summary": "SonicWallは、SMA 6210、7210、8200vの管理コンソールのREST APIに認証回避の欠陥(CVE-2026-152654)があると公表。認証なしで設定を読まれたり変えられたりし、SSHが使えるとOSを制御されるおそれもある。被害は確認されていないが、攻撃が試みられている可能性があるとしている。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "network-device"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-152654",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "SonicWall SMA 6210、7210、8200v",
+      "action": "アドバイザリSNWLID-2026-0023の修正を適用し、管理画面を外部から届かないようにする",
+      "terms": [
+        "authentication-bypass",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194436"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-18-nodejs-json-parse",
+      "date": "2026-12-18",
+      "title": "Node.js 26のJSON.parseにメモリ破壊、RCEの恐れでCVSS 9.8",
+      "summary": "深くネストした不正なJSONをJSON.parse()が拒否するときにV8の状態が壊れ、try/catchで捕まえてもメモリ破壊が残る(CVE-2026-143945)。クラッシュのほか、条件がそろうとRCEに至る。Node.js 26と27 alphaが対象で、24と22は影響なし。PoCは開発チームが再現済み。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "dev-tools"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-143945",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "Node.js 26.15.0以前と27.0.0-alpha.0.3.0以前",
+      "action": "26.15.1(または27.0.0-alpha.0.4.0)に更新し、コンテナを含むすべてのNode.jsプロセスを再起動する",
+      "terms": [
+        "use-after-free",
+        "rce",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "Node.js",
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability"
+        },
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194426"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-acronis-cpanel",
+      "date": "2026-12-19",
+      "title": "Acronis BackupのcPanelプラグインに権限昇格2件、悪用されKEV入り",
+      "summary": "Linux上のcPanel/WHM向けAcronis Backupプラグインで、ログ収集部分の認可不備(CVE-2026-152070)とOSコマンドインジェクション(CVE-2026-152079)が悪用された。どちらもCVSS 8.8でローカルの権限昇格につながる。CISAは12月18日にKEVに追加した。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting",
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-152070",
+          "cvss": 8.8
+        },
+        {
+          "id": "CVE-2026-152079",
+          "cvss": 8.8
+        }
+      ],
+      "impact": "cPanel/WHMでAcronis Backupプラグインを使うLinuxサーバー",
+      "action": "1.9.3 HF5以降を適用する(1.9.4の利用者は1.9.3に戻して適用)。侵害が疑われる場合はAPIクライアントを登録し直す",
+      "terms": [
+        "privilege-escalation",
+        "code-injection",
+        "kev"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-two-acronis-backup.html"
+        },
+        {
+          "name": "Help Net Security",
+          "url": "https://helpnetsecurity.com/2026/12/16/acronis-backup-plugin-cpanel-vulnerabilities-exploited"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-joetsu-hugnote",
+      "date": "2026-12-19",
+      "title": "Gakken IDへの不正アクセスで上越市の放課後児童クラブ保護者4,842人の情報が漏えい",
+      "summary": "上越市教育委員会は、放課後児童クラブの連絡アプリ「ハグノート」に登録する保護者4,842人の氏名、生年月日、住所、電話番号、メールアドレスなどが漏えいしたと発表。原因はアプリの登録に使う学研グループの共通ID「Gakken ID」への不正アクセス。児童の情報や口座情報は含まれない。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "personal-data",
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "上越市の放課後児童クラブ44か所の保護者4,842人",
+      "action": "利用者は放課後児童クラブを名乗る不審なメールを開かない",
+      "terms": [
+        "unauthorized-access",
+        "third-party-risk",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "上越タウンジャーナル",
+          "url": "https://www.joetsutj.com/2026/12/19/120249"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は上越タウンジャーナルの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-19-belgium-finance",
+      "date": "2026-12-19",
+      "title": "ベルギー財務省にサイバー攻撃、納税者約60万人の情報と約2.7万件の口座番号",
+      "summary": "ベルギー連邦財務省は、数日にわたる侵入で納税者約60万人の氏名と郵便番号が盗まれたと公表。約2万7千件の古い記録では住所と銀行口座番号も含まれる。これだけで口座に入れるわけではないが、偽の還付通知などの詐欺に悪用されるおそれがある。攻撃者は不明。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "government",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "ベルギーの納税者 約60万人",
+      "action": "",
+      "terms": [
+        "data-breach",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "Brussels Morning",
+          "url": "https://brusselsmorning.com/600k-tax-data-27k-bank-accounts-stolen-in-belgium-2026/107896"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はBrussels Morningの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-19-linux-tcp-uaf",
+      "date": "2026-12-19",
+      "title": "LinuxカーネルのTCP処理のUAF、MPTCPを無効にしても起こせる手順が判明",
+      "summary": "IPv4 TCPの接続確立でIPオプションの解放が競合するUse After Free(CVE-2026-98432、CVSS 9.8)について、GoogleのJann Hornが通常のTCP接続でも競合を起こせることを示した。Linux 4.4以降が対象。MPTCPの無効化は完全な対策にならず、修正版カーネルで再起動する必要がある。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "linux"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-98432",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "Linux 4.4以降のカーネルでIPv4 TCPを待ち受けるサーバー",
+      "action": "5.10.272、5.15.223、6.1.190、6.6.159、6.12.113、6.18.56、7.2.10以降などの修正版カーネルに更新して再起動する",
+      "terms": [
+        "use-after-free",
+        "race-condition",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html"
+        },
+        {
+          "name": "Akamai",
+          "url": "https://www.akamai.com/blog/security-research/cve-2026-98432-remote-uaf-linux-kernels-tcp-stack"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-fake-meta-muse",
+      "date": "2026-12-19",
+      "title": "App Storeに偽のMeta Museアプリ5本、Facebookのセッションを盗む",
+      "summary": "AIツールとして審査を通ったあと、遠隔設定で本物のFacebookログイン画面を読み込む画面に切り替わり、ログインしたセッションを攻撃者に送るiOSアプリ5本が見つかった。2要素認証も回避でき、広告アカウントやつながったInstagram、WhatsAppにも及ぶおそれ。すでに削除された。",
+      "category": "threat",
+      "severity": "medium",
+      "tags": [
+        "mobile",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "偽アプリでFacebookにログインした利用者",
+      "action": "該当アプリを消し、信頼できる端末からほかのセッションをすべてサインアウトしてパスワードを変える",
+      "terms": [
+        "session-hijacking",
+        "phishing",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/five-fake-meta-muse-apps-on-apples-app.html"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はThe Hacker Newsの1紙のみで、当事者の発表は直接確認していません。"
     }
   ]
 }
