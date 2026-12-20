@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ogPage } from "../../lib/og-pages";
 import { GENRES, PLATFORMS, PHASES, STARTERS, STAGE_LABELS, PROTECTIONS, platformById } from "../../data/ctf";
 import { termById, termUrl, GLOSSARY_URL } from "../../lib/security-news";
 
@@ -30,7 +31,7 @@ const rules = [
 ];
 ---
 
-<BaseLayout title="CTF 学習ロードマップ" description={description}>
+<BaseLayout title="CTF 学習ロードマップ" description={description} image={ogPage("ctf")}>
   <div class="container narrow">
     <div class="page-head">
       <span class="eyebrow">CTF · Roadmap</span>

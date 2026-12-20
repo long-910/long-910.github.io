@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ogPage } from "../../../lib/og-pages";
 import { categories, tags, items, GLOSSARY_URL, NEWS_URL } from "../../../lib/security-news";
 import { graph, nodeRadius } from "../../../lib/term-graph";
 
@@ -51,7 +52,7 @@ const legend = [...categories.map((c) => ({ id: c.id, label: c.label })), { id: 
 const description = `セキュリティ用語集の ${nodes.length} 語のつながりを、期間・分類・タグで絞り込み、用語どうしの経路や出現の推移と一緒に見られる図。`;
 ---
 
-<BaseLayout title="用語の関係図" description={description}>
+<BaseLayout title="用語の関係図" description={description} image={ogPage("glossary-graph")}>
   <div class="container narrow">
     <div class="page-head">
       <span class="eyebrow">Security News · Glossary</span>
