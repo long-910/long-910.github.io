@@ -203,6 +203,56 @@ kbd.k {
 .menu-btn {
   display: none;
 }
+.lang-menu {
+  position: relative;
+}
+.lang-menu summary {
+  width: auto;
+  gap: 4px;
+  padding: 0 9px;
+  grid-auto-flow: column;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lang-menu summary::-webkit-details-marker {
+  display: none;
+}
+.lang-menu ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.lang-menu li a {
+  display: block;
+  padding: 7px 10px;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.lang-menu li a:hover,
+.lang-menu li a[aria-current="true"] {
+  color: var(--fg-strong);
+  background: var(--surface-2);
+}
+.lang-menu li a[aria-current="true"] {
+  font-weight: 700;
+}
+/* Chinese text: prefer Simplified Chinese glyphs over the Japanese fonts in --font-sans. */
+:lang(zh) {
+  --font-sans:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+}
 
 @media (max-width: 860px) {
   .site-header .container {

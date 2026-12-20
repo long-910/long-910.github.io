@@ -1,5 +1,16 @@
 ---
 import Icon from "./Icon.astro";
+import {
+  LANGS,
+  LANG_META,
+  NAV_LABELS,
+  basePath,
+  langFromPath,
+  localHref,
+  localizePath,
+  switchTarget,
+  t,
+} from "../i18n";
 const NAV = [
   { href: "/archives/", label: "Blog" },
   { href: "/series/", label: "Series" },
@@ -9,36 +20,61 @@ const NAV = [
   { href: "/uses/", label: "Uses" },
   { href: "/about/", label: "About" },
 ];
-const path = Astro.url.pathname;
+const path = basePath(Astro.url.pathname);
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
 const isCurrent = (href: string) =>
   path.startsWith(href) || (href === "/archives/" && /^\/(posts|tags|categories)\//.test(path));
 ---
 
 <header class="site-header">
   <div class="container">
-    <a class="logo" href="/">
+    <a class="logo" href={localizePath("/", lang)}>
       910<span>.jp</span>
     </a>
     <button class="search-btn" type="button" data-open-search aria-keyshortcuts="Control+K Meta+K">
       <Icon name="search" />
-      <span class="label-long">記事・タグを検索…</span>
+      <span class="label-long">{ui.searchLabel}</span>
       <kbd aria-hidden="true">⌘K</kbd>
     </button>
-    <nav class="site-nav" id="site-nav" aria-label="メイン">
+    <nav class="site-nav" id="site-nav" aria-label={ui.mainNav}>
       {NAV.map((n) => (
-        <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>
-          {n.label}
+        <a href={localHref(n.href, lang)} aria-current={isCurrent(n.href) ? "page" : undefined}>
+          {NAV_LABELS[lang][n.href] ?? n.label}
         </a>
       ))}
     </nav>
-    <button class="icon-btn theme-toggle" type="button" aria-label="ライト／ダーク切り替え" data-theme-toggle>
+    <details class="lang-menu" data-lang-menu>
+      <summary class="icon-btn" aria-label={`${ui.language}: ${LANG_META[lang].label}`}>
+        <Icon name="globe" />
+        <span class="lang-code" aria-hidden="true">
+          {LANG_META[lang].short}
+        </span>
+      </summary>
+      <ul>
+        {LANGS.map((l) => (
+          <li>
+            <a
+              href={switchTarget(Astro.url.pathname, l)}
+              hreflang={LANG_META[l].hreflang}
+              lang={LANG_META[l].htmlLang}
+              aria-current={l === lang ? "true" : undefined}
+              data-set-lang={l}
+            >
+              {LANG_META[l].label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    <button class="icon-btn theme-toggle" type="button" aria-label={ui.themeToggle} data-theme-toggle>
       <Icon name="moon" class="icon moon" />
       <Icon name="sun" class="icon sun" />
     </button>
     <button
       class="icon-btn menu-btn"
       type="button"
-      aria-label="メニュー"
+      aria-label={ui.menu}
       aria-controls="site-nav"
       aria-expanded="false"
       data-menu
@@ -59,6 +95,27 @@ const isCurrent = (href: string) =>
     }
     document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
   });
+  // Close the language menu on Escape or a click outside it.
+  const langMenu = document.querySelector<HTMLDetailsElement>("[data-lang-menu]");
+  document.addEventListener("click", (e) => {
+    if (langMenu?.open && !langMenu.contains(e.target as Node)) langMenu.open = false;
+  });
+  langMenu?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && langMenu.open) {
+      langMenu.open = false;
+      langMenu.querySelector("summary")?.focus();
+    }
+  });
+  // Remember the chosen language for pages with an in-page language toggle.
+  langMenu?.querySelectorAll<HTMLAnchorElement>("a[data-set-lang]").forEach((a) =>
+    a.addEventListener("click", () => {
+      try {
+        localStorage.setItem("siteLang", a.dataset.setLang!);
+      } catch {
+        /* storage unavailable */
+      }
+    }),
+  );
   const menu = document.querySelector<HTMLButtonElement>("[data-menu]");
   const nav = document.getElementById("site-nav");
   menu?.addEventListener("click", () => {

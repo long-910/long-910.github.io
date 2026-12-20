@@ -1,17 +1,19 @@
 ---
 import Icon from "./Icon.astro";
+import { langFromPath, t } from "../i18n";
+const ui = t(langFromPath(Astro.url.pathname));
 ---
 
-<dialog class="search-dialog" id="search-dialog" aria-label="サイト内検索">
+<dialog
+  class="search-dialog"
+  id="search-dialog"
+  aria-label={ui.searchDialog}
+  data-empty={ui.searchEmpty}
+  data-no-index={ui.searchNoIndex}
+>
   <div class="search-input-row">
     <Icon name="search" />
-    <input
-      id="search-input"
-      type="search"
-      placeholder="記事・タグを検索（例: claude, security）"
-      autocomplete="off"
-      spellcheck="false"
-    />
+    <input id="search-input" type="search" placeholder={ui.searchPlaceholder} autocomplete="off" spellcheck="false" />
     <kbd class="k">Esc</kbd>
   </div>
   <ul class="search-results" id="search-results" role="listbox"></ul>
@@ -61,7 +63,7 @@ import Icon from "./Icon.astro";
       return;
     }
     if (!items.length) {
-      list.innerHTML = `<li class="search-empty">「${esc(q)}」に一致する記事はありません</li>`;
+      list.innerHTML = `<li class="search-empty">${esc(dialog.dataset.empty ?? "").replace("{q}", () => esc(q))}</li>`;
       return;
     }
     list.innerHTML = items
@@ -76,7 +78,7 @@ import Icon from "./Icon.astro";
     const q = input.value.trim();
     const pf = await load();
     if (!pf) {
-      list.innerHTML = `<li class="search-empty">検索インデックスは本番ビルドで生成されます</li>`;
+      list.innerHTML = `<li class="search-empty">${esc(dialog.dataset.noIndex ?? "")}</li>`;
       return;
     }
     const res = await pf.debouncedSearch(q, {}, 150);

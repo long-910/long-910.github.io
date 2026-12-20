@@ -41,15 +41,20 @@ const title = page.data.title ?? page.id;
       }
     };
     buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.lang!)));
+    // Order: ?lang= (from the site language menu), this page's last choice, the site language, the browser.
+    const langs = buttons.map((b) => b.dataset.lang);
+    const param = new URLSearchParams(location.search).get("lang");
     let saved: string | null = null;
+    let site: string | null = null;
     try {
       saved = localStorage.getItem(key);
+      site = localStorage.getItem("siteLang");
     } catch {
       /* storage unavailable */
     }
     const nav = navigator.language.toLowerCase();
-    const langs = buttons.map((b) => b.dataset.lang);
-    show(saved && langs.includes(saved) ? saved : nav.startsWith("zh") ? "zh" : nav.startsWith("ja") ? "ja" : "en");
+    const pick = [param, saved, site].find((l) => l && langs.includes(l));
+    show(pick ?? (nav.startsWith("zh") ? "zh" : nav.startsWith("ja") ? "ja" : "en"));
   }
 </script>
 
