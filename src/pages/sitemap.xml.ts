@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { getPosts, postUrl, slugify } from "../lib/posts";
 import { SITE } from "../data/profile";
 import { LANGS, LOCALIZED_PAGES, localizePath } from "../i18n";
+import { weeks, weekUrl, WEEKLY_URL } from "../lib/security-news";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
@@ -20,6 +21,8 @@ export const GET: APIRoute = async () => {
     { loc: "/tags/" },
     { loc: "/series/" },
     ...SERIES.map((s) => ({ loc: `/series/${s.id}/` })),
+    { loc: WEEKLY_URL },
+    ...weeks.map((w) => ({ loc: weekUrl(w.id) })),
     // English and Chinese versions of the translated pages
     ...LANGS.filter((l) => l !== "ja").flatMap((l) => LOCALIZED_PAGES.map((p) => ({ loc: localizePath(p, l) }))),
     { loc: "/categories/" },

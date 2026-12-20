@@ -14,6 +14,10 @@ import {
   termById,
   termUrl,
   fmtDay,
+  weeks,
+  weekUrl,
+  WEEKLY_URL,
+  NEWS_FEED_URL,
 } from "../../lib/security-news";
 
 const days = [...new Set(items.map((it) => it.date))];
@@ -30,6 +34,9 @@ const description = `セキュリティニュースの日次まとめ。脆弱�
 ---
 
 <BaseLayout title="Security News" description={description}>
+  <Fragment slot="head">
+    <link rel="alternate" type="application/atom+xml" title="Security News" href={NEWS_FEED_URL} />
+  </Fragment>
   <div class="container narrow">
     <div class="page-head">
       <span class="eyebrow">Security News</span>
@@ -40,6 +47,19 @@ const description = `セキュリティニュースの日次まとめ。脆弱�
           用語集（{counts.terms} 語）
         </a>
         にまとめています。
+      </p>
+      <p class="follow">
+        {weeks[0] && (
+          <a class="chip" href={weekUrl(weeks[0].id)}>
+            今週の主要ニュース
+          </a>
+        )}
+        <a class="chip" href={WEEKLY_URL}>
+          週間まとめ
+        </a>
+        <a class="chip" href={NEWS_FEED_URL}>
+          RSS で受け取る
+        </a>
       </p>
       <p class="note">
         各記事は出典の報道・公式発表を要約したものです。正確な内容は出典を確認してください。最終更新 {fmtUpdated}
@@ -217,6 +237,11 @@ const description = `セキュリティニュースの日次まとめ。脆弱�
   .src a:hover,
   .facts a:hover {
     text-decoration-thickness: 2px;
+  }
+  .follow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .note {
     font-size: 13px;

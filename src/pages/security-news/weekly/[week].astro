@@ -1,0 +1,196 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import NewsBrief from "../../../components/NewsBrief.astro";
+import {
+  weeks,
+  weekUrl,
+  itemUrl,
+  categories,
+  categoryLabel,
+  severityLabel,
+  fmtDay,
+  NEWS_URL,
+  WEEKLY_URL,
+  NEWS_FEED_URL,
+  WEEKLY_FEED_URL,
+  type Week,
+} from "../../../lib/security-news";
+import { weekLabel } from "../../../lib/news-feed";
+
+export const getStaticPaths: GetStaticPaths = () =>
+  weeks.map((week, i) => ({
+    params: { week: week.id },
+    // weeks are newest first: the next week is the previous entry
+    props: { week, newer: weeks[i - 1], older: weeks[i + 1] },
+  }));
+
+const { week: w, newer, older } = Astro.props as { week: Week; newer?: Week; older?: Week };
+const label = weekLabel(w);
+const title = `今週の主要セキュリティニュース（${label}）`;
+const byCat = categories
+  .map((c) => ({ ...c, n: w.items.filter((it) => it.category === c.id).length }))
+  .filter((c) => c.n > 0);
+const description = `${label}のセキュリティニュース ${w.items.length} 件から主要な ${w.top.length} 件：${w.top
+  .slice(0, 3)
+  .map((it) => it.title)
+  .join(" / ")}`;
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <Fragment slot="head">
+    <link rel="alternate" type="application/atom+xml" title="Security News 週間まとめ" href={WEEKLY_FEED_URL} />
+  </Fragment>
+  <div class="container narrow">
+    <div class="page-head">
+      <span class="eyebrow">Security News · Weekly</span>
+      <h1>今週の主要セキュリティニュース</h1>
+      <p class="range">
+        {label}
+        {w.partial && <span class="partial">集計中（毎朝追加）</span>}
+      </p>
+      <p>
+        この週の{" "}
+        <a class="lnk" href={NEWS_URL}>
+          セキュリティニュース
+        </a>{" "}
+        {w.items.length} 件から、重要度の高いものを
+        {w.top.length} 件選びました。
+      </p>
+      <ul class="chips" aria-label="分類ごとの件数">
+        {byCat.map((c) => (
+          <li class="chip">
+            {c.label} <span class="n">{c.n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <h2 class="section-title">主要ニュース</h2>
+    {w.top.map((it) => (
+      <NewsBrief item={it} full />
+    ))}
+
+    {w.rest.length > 0 && (
+      <>
+        <h2 class="section-title">ほかのニュース</h2>
+        <ul class="rest">
+          {w.rest.map((it) => (
+            <li>
+              <time datetime={it.date}>{fmtDay(it.date)}</time>
+              <span class="sev-label">{severityLabel(it.severity)}</span>
+              <a class="lnk" href={itemUrl(it.id)}>
+                {it.title}
+              </a>
+              <span class="cat">{categoryLabel(it.category)}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    <nav class="pager" aria-label="ほかの週">
+      {older ? (
+        <a class="chip" href={weekUrl(older.id)} rel="prev">
+          ← {weekLabel(older)}
+        </a>
+      ) : (
+        <span />
+      )}
+      <a class="chip" href={WEEKLY_URL}>
+        週間まとめ一覧
+      </a>
+      {newer ? (
+        <a class="chip" href={weekUrl(newer.id)} rel="next">
+          {weekLabel(newer)} →
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+    <p class="subscribe">
+      更新は{" "}
+      <a class="lnk" href={WEEKLY_FEED_URL}>
+        週間まとめの RSS
+      </a>
+      （毎週）と
+      <a class="lnk" href={NEWS_FEED_URL}>
+        ニュースの RSS
+      </a>
+      （毎朝）で受け取れます。
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 860px;
+  }
+  .lnk {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lnk:hover {
+    text-decoration-thickness: 2px;
+  }
+  .range {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--fg) !important;
+  }
+  .partial {
+    margin-left: 10px;
+    padding: 1px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px dashed var(--border-strong);
+    border-radius: 6px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .section-title {
+    margin-top: 36px;
+  }
+  .rest {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rest li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .rest time,
+  .rest .sev-label,
+  .rest .cat {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .rest time {
+    font-family: var(--font-mono);
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    margin: 36px 0 12px;
+  }
+  .subscribe {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>
