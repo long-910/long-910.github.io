@@ -16,6 +16,7 @@ export const GET: APIRoute = async () => {
     { loc: "/security-news/" },
     { loc: "/security-news/glossary/" },
     { loc: "/security-news/glossary/graph/" },
+    { loc: "/ctf/" },
     { loc: "/tags/" },
     { loc: "/series/" },
     ...SERIES.map((s) => ({ loc: `/series/${s.id}/` })),

@@ -12,6 +12,7 @@ const PAGES = [
   "/security-news/",
   "/security-news/glossary/",
   "/security-news/glossary/graph/",
+  "/ctf/",
   "/extensions/",
   "/uses/",
   "/privacy-policy/",
