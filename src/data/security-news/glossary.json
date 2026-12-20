@@ -33,7 +33,9 @@
       "related": [
         "out-of-bounds-write",
         "memory-leak",
-        "rce"
+        "rce",
+        "rop",
+        "stack-canary"
       ]
     },
     {
@@ -57,7 +59,8 @@
       "related": [
         "elliptic-curve",
         "pqc",
-        "code-signing"
+        "code-signing",
+        "certificate-transparency"
       ]
     },
     {
@@ -91,7 +94,10 @@
       "definition": "外部から渡した文字列がプログラムとして評価・実行されてしまう欠陥。Evalインジェクションや動的コンパイルの悪用もこの一種。",
       "related": [
         "rce",
-        "web-shell"
+        "web-shell",
+        "sql-injection",
+        "xss",
+        "ssti"
       ]
     },
     {
@@ -225,7 +231,8 @@
       "definition": "本来見せないメモリの内容が応答に混ざる欠陥。鍵やセッション情報が漏れると、他の攻撃の足がかりになる。",
       "related": [
         "machine-key",
-        "buffer-overflow"
+        "buffer-overflow",
+        "format-string"
       ]
     },
     {
@@ -371,7 +378,8 @@
       "related": [
         "code-injection",
         "authentication-bypass",
-        "web-shell"
+        "web-shell",
+        "insecure-deserialization"
       ]
     },
     {
@@ -459,7 +467,8 @@
       "definition": "解放済みのメモリを使い続けてしまう欠陥。メモリ破壊を引き起こし、権限昇格やコード実行に悪用される。",
       "related": [
         "race-condition",
-        "privilege-escalation"
+        "privilege-escalation",
+        "heap-exploitation"
       ]
     },
     {
@@ -583,6 +592,359 @@
         "credential-theft",
         "phishing",
         "infostealer"
+      ]
+    },
+    {
+      "id": "ctf",
+      "term": "CTF",
+      "en": "Capture The Flag",
+      "kana": "しーてぃーえふ",
+      "definition": "問題に隠された「フラグ」と呼ばれる文字列を、脆弱性や解析の技術を使って取り出す競技。Web・Crypto・Forensics・Reversing・Pwn・OSINT などのジャンルがあり、解いた方法は writeup として公開されることが多い。",
+      "related": [
+        "osint",
+        "reverse-engineering",
+        "digital-forensics"
+      ]
+    },
+    {
+      "id": "sql-injection",
+      "term": "SQLインジェクション",
+      "en": "SQL Injection",
+      "kana": "えすきゅーえるいんじぇくしょん",
+      "definition": "入力した文字列がそのままSQL文に組み込まれる不備を突き、データベースを不正に読み書きする攻撃。プレースホルダーで値と命令を分けることで防ぐ。",
+      "related": [
+        "code-injection",
+        "authentication-bypass",
+        "data-breach"
+      ]
+    },
+    {
+      "id": "xss",
+      "term": "XSS(クロスサイトスクリプティング)",
+      "en": "Cross-Site Scripting",
+      "kana": "くろすさいとすくりぷてぃんぐ",
+      "definition": "攻撃者が用意したスクリプトを、正規サイトのページ上で閲覧者のブラウザに実行させる攻撃。Cookieの窃取や画面の改ざんにつながる。出力時のエスケープとCSPで防ぐ。",
+      "related": [
+        "csp",
+        "code-injection",
+        "session-hijacking"
+      ]
+    },
+    {
+      "id": "csp",
+      "term": "CSP(コンテンツセキュリティポリシー)",
+      "en": "Content Security Policy",
+      "kana": "しーえすぴー",
+      "definition": "ページが読み込んでよいスクリプトや画像の出どころをブラウザに指示する仕組み。許可していないスクリプトを実行させないため、XSSなどの被害を抑えられる。",
+      "related": [
+        "xss",
+        "code-injection"
+      ]
+    },
+    {
+      "id": "ssti",
+      "term": "SSTI(サーバーサイドテンプレートインジェクション)",
+      "en": "Server-Side Template Injection",
+      "kana": "えすえすてぃーあい",
+      "definition": "入力がHTMLを作るテンプレートの構文として解釈されてしまう不備。テンプレートエンジンの機能を通じて、サーバー上で任意のコードを実行されることがある。",
+      "related": [
+        "code-injection",
+        "rce"
+      ]
+    },
+    {
+      "id": "path-traversal",
+      "term": "パストラバーサル",
+      "en": "Path Traversal",
+      "kana": "ぱすとらばーさる",
+      "definition": "ファイル名の入力に「../」などを混ぜ、本来は見せないディレクトリのファイルを読み書きさせる攻撃。設定ファイルや秘密鍵の漏えいにつながる。",
+      "related": [
+        "unauthorized-access",
+        "private-key"
+      ]
+    },
+    {
+      "id": "jwt",
+      "term": "JWT",
+      "en": "JSON Web Token",
+      "kana": "じぇーだぶりゅーてぃー",
+      "definition": "ログイン状態や権限をJSONで表し、署名を付けて受け渡すトークン。署名の検証を省いたり、弱い鍵や「none」アルゴリズムを受け入れたりすると、内容を書き換えて他人になりすませる。",
+      "related": [
+        "authentication-bypass",
+        "session-hijacking",
+        "private-key"
+      ]
+    },
+    {
+      "id": "prototype-pollution",
+      "term": "プロトタイプ汚染",
+      "en": "Prototype Pollution",
+      "kana": "ぷろとたいぷおせん",
+      "definition": "JavaScriptで、オブジェクトの元になるプロトタイプに外部から値を書き込ませる不備。アプリ全体の既定値が変わり、認証回避やコード実行につながることがある。",
+      "related": [
+        "code-injection",
+        "authentication-bypass"
+      ]
+    },
+    {
+      "id": "insecure-deserialization",
+      "term": "安全でない逆シリアル化",
+      "en": "Insecure Deserialization",
+      "kana": "あんぜんでないぎゃくしりあるか",
+      "definition": "保存・送信用に変換したデータをオブジェクトに戻す処理(逆シリアル化)に、細工したデータを渡す攻撃。言語の仕組みによっては、戻す途中で任意のコードが実行される。",
+      "related": [
+        "rce",
+        "code-injection"
+      ]
+    },
+    {
+      "id": "request-smuggling",
+      "term": "HTTPリクエストスマグリング",
+      "en": "HTTP Request Smuggling",
+      "kana": "りくえすとすまぐりんぐ",
+      "definition": "プロキシとバックエンドのサーバーで、リクエストの区切り方の解釈が食い違うことを突く攻撃。1つの通信に別のリクエストを紛れ込ませ、検査の回避や他人の通信の乗っ取りにつなげる。",
+      "related": [
+        "session-hijacking",
+        "authentication-bypass"
+      ]
+    },
+    {
+      "id": "padding-oracle",
+      "term": "パディングオラクル攻撃",
+      "en": "Padding Oracle Attack",
+      "kana": "ぱでぃんぐおらくるこうげき",
+      "definition": "ブロック暗号の復号時に、パディングが正しいかどうかでサーバーの応答が変わることを利用し、鍵を知らずに暗号文を少しずつ復号する攻撃。CBCモードで知られる。",
+      "related": [
+        "rsa",
+        "nonce"
+      ]
+    },
+    {
+      "id": "rsa",
+      "term": "RSA暗号",
+      "en": "RSA",
+      "kana": "あーるえすえー",
+      "definition": "大きな数の素因数分解が難しいことを安全性の根拠にした公開鍵暗号。鍵が短い、素数が近い、同じ鍵を使い回すなどの不適切なパラメーターがあると解読できてしまう。",
+      "related": [
+        "private-key",
+        "elliptic-curve",
+        "pqc"
+      ]
+    },
+    {
+      "id": "steganography",
+      "term": "ステガノグラフィー",
+      "en": "Steganography",
+      "kana": "すてがのぐらふぃー",
+      "definition": "画像や音声などのデータの中に、別の情報を気づかれないように埋め込む技術。マルウェアの設定や窃取データを隠して運ぶのにも使われる。",
+      "related": [
+        "digital-forensics",
+        "magic-bytes"
+      ]
+    },
+    {
+      "id": "magic-bytes",
+      "term": "マジックバイト",
+      "en": "Magic Bytes",
+      "kana": "まじっくばいと",
+      "definition": "ファイルの先頭にある、形式ごとに決まったバイト列。PNGなら「\\x89PNG」のように、拡張子と関係なくファイルの本当の種類を見分ける手がかりになる。",
+      "related": [
+        "digital-forensics",
+        "steganography"
+      ]
+    },
+    {
+      "id": "digital-forensics",
+      "term": "デジタルフォレンジック",
+      "en": "Digital Forensics",
+      "kana": "でじたるふぉれんじっく",
+      "definition": "ディスク・メモリ・通信記録などのデータを保全・解析し、侵入や情報持ち出しの経緯を明らかにすること。インシデント対応や証拠の確保に欠かせない。",
+      "related": [
+        "ioc",
+        "data-breach",
+        "c2"
+      ]
+    },
+    {
+      "id": "reverse-engineering",
+      "term": "リバースエンジニアリング",
+      "en": "Reverse Engineering",
+      "kana": "りばーすえんじにありんぐ",
+      "definition": "ソースコードのないプログラムを逆アセンブルやデコンパイルで解析し、動きや仕組みを読み解くこと。マルウェア解析や脆弱性の発見に使われる。",
+      "related": [
+        "decompiler",
+        "obfuscation",
+        "anti-debugging",
+        "backdoor"
+      ]
+    },
+    {
+      "id": "decompiler",
+      "term": "デコンパイラー",
+      "en": "Decompiler",
+      "kana": "でこんぱいらー",
+      "definition": "実行ファイルの機械語から、C言語風などの読みやすいコードを復元するツール。GhidraやIDAが代表例。",
+      "related": [
+        "reverse-engineering"
+      ]
+    },
+    {
+      "id": "obfuscation",
+      "term": "難読化",
+      "en": "Obfuscation",
+      "kana": "なんどくか",
+      "definition": "プログラムの動きを変えずに、中身を読み解きにくくすること。実行ファイルを圧縮・暗号化する「パッカー」もその一種で、マルウェアが検知や解析を逃れるのにも使う。",
+      "related": [
+        "reverse-engineering",
+        "anti-debugging",
+        "infostealer"
+      ]
+    },
+    {
+      "id": "anti-debugging",
+      "term": "アンチデバッグ",
+      "en": "Anti-Debugging",
+      "kana": "あんちでばっぐ",
+      "definition": "デバッガで調べられていることを検知し、動きを変えたり止まったりして解析を妨げる仕組み。",
+      "related": [
+        "reverse-engineering",
+        "obfuscation"
+      ]
+    },
+    {
+      "id": "rop",
+      "term": "ROP",
+      "en": "Return-Oriented Programming",
+      "kana": "あーるおーぴー",
+      "definition": "プログラム内にもともとある短い命令列(ガジェット)を、リターンアドレスを書き換えてつなぎ合わせ、任意の処理を組み立てる攻撃手法。NXで新しいコードを実行できなくても成立する。",
+      "related": [
+        "buffer-overflow",
+        "nx",
+        "aslr",
+        "stack-canary"
+      ]
+    },
+    {
+      "id": "format-string",
+      "term": "フォーマット文字列攻撃",
+      "en": "Format String Attack",
+      "kana": "ふぉーまっともじれつこうげき",
+      "definition": "printfなどの書式指定に入力をそのまま渡す不備を突き、メモリの中身を読み出したり任意の場所を書き換えたりする攻撃。",
+      "related": [
+        "memory-leak",
+        "out-of-bounds-write",
+        "got"
+      ]
+    },
+    {
+      "id": "got",
+      "term": "GOT",
+      "en": "Global Offset Table",
+      "kana": "じーおーてぃー",
+      "definition": "共有ライブラリの関数の実際のアドレスを記録しておく表。書き換えられると、別の関数を呼ばせる攻撃に使われる。RELROで読み取り専用にして守る。",
+      "related": [
+        "relro",
+        "format-string"
+      ]
+    },
+    {
+      "id": "stack-canary",
+      "term": "スタックカナリア",
+      "en": "Stack Canary",
+      "kana": "すたっくかなりあ",
+      "definition": "関数のリターンアドレスの手前に番兵の値を置き、戻る前に壊れていないかを確かめる保護機構。バッファオーバーフローでの書き換えを検知する。",
+      "related": [
+        "buffer-overflow",
+        "rop"
+      ]
+    },
+    {
+      "id": "nx",
+      "term": "NX(実行禁止ビット)",
+      "en": "No-eXecute",
+      "kana": "えぬえっくす",
+      "definition": "スタックなどデータ用のメモリ領域を、命令として実行できないようにする保護機構。DEPとも呼ばれる。注入したコードの実行を防ぐが、ROPで回避されることがある。",
+      "related": [
+        "rop",
+        "buffer-overflow"
+      ]
+    },
+    {
+      "id": "aslr",
+      "term": "ASLR",
+      "en": "Address Space Layout Randomization",
+      "kana": "えーえすえるあーる",
+      "definition": "ライブラリやスタックの配置アドレスを起動のたびにランダムにする保護機構。攻撃者が狙うアドレスを予測しにくくする。アドレスが漏れると効果がなくなる。",
+      "related": [
+        "pie",
+        "rop",
+        "memory-leak"
+      ]
+    },
+    {
+      "id": "pie",
+      "term": "PIE",
+      "en": "Position Independent Executable",
+      "kana": "ぱい",
+      "definition": "どのアドレスに読み込まれても動くように作られた実行ファイル。ASLRと組み合わせると、プログラム本体の配置もランダムになる。",
+      "related": [
+        "aslr"
+      ]
+    },
+    {
+      "id": "relro",
+      "term": "RELRO",
+      "en": "Relocation Read-Only",
+      "kana": "れるろ",
+      "definition": "読み込み後にGOTなどの領域を読み取り専用にする保護機構。Full RELROにすると、GOTの書き換えによる攻撃を防げる。",
+      "related": [
+        "got"
+      ]
+    },
+    {
+      "id": "heap-exploitation",
+      "term": "ヒープ攻撃",
+      "en": "Heap Exploitation",
+      "kana": "ひーぷこうげき",
+      "definition": "動的に確保したメモリ(ヒープ)の管理情報を壊し、任意のメモリ書き換えやコード実行につなげる手法。glibcの版によって有効な手口が変わる。",
+      "related": [
+        "use-after-free",
+        "out-of-bounds-write",
+        "type-confusion"
+      ]
+    },
+    {
+      "id": "osint",
+      "term": "OSINT",
+      "en": "Open Source Intelligence",
+      "kana": "おしんと",
+      "definition": "Webサイト・SNS・地図・公開データベースなど、誰でも入手できる公開情報を集めて分析すること。攻撃者の下調べにも、防御側の脅威調査にも使われる。",
+      "related": [
+        "phishing",
+        "certificate-transparency"
+      ]
+    },
+    {
+      "id": "certificate-transparency",
+      "term": "証明書透明性ログ",
+      "en": "Certificate Transparency",
+      "kana": "しょうめいしょとうめいせいろぐ",
+      "definition": "認証局が発行したTLS証明書を、誰でも検索できる公開ログに記録する仕組み。不正な証明書の発見に役立つほか、ドメインのサブドメイン調べにも使える。",
+      "related": [
+        "certificate-authority",
+        "osint",
+        "phishing"
+      ]
+    },
+    {
+      "id": "sandbox-escape",
+      "term": "サンドボックス回避",
+      "en": "Sandbox Escape",
+      "kana": "さんどぼっくすかいひ",
+      "definition": "機能を制限した実行環境(サンドボックス)の外に抜け出し、本来できない操作を行うこと。CTFでは制限されたPythonやシェルから抜ける「Jail」問題として出る。",
+      "related": [
+        "privilege-escalation",
+        "code-injection"
       ]
     }
   ]
