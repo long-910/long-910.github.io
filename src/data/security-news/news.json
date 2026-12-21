@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20T07:50:00+09:00",
+  "updated": "2026-12-21T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -109,6 +109,10 @@
     {
       "id": "linux",
       "label": "Linux"
+    },
+    {
+      "id": "retail",
+      "label": "小売・EC"
     }
   ],
   "items": [
@@ -1899,6 +1903,147 @@
       ],
       "unverified": true,
       "unverified_note": "出典はThe Hacker Newsの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-20-au-home-affairs",
+      "date": "2026-12-20",
+      "title": "豪内務省にサイバー攻撃、一部のオンラインフォームとポータルを停止",
+      "summary": "オーストラリア内務省は、業務の一部を支える外部公開システムで侵入が起きたと公表。自前の監視で見つけ、予防のため一部のオンラインフォームとポータルを止めた。影響は限られた非中核サービスとしており、情報流出の有無や攻撃者は明らかにしていない。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "government"
+      ],
+      "cves": [],
+      "impact": "豪内務省の一部のオンラインフォームとポータルの利用者",
+      "action": "",
+      "terms": [
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "ABC News",
+          "url": "https://www.abc.net.au/news/2026-12-20/australias-home-affairs-hit-by-cyber-attack-on-online-services/107521296"
+        },
+        {
+          "name": "SBS News",
+          "url": "https://www.sbs.com.au/news/article/home-affairs-takes-some-online-services-offline-after-cyber-incident/55zqoryef"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-bank-of-maharashtra",
+      "date": "2026-12-20",
+      "title": "インドのBank of Maharashtraで約9,250万ルピーが不正送金、承認手順とOTPを改ざん",
+      "summary": "プネー警察によると、12月14〜17日に攻撃者が銀行のシステムに侵入し、起案者と承認者による二重承認の役割とOTPの仕組みを改ざん。法人口座から1,113件、計約9,254万ルピーが57銀行の口座へ送られた。銀行は業務への大きな影響はないとしている。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "finance"
+      ],
+      "cves": [],
+      "impact": "Bank of Maharashtraの法人顧客の口座(州政府事業やBCCIの口座を含む)",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "authentication-bypass"
+      ],
+      "sources": [
+        {
+          "name": "Millennium Post",
+          "url": "https://www.millenniumpost.in/big-stories/cyber-attack-on-bank-of-maharashtra-rs-925-crores-siphoned-off-otp-system-hacked-687634"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はMillennium Postの1紙のみで、当事者の発表は直接確認していません。手口と金額は警察の説明によるものです。"
+    },
+    {
+      "id": "2026-12-20-mitel-micollab",
+      "date": "2026-12-20",
+      "title": "Mitel MiCollabなどで悪用された8件の詳細を公表、CISAがKEVに追加",
+      "summary": "Mitelは、MiCollabとMiVB SVIで悪用が確認された8件を公表。任意ファイルアップロードによるRCE(CVE-2026-146868、CVSS 9.9)や、未認証のコマンドインジェクション(CVE-2026-146888、9.0)、認証情報のハードコードなどを含む。CISAはKEVに追加し、米行政機関の期限は12月21日。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited",
+        "network-device"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-146868",
+          "cvss": 9.9
+        },
+        {
+          "id": "CVE-2026-146888",
+          "cvss": 9
+        },
+        {
+          "id": "CVE-2026-155112",
+          "cvss": 8.8
+        },
+        {
+          "id": "CVE-2026-155111",
+          "cvss": 8.1
+        },
+        {
+          "id": "CVE-2026-155117",
+          "cvss": 7.8
+        },
+        {
+          "id": "CVE-2026-146857",
+          "cvss": 7.2
+        },
+        {
+          "id": "CVE-2026-146859",
+          "cvss": 7.2
+        },
+        {
+          "id": "CVE-2026-146879",
+          "cvss": 6.5
+        }
+      ],
+      "impact": "MiCollab 10.3.0.18以前、MiVB SVI R2.1.0.9-5以前",
+      "action": "MiCollab 10.3 HF1(10.3.0.105)とMiVB SVI R2.1.0.9-6に更新し、外部から届く機器を優先する。侵害の痕跡も調べる",
+      "terms": [
+        "kev",
+        "code-injection",
+        "rce",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/mitel-details-eight-exploited-micollab-flaws-as-cisa-sounds-alarm/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurityWeekの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-20-harvey-norman",
+      "date": "2026-12-20",
+      "title": "Harvey Normanにサイバー攻撃、英国・アイルランド・シンガポールでネット注文を停止",
+      "summary": "家電小売のHarvey Normanが攻撃を受け、英国、アイルランド、シンガポールなどのオンラインストアで新規注文を止めた。海外店舗への攻撃は12月14日とされる。実店舗は営業を続け、既存の注文は処理している。顧客情報の流出は確認されていない。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "retail"
+      ],
+      "cves": [],
+      "impact": "Harvey Normanの海外オンラインストアの利用者",
+      "action": "",
+      "terms": [
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "ChannelNews",
+          "url": "https://www.channelnews.com.au/harvey-norman-hit-by-cyber-attack/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はChannelNewsの1紙のみで、当事者の発表は直接確認していません。"
     }
   ]
 }
