@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-21T07:50:00+09:00",
+  "updated": "2026-12-24T07:50:00+09:00",
   "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
   "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
   "categories": [
@@ -2044,6 +2044,481 @@
       ],
       "unverified": true,
       "unverified_note": "出典はChannelNewsの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-22-unmerged-pr-ci-abuse",
+      "date": "2026-12-22",
+      "title": "未マージのPRでGemini CLIなどのCIに攻撃コード、APIキー流出のおそれ",
+      "summary": "12月18〜20日、2つのアカウントがOSSの計22リポジトリに偽の修正PRを出してすぐ閉じ、ビルドやインストールのコマンドを差し替えてCIやプレビュービルドで攻撃スクリプトを動かした。Gemini CLIではGEMINI_API_KEYが暗号化されて公開アーティファクトに上げられたとされる。シークレットの盗用は確認されていない。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "dev-tools",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "Gemini CLI、Genesis、Supabase、Excalidraw、tRPC、nodejs.orgなどのCIとプレビュービルド",
+      "action": "フォークからのPRのビルドにシークレットを渡さない。Vercel Fork Protectionを有効にし、影響を受けたビルドが読めたシークレットを入れ替える",
+      "terms": [
+        "supply-chain-attack",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はThe Hacker Newsの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-22-skills-sh-fake-skills",
+      "date": "2026-12-22",
+      "title": "skills.shに偽のAIエージェント用スキル約5,000件、Windows向け情報窃取マルウェアを配布",
+      "summary": "JFrogによると、Claude CodeやCursorなどのエージェント向けスキルを集めたskills.shで、インストール数を水増しした偽スキルがランキング上位に並んだ。SKILL.mdの指示でエージェントが同梱スクリプトを実行し、Windowsでブラウザのパスワード、Cookie、暗号資産ウォレットを盗む。件数はその後約9,100件以上に増えた。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "ai",
+        "dev-tools"
+      ],
+      "cves": [],
+      "impact": "skills.shからスキルを入れたClaude Code、Cursor、Codexなどの利用者(主にWindows)",
+      "action": "入れたスキルを見直して該当するものを消す。%LOCALAPPDATA%にdxgibudget.exeやicmhost.exeがあれば端末を隔離し、別の端末からパスワードとセッションを入れ替える",
+      "terms": [
+        "supply-chain-attack",
+        "infostealer",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html"
+        },
+        {
+          "name": "The Next Web",
+          "url": "https://thenextweb.com/news/fake-ai-agent-skills-skills-sh-jfrog-windows-infostealer"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-fbi-cita-lab",
+      "date": "2026-12-22",
+      "title": "FBI、北朝鮮TraderTraitorの偽企業「CITA Lab」を警告、偽の採用試験でマルウェア",
+      "summary": "FBIは12月17日、北朝鮮のTraderTraitorがブロックチェーン企業を装う架空のCITA Labを運営し、LinkedInなどで暗号資産企業のDevOps担当者に接触していたと警告。コードレビュー試験と称して自社のGitリポジトリを実行させ、認証情報の窃取や暗号資産の流出につなげていた。",
+      "category": "threat",
+      "severity": "medium",
+      "tags": [
+        "espionage",
+        "crypto",
+        "finance"
+      ],
+      "cves": [],
+      "impact": "暗号資産・ブロックチェーン企業のDevOps担当者",
+      "action": "未知の企業の採用試験で渡されたリポジトリは実行しないか、隔離環境で動かす。企業の実在を登記や公式サイトで確かめ、不審な接触はセキュリティ担当に報告する",
+      "terms": [
+        "apt",
+        "phishing",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "FBI IC3",
+          "url": "https://www.ic3.gov/PSA/2026/PSA261217"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-connectwise-r1soft",
+      "date": "2026-12-22",
+      "title": "ConnectWise R1Softのバックアップエージェントに認証回避、CVSS 9.8",
+      "summary": "ConnectWiseは、R1Soft Server Backup ManagerとContinuity Backupのエージェントで、認証に使う疑似乱数のシード値が予測できる欠陥(CVE-2026-155756)を修正。正規の管理サーバーになりすまして認証を通り、エージェントの権限でコマンドを実行されるおそれがある。悪用は報告されていない。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "cloud-hosting"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-155756",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "R1Soft Server Backup Manager、Continuity BackupとそのWindows・Linux版エージェント",
+      "action": "Server Backup Managerを6.18.8.275、エージェントをLinux 6.18.8.275・Windows 6.18.8.274以降に更新する。TCP 1167への接続を管理ネットワークに限る",
+      "terms": [
+        "authentication-bypass",
+        "csprng",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "Security NEXT",
+          "url": "https://www.security-next.com/194509"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はSecurity NEXTの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-22-ghostbroker",
+      "date": "2026-12-22",
+      "title": "偽の投資アプリでAndroidとiOSにマルウェア、GhostBrokerはカーネルの欠陥でroot化",
+      "summary": "ESETによると、ロマンス詐欺で使われる偽の投資アプリAuroraExの配布サイトから、Android向けGhostBrokerとiOS向けDarkSwordBrokerが配られた。GhostBrokerは133の攻撃プロファイルを持ち、カーネルの欠陥GhostLock(CVE-2026-43499)などで一時的にroot権限を得て遠隔操作する。DarkSwordBrokerは150超の暗号資産ウォレットとキーチェーンを狙う。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "mobile",
+        "crypto",
+        "finance"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-43499",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-43284",
+          "cvss": null
+        }
+      ],
+      "impact": "偽の投資アプリAuroraExを入れたAndroidとiOSの利用者(主に中国語話者とみられる)",
+      "action": "招待制の投資アプリや公式ストア以外のアプリを入れない。入れてしまった端末の暗号資産は新しいウォレットに移す",
+      "terms": [
+        "privilege-escalation",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html"
+        },
+        {
+          "name": "BleepingComputer",
+          "url": "https://bleepingcomputer.com/news/security/new-ghostbroker-android-malware-uses-133-exploits-to-root-devices"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23-apple-mobilebackup",
+      "date": "2026-12-23",
+      "title": "iPhoneのMobileBackupにゼロデイ、iOS 27.3.1で修正しCISAもKEVに追加",
+      "summary": "Appleは、細工したSQLiteデータベースの処理でコードを実行されるMobileBackupの欠陥(CVE-2026-145459、CVSS 7.0)を修正。特定の個人を狙う高度な攻撃で悪用された可能性があるとしている。報告者はCitizen Labなど。CISAは12月22日にKEVに追加した。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "mobile",
+        "exploited",
+        "kev"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-145459",
+          "cvss": 7
+        }
+      ],
+      "impact": "iOS 27.3より前のiPhoneとiPad",
+      "action": "iOS/iPadOS 27.3.1(古い機種は18.7.13など)に更新する",
+      "terms": [
+        "sql-injection",
+        "rce",
+        "kev"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html"
+        },
+        {
+          "name": "BleepingComputer",
+          "url": "https://bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23-storm-3429-ivanti",
+      "date": "2026-12-23",
+      "title": "Ivantiから盗まれた連携用の資格情報で顧客のMicrosoft 365を探索、Storm-3429",
+      "summary": "Microsoftは、Entra IDにあるIvanti向けのサービスプリンシパルとアプリの資格情報が悪用され、12月19日以降にMicrosoft Graph経由でメールボックスの検索や偵察が行われたと公表し、Storm-3429と名付けた。AIを使う自動化が疑われる。Ivantiはクラウド型ITSMを止め、資格情報を保存したデータベースへのアクセスの可能性を認めた。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting",
+        "supply-chain",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "Ivantiのクラウド型ITSMと連携している組織",
+      "action": "Ivantiに渡した資格情報を侵害されたものとして入れ替え、サービスプリンシパルのサインインログと不審な資格情報の追加を確かめる",
+      "terms": [
+        "service-principal",
+        "credential-theft",
+        "third-party-risk",
+        "autonomous-attack-agent"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "name": "SC Media",
+          "url": "https://www.scworld.com/brief/microsoft-and-ivanti-address-ai-assisted-cyberattack-campaign"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23-clickdimensions",
+      "date": "2026-12-23",
+      "title": "ClickDimensions、顧客アプリのシークレット悪用でサービスを停止",
+      "summary": "マーケティング自動化のClick(旧ClickDimensions)は、顧客のアプリのシークレットが悪用されているとの報告を受けてサービスを止めた。Huntressは、監視する18のMicrosoft 365とGoogle Workspaceのテナントで、盗まれたシークレットによるMicrosoft Graphなどのトークン取得を確認した。入手経路は不明。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "cloud-hosting",
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "Clickを使う組織のMicrosoft 365、Dynamics、Google Workspace",
+      "action": "オンライン版の利用者はEntra IDでClickのアプリ登録のシークレットを消し、Clickの案内があるまで作り直さない。サインインログで見覚えのない権限やシークレットを確かめる",
+      "terms": [
+        "service-principal",
+        "credential-theft",
+        "third-party-risk"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/clickdimensions-takes-platform-offline.html"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はThe Hacker Newsの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-23-usps-cabal",
+      "date": "2026-12-23",
+      "title": "米郵政公社USPS、恐喝グループThe Cabalの主張を受け攻撃の封じ込めを認める",
+      "summary": "The Cabalは、USPSから法人郵送業者の記録、職員名簿、料金の支払い記録などを盗んだと恐喝サイトで主張。USPSは攻撃を調査して封じ込め、広範な被害の兆候はないとしたが、侵入時期やCabalの主張が正しいかには答えていない。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "government",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "USPSと、その顧客・職員",
+      "action": "",
+      "terms": [
+        "data-breach",
+        "double-extortion"
+      ],
+      "sources": [
+        {
+          "name": "CyberScoop",
+          "url": "https://cyberscoop.com/usps-confirms-cyberattack-the-cabal-extortion-group-data-theft"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はCyberScoopの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-23-yodeck",
+      "date": "2026-12-23",
+      "title": "デジタルサイネージのYodeckに侵入、画面の端末にマイニングとみられるコード",
+      "summary": "Yodeckのクラウド基盤に12月19日に第三者が侵入し、画面を動かすPlayerにコードが送られて画面が真っ白になるなどの異常が起きた。顧客の氏名、メール、電話番号、住所、端末の位置情報が閲覧された。支払い情報は含まれない。サポートの返信では、コードは暗号資産をマイニングしていたとされる。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "cloud-hosting"
+      ],
+      "cves": [],
+      "impact": "Yodeckの顧客とそのサイネージ端末",
+      "action": "Yodeckにつないだ外部サービスのパスワードやAPIキーを入れ替え、公表された不正なドメインとIPを遮断する",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Help Net Security",
+          "url": "https://www.helpnetsecurity.com/2026/12/22/yodeck-breach-customer-data-exposed/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はHelp Net Securityの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-24-servicenow-sandbox-escape",
+      "date": "2026-12-24",
+      "title": "ServiceNow AI Platformのサンドボックス回避がゼロデイで悪用、CISAがKEVに追加",
+      "summary": "ServiceNowは、認証なしでスクリプトのサンドボックス制限を回避し任意のコードを実行できる欠陥(CVE-2026-138442、CVSS 9.3)を修正し、修正前に限定的な悪用を検知したと公表。CISAは12月22日にKEVに追加し、米行政機関の期限は12月25日。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited",
+        "cloud-hosting"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-138442",
+          "cvss": 9.3
+        }
+      ],
+      "impact": "ServiceNow AI Platformのセルフホスト版(ホスト型は適用済み)",
+      "action": "自社運用のインスタンスはZurich、Australia、Brazil各リリースの修正版に更新し、侵害の痕跡も調べる",
+      "terms": [
+        "sandbox-escape",
+        "rce",
+        "kev"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24-casio-yotpo",
+      "date": "2026-12-24",
+      "title": "カシオ、委託先Yotpoへの侵入で通販サイトの顧客情報 最大約135万件が流出した可能性",
+      "summary": "カシオは、ECサイト向けマーケティング基盤のYotpoが侵害され、日本、米国、英国のオンラインストアの顧客の氏名、メールアドレス、電話番号が最大135万867件流出した可能性があると発表。カシオのシステムは侵害されておらず、カード情報は含まれない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "supply-chain",
+        "retail"
+      ],
+      "cves": [],
+      "impact": "カシオのオンラインストア(日本・米国・英国)の顧客",
+      "action": "カシオを名乗る不審なメールやSMSのリンクや添付を開かない",
+      "terms": [
+        "third-party-risk",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はBleepingComputerの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-24-darksword-news-sites",
+      "date": "2026-12-24",
+      "title": "改ざんされたニュースサイト経由でiPhone向けDarkSwordを配布、iOS 18.7.2以前が標的",
+      "summary": "iVerifyによると、Khaleej Timesなど9つのニュースサイトに隠しiframeが仕込まれ、11月下旬〜12月上旬にiOS向けの攻撃キットCorunaとDarkSwordが配られた。iOS 18.7.2以前などでキーチェーン、メッセージ、写真、暗号資産ウォレットが盗まれる。Safariに誘導し、iOS 26以降には何も配信されない。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "mobile",
+        "crypto",
+        "exploited"
+      ],
+      "cves": [],
+      "impact": "iOS 18.7.2以前などの古いiPhoneで改ざんサイトを見た人",
+      "action": "iOSを最新版に更新する。狙われやすい人はロックダウンモードを有効にする。サイト管理者はテンプレートやプラグインに注入されたコードがないか確かめる",
+      "terms": [
+        "infostealer",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-deploy-darksword-on-news-sites.html"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典はThe Hacker Newsの1紙のみで、当事者の発表は直接確認していません。"
+    },
+    {
+      "id": "2026-12-24-redis-breach",
+      "date": "2026-12-24",
+      "title": "Redis、盗まれた認証情報で顧客DB 26件のバックアップを取得される、署名鍵を入れ替え",
+      "summary": "Redisは、テスト結果を管理するサービスとGitHubのトークンが悪用され、ビルド・テスト環境で不正なワークフローが動いたと発表。攻撃者はサードパーティ経由で買われたエントリー向けDB 26件のバックアップ計8.4MBを取得した。本番DBやソフトウェアの改ざんは確認されていない。予防のためパッケージの署名鍵を入れ替えた。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "dev-tools",
+        "cloud-hosting"
+      ],
+      "cves": [],
+      "impact": "Redisの一部の顧客と、packages.redis.ioからRedisを入れている利用者",
+      "action": "packages.redis.ioを使う場合は古い署名鍵を消して新しい鍵を入れる。Redis CloudではMFAかSSOを有効にする",
+      "terms": [
+        "credential-theft",
+        "code-signing",
+        "supply-chain-attack"
+      ],
+      "sources": [
+        {
+          "name": "Redis",
+          "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/redis-confirms-stolen-credentials-were.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24-dnssec-validation",
+      "date": "2026-12-24",
+      "title": "DNSSEC検証の欠陥でBINDなどが偽の応答を「検証済み」として返す",
+      "summary": "研究者らは、キャッシュ済みの不存在証明を再利用する機能を突き、攻撃者が自分で署名したドメインだけで、BIND、PowerDNS Recursor、Knot Resolverなどに存在しない名前への偽アドレスを認証済みとして返させられると発表。BINDはCVE-2026-11721(CVSS 7.5)。悪用は確認されていない。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "dns"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-11721",
+          "cvss": 7.5
+        },
+        {
+          "id": "CVE-2026-52688",
+          "cvss": 7.5
+        },
+        {
+          "id": "CVE-2026-44690",
+          "cvss": null
+        }
+      ],
+      "impact": "BIND 9、PowerDNS Recursor、Knot Resolver、Unboundを使うDNSリゾルバー",
+      "action": "BIND 9.20.26以降、PowerDNS Recursor 5.2.12/5.3.9/5.4.4、Knot Resolver 5.7.7/6.4.1、Unbound 1.25.2に更新し、DNSSEC検証は有効のままにする",
+      "terms": [
+        "dnssec",
+        "public-dns-resolver",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html"
+        },
+        {
+          "name": "ISC",
+          "url": "https://kb.isc.org/docs/cve-2026-11721"
+        }
+      ]
     }
   ]
 }

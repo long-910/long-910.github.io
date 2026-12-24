@@ -946,6 +946,29 @@
         "privilege-escalation",
         "code-injection"
       ]
+    },
+    {
+      "id": "service-principal",
+      "term": "サービスプリンシパル",
+      "en": "Service Principal",
+      "kana": "さーびすぷりんしぱる",
+      "definition": "Microsoft Entra IDなどで、アプリや外部サービスが人の代わりにサインインするためのID。クライアントシークレットや証明書で認証し、与えられた権限でAPIを呼べるため、シークレットが漏れると人のサインインなしに組織のデータへ入られる。",
+      "related": [
+        "credential-theft",
+        "third-party-risk",
+        "unauthorized-access"
+      ]
+    },
+    {
+      "id": "dnssec",
+      "term": "DNSSEC",
+      "en": "DNS Security Extensions",
+      "kana": "でぃーえぬえすせっく",
+      "definition": "DNSの応答に電子署名を付け、リゾルバーが改ざんされていないことを確かめられるようにする仕組み。検証に成功した応答には認証済みの印(ADフラグ)が付く。",
+      "related": [
+        "public-dns-resolver",
+        "private-key"
+      ]
     }
   ]
 }
