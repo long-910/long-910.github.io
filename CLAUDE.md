@@ -60,7 +60,7 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 **Design**
 
 - Global styles and design tokens: `src/styles/global.css` (dark default, `data-theme="light"` variant; toggle persisted in `localStorage`).
-- Home is a bento grid (`src/components/pages/HomePage.astro`); post covers are generated from a per-topic color theme (`themeOf()` in `src/lib/posts.ts`) unless a post has a specific image.
+- Home opens with a plain hero (who the site is by, main links) above a bento grid (`src/components/pages/HomePage.astro`); home and About show the same product screenshot (`SHOWCASE` in `src/data/profile.ts`). Put `:hover` rules inside `@media (hover: hover) and (pointer: fine)` and give controls an `:active` state; post covers are generated from a per-topic color theme (`themeOf()` in `src/lib/posts.ts`) unless a post has a specific image.
 - Tags are normalized when posts are loaded (`src/lib/tags.mjs`): ASCII tags are lowercased and `TAG_ALIASES` merges duplicates (e.g. `githubactions` → `github-actions`); old tag URLs redirect via `redirects` in `astro.config.mjs`. Add new duplicates there instead of editing posts (the Zenn sync rewrites them).
 
 **Agent skills**

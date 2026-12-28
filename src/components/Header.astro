@@ -88,6 +88,10 @@ const isCurrent = (href: string) =>
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
+    // Browser toolbar on phones: same colour as --bg.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next === "light" ? "#f7f7f8" : "#09090b");
     try {
       localStorage.setItem("theme", next);
     } catch {

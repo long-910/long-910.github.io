@@ -4,7 +4,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { ogPage } from "../../lib/og-pages";
 import CertGrid from "../CertGrid.astro";
 import Icon from "../Icon.astro";
-import { SITE, LINKS, PROJECTS, LANG_COLORS, TAGLINE, descOf } from "../../data/profile";
+import { webpFor } from "../../lib/image-variants.mjs";
+import { SITE, LINKS, PROJECTS, SHOWCASE, LANG_COLORS, TAGLINE, descOf } from "../../data/profile";
 import { localizePath, type Lang } from "../../i18n";
 
 interface Props {
@@ -14,17 +15,17 @@ const { lang } = Astro.props;
 const TEXT = {
   ja: {
     title: "About",
-    expertise: "Expertise",
-    expertiseText: "Automotive Embedded / ADAS / Autonomous Driving",
-    security: "Security",
-    securityText: "Pentesting, Binary Analysis, CTF（HackTheBox）",
-    hardware: "Hardware",
-    cpu: "CPU / OS · Languages",
+    expertise: "専門",
+    expertiseText: "車載組込み / ADAS / 自動運転",
+    security: "セキュリティ",
+    securityText: "ペネトレーションテスト、バイナリ解析、CTF（HackTheBox）",
+    hardware: "ハードウェア",
+    cpu: "CPU / OS・言語",
     cpuText: "Arm, x86, RTOS · Rust, C++, TypeScript, Python",
-    certs: "Certifications",
+    certs: "資格",
     details: "詳細 →",
-    projects: "Projects",
-    elsewhere: "Elsewhere",
+    projects: "つくったもの",
+    shot: "VS Code に表示した Claude Status の使用量画面",
   },
   en: {
     title: "About",
@@ -38,7 +39,7 @@ const TEXT = {
     certs: "Certifications",
     details: "Details →",
     projects: "Projects",
-    elsewhere: "Elsewhere",
+    shot: "The Claude Status usage view in VS Code",
   },
   zh: {
     title: "关于",
@@ -52,9 +53,12 @@ const TEXT = {
     certs: "证书",
     details: "详情 →",
     projects: "项目",
-    elsewhere: "其他平台",
+    shot: "VS Code 中的 Claude Status 用量页面",
   },
 }[lang];
+const [featured, ...others] = PROJECTS;
+const shotWebp = webpFor(SHOWCASE.src);
+const repo = (name: string) => `https://github.com/long-910/${name}`;
 ---
 
 <BaseLayout title={TEXT.title} description={TAGLINE[lang]} image={ogPage(`about-${lang}`)}>
@@ -62,38 +66,52 @@ const TEXT = {
     <section class="intro">
       <img src={SITE.avatar} alt="" width="120" height="120" />
       <div>
-        <span class="eyebrow">About</span>
         <h1>
           small long <span class="mono">@long-910</span>
         </h1>
         <p>{TAGLINE[lang]}</p>
-        <blockquote>Good good study, day day up</blockquote>
+        <p class="motto" lang="en">
+          Good good study, day day up
+        </p>
+        <div class="chips">
+          {LINKS.map((l) => (
+            <a class="chip" href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel="noopener me">
+              <Icon name={l.icon} class="icon sm" /> {l.name}
+            </a>
+          ))}
+          <a
+            class="chip"
+            href="https://marketplace.visualstudio.com/publishers/long-kudo"
+            target="_blank"
+            rel="noopener"
+          >
+            VS Marketplace
+          </a>
+          <a class="chip" href="https://ko-fi.com/long910" target="_blank" rel="noopener">
+            Ko-fi
+          </a>
+        </div>
       </div>
     </section>
 
-    <div class="facts">
-      <div class="card">
-        <span class="eyebrow">{TEXT.expertise}</span>
-        <p>{TEXT.expertiseText}</p>
+    <dl class="facts">
+      <div>
+        <dt>{TEXT.expertise}</dt>
+        <dd>{TEXT.expertiseText}</dd>
       </div>
-      <div class="card">
-        <span class="eyebrow">{TEXT.security}</span>
-        <p>{TEXT.securityText}</p>
+      <div>
+        <dt>{TEXT.security}</dt>
+        <dd>{TEXT.securityText}</dd>
       </div>
-      <div class="card">
-        <span class="eyebrow">{TEXT.hardware}</span>
-        <p>NVIDIA DRIVE Orin, Renesas R-Car, Toshiba Visconti</p>
+      <div>
+        <dt>{TEXT.hardware}</dt>
+        <dd>NVIDIA DRIVE Orin, Renesas R-Car, Toshiba Visconti</dd>
       </div>
-      <div class="card">
-        <span class="eyebrow">{TEXT.cpu}</span>
-        <p>{TEXT.cpuText}</p>
+      <div>
+        <dt>{TEXT.cpu}</dt>
+        <dd>{TEXT.cpuText}</dd>
       </div>
-    </div>
-
-    <h2 class="section-title">
-      {TEXT.certs} <a href={localizePath("/certifications/", lang)}>{TEXT.details}</a>
-    </h2>
-    <CertGrid />
+    </dl>
 
     <h2 class="section-title">
       {TEXT.projects}{" "}
@@ -101,117 +119,175 @@ const TEXT = {
         GitHub →
       </a>
     </h2>
-    <div class="projects">
-      {PROJECTS.map((p) => (
-        <a class="card proj" href={`https://github.com/long-910/${p.name}`} target="_blank" rel="noopener">
-          <b>{p.name}</b>
-          <p>{descOf(p, lang)}</p>
-          <span class="lang">
-            <i style={`background:${LANG_COLORS[p.lang] ?? "#888"}`}></i>
-            {p.lang}
-          </span>
-        </a>
+    <a class="card featured" href={repo(featured.name)} target="_blank" rel="noopener">
+      <div>
+        <h3>{featured.name}</h3>
+        <p>{descOf(featured, lang)}</p>
+        <span class="lang">
+          <i style={`background:${LANG_COLORS[featured.lang] ?? "#888"}`}></i>
+          {featured.lang}
+        </span>
+      </div>
+      <picture>
+        {shotWebp && <source srcset={shotWebp} type="image/webp" />}
+        <img src={SHOWCASE.src} alt={TEXT.shot} width={SHOWCASE.width} height={SHOWCASE.height} decoding="async" />
+      </picture>
+    </a>
+    <ul class="projects">
+      {others.map((p) => (
+        <li>
+          <a href={repo(p.name)} target="_blank" rel="noopener">
+            <h3>{p.name}</h3>
+            <p>{descOf(p, lang)}</p>
+            <span class="lang">
+              <i style={`background:${LANG_COLORS[p.lang] ?? "#888"}`}></i>
+              {p.lang}
+            </span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
 
-    <h2 class="section-title">{TEXT.elsewhere}</h2>
-    <div class="chips">
-      {LINKS.map((l) => (
-        <a class="chip" href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel="noopener me">
-          <Icon name={l.icon} class="icon sm" /> {l.name}
-        </a>
-      ))}
-      <a class="chip" href="https://marketplace.visualstudio.com/publishers/long-kudo" target="_blank" rel="noopener">
-        VS Marketplace: long-kudo
-      </a>
-      <a class="chip" href="https://ko-fi.com/long910" target="_blank" rel="noopener">
-        Ko-fi
-      </a>
-    </div>
+    <h2 class="section-title">
+      {TEXT.certs} <a href={localizePath("/certifications/", lang)}>{TEXT.details}</a>
+    </h2>
+    <CertGrid />
   </div>
 </BaseLayout>
 <style>
   .intro {
     display: flex;
-    gap: 28px;
+    gap: 36px;
     align-items: center;
-    padding: 48px 0 8px;
+    padding: clamp(32px, 6vw, 64px) 0 0;
   }
   .intro img {
-    width: 120px;
-    height: 120px;
-    border-radius: 28px;
-    object-fit: cover;
-    border: 2px solid var(--border-strong);
     flex: none;
+    width: 168px;
+    height: 168px;
+    border-radius: 36px;
+    object-fit: cover;
   }
   .intro h1 {
-    margin: 4px 0 6px;
-    font-size: clamp(28px, 4vw, 40px);
-    letter-spacing: -0.03em;
+    margin: 0;
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
     color: var(--fg-strong);
   }
   .intro h1 .mono {
-    font-size: 0.45em;
+    font-size: 0.36em;
     font-weight: 400;
-    color: var(--faint);
     letter-spacing: 0;
+    color: var(--faint);
   }
   .intro p {
-    margin: 0;
+    margin: 10px 0 0;
     color: var(--muted);
+    text-wrap: pretty;
   }
-  blockquote {
-    margin: 14px 0 0;
-    padding: 6px 14px;
-    border-left: 3px solid var(--accent);
+  .intro .motto {
+    margin-top: 4px;
     color: var(--fg);
-    background: var(--surface);
-    border-radius: 0 10px 10px 0;
-    display: inline-block;
+  }
+  .intro .chips {
+    margin-top: 18px;
+  }
+  .intro .chip {
+    padding: 6px 12px;
+    font-size: 13px;
   }
   .facts {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    margin-top: 32px;
+    gap: 0 40px;
+    margin: 44px 0 0;
   }
-  .facts .card {
-    padding: 16px 18px;
+  .facts div {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
   }
-  .facts p {
-    margin: 4px 0 0;
+  .facts dt {
+    color: var(--faint);
+  }
+  .facts dd {
+    margin: 0;
     color: var(--fg-strong);
+  }
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg-strong);
+  }
+  .featured {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    overflow: hidden;
+  }
+  .featured > div {
+    align-self: center;
+    padding: 28px;
+  }
+  .featured h3 {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .featured p {
+    margin: 10px 0 14px;
+    color: var(--muted);
+  }
+  /* Zoomed in on the top left of the screenshot, so its text can be read. */
+  .featured picture {
+    display: block;
+    height: 300px;
+    overflow: hidden;
+    border-left: 1px solid var(--border);
+  }
+  .featured img {
+    display: block;
+    width: 160%;
+    max-width: none;
   }
   .projects {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .projects li + li {
+    border-top: 1px solid var(--border);
+  }
+  .projects a {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 14px;
+    grid-template-columns: 220px 1fr 96px;
+    gap: 4px 20px;
+    align-items: baseline;
+    padding: 14px 12px;
+    border-radius: var(--radius-sm);
   }
-  .proj {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 18px;
+  @media (hover: hover) and (pointer: fine) {
+    .projects a:hover {
+      background: var(--surface);
+    }
   }
-  .proj:hover {
-    border-color: var(--border-strong);
+  .projects a:active {
+    background: var(--surface-2);
   }
-  .proj b {
-    color: var(--fg-strong);
-  }
-  .proj p {
+  .projects p {
     margin: 0;
-    flex: 1;
     font-size: 14px;
     color: var(--muted);
   }
   .lang {
-    font-size: 12px;
-    color: var(--faint);
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    font-size: 12.5px;
+    color: var(--faint);
   }
   .lang i {
     width: 10px;
@@ -222,13 +298,45 @@ const TEXT = {
     width: 14px;
     height: 14px;
   }
+  @media (max-width: 860px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 640px) {
     .intro {
       flex-direction: column;
       align-items: flex-start;
+      gap: 20px;
     }
-    .facts {
+    .intro img {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+    }
+    .facts div {
       grid-template-columns: 1fr;
+      gap: 0;
+      padding: 10px 0;
+    }
+    .featured {
+      grid-template-columns: 1fr;
+    }
+    .featured > div {
+      padding: 18px;
+    }
+    .featured picture {
+      order: -1;
+      height: 190px;
+      border-left: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .featured img {
+      width: 250%;
+    }
+    .projects a {
+      grid-template-columns: 1fr;
+      padding: 14px 4px;
     }
   }
 </style>

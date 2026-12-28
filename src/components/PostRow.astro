@@ -17,7 +17,7 @@ const webp = img && webpFor(img.src);
       <img class="thumb" src={img.src} alt="" loading="lazy" decoding="async" />
     </picture>
   ) : (
-    <Cover theme={themeOf(post)} title={post.data.title} />
+    <Cover theme={themeOf(post)} />
   )}
   <div>
     <h3>{post.data.title}</h3>
