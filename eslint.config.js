@@ -15,6 +15,7 @@ export default tseslint.config(
       "test-results/",
       "playwright-report/",
       ".lighthouseci/",
+      ".claude/skills/",
     ],
   },
   js.configs.recommended,

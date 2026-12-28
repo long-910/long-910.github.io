@@ -28,3 +28,6 @@ playwright-report
 
 # Private notes: never publish (see CLAUDE.md)
 sec_reference/
+
+# Working files of the design-taste-frontend skill
+.taste-skill/

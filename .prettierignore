@@ -16,3 +16,5 @@ playwright-report
 .lighthouseci
 # Security news data, synced from long-910/security-news
 src/data/security-news
+# Vendored third-party agent skills
+.claude/skills
