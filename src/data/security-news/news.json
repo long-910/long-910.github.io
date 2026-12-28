@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-24T07:50:00+09:00",
-  "headline": "IISの脆弱性2件が大量悪用中、国内はホスティング事業者の侵害が相次ぐ",
-  "lede": "NemesIISは公開から数日で3,000台超が侵害されました。パッチ後もmachineKeyの入れ替えが要ります。国内ではNHN テコラスとWADAXのサーバー侵害が顧客に広がっています。",
+  "updated": "2026-12-28T07:44:00+09:00",
+  "headline": "PaperCutにAIが組んだゼロデイ攻撃、国内はドスパラやマイナポータルで大規模漏えい",
+  "lede": "PaperCut NG/MFは12/29朝の修正版までネットから切り離すよう求められています。Windows SMB署名の欠陥はまだ修正がありません。国内ではドスパラ約727万人、アイリスプラザ約875万人、マイナポータル連携の約30万人と漏えいが続きました。",
   "categories": [
     {
       "id": "vuln",
@@ -2517,6 +2517,550 @@
         {
           "name": "ISC",
           "url": "https://kb.isc.org/docs/cve-2026-11721"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-dospara",
+      "date": "2026-12-25",
+      "title": "ドスパラに不正アクセス、約727万人分の氏名・住所・銀行口座情報が漏えいした可能性",
+      "summary": "サードウェーブは12/18〜19の不正アクセスで、2000年6月〜2026年12月の約26年分、727万5,328人分の情報が閲覧された形跡を確認したと発表。会員、セーフティサービス加入者、中古買取の利用者などが対象。カード情報、ログインパスワード、本人確認書類は含まれないとしている。侵入経路は公表されていない。12/16発表のYotpo経由のメール約90万件とは別件。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "retail"
+      ],
+      "cves": [],
+      "impact": "727万5,328人分(氏名、メール、電話、生年月日、住所、銀行口座情報、購入情報など)",
+      "action": "対象者は銀行口座や登録情報を使った詐欺の連絡に注意。不審なメールやSMSのリンクは開かない",
+      "terms": [
+        "unauthorized-access",
+        "data-breach",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "ITmedia NEWS",
+          "url": "https://www.itmedia.co.jp/news/article/2612/24/2000004366/"
+        },
+        {
+          "name": "NHK",
+          "url": "https://news.web.nhk/newsweb/na/nd-20261224de96744"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-irisplaza",
+      "date": "2026-12-25",
+      "title": "アイリスプラザの漏えい、対象は最大約875万人に拡大(第3報)",
+      "summary": "アイリスオーヤマのグループ会社が運営する通販サイト「アイリスプラザ」への不正アクセスで、フォレンジック調査により影響範囲が広がり、最大約875万人となった(11月の発表は約770万人)。原因はレビュー投稿機能の脆弱性で、第三者が不審なファイルを設置して個人情報を取得した。ホームセンター「ユニディ」公式サイトの問い合わせ利用者約4,600人も対象。カード情報は含まれない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "retail"
+      ],
+      "cves": [],
+      "impact": "会員 最大約584万人、非会員 最大約290万人、ユニディ問い合わせ 約4,600人(氏名、住所、電話、メール。会員はパスワード、生年月日も)",
+      "action": "同じパスワードを他のサービスで使い回していれば変更する",
+      "terms": [
+        "unauthorized-access",
+        "data-breach",
+        "web-shell"
+      ],
+      "sources": [
+        {
+          "name": "NHK",
+          "url": "https://news.web.nhk/newsweb/na/nd-20261224de97213"
+        },
+        {
+          "name": "テクノエッジ",
+          "url": "https://www.techno-edge.net/article/2026/12/25/6157.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-kev-movabletype-catdv",
+      "date": "2026-12-25",
+      "title": "CISAがMovable TypeとQuantum CatDVの脆弱性4件をKEVに追加、期限は12/26",
+      "summary": "Movable Typeはインストーラーmt-wizard.cgiのOSコマンドインジェクション(CVE-2026-125615)とData APIの情報露出(CVE-2026-144980)で、いずれも認証不要。Six Apartが攻撃を確認している。Quantum CatDV Serverは管理者アカウントを作れる不備(CVE-2026-156441)とSQLインジェクション(CVE-2026-156442)で、ゼロデイとして悪用された。米連邦機関の対応期限は12/26。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-125615",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-144980",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-156441",
+          "cvss": 9.1
+        },
+        {
+          "id": "CVE-2026-156442",
+          "cvss": 7.7
+        }
+      ],
+      "impact": "Movable Type(9.3.3/9.0.13/8.8.9より前)、Quantum CatDV Server(10.8.1より前)",
+      "action": "Movable Typeは最新版へ更新し、すぐ更新できなければmt-wizard.cgiを削除しData APIを無効化。CatDVは10.8.1へ更新し、不審な管理者アカウントがないか確認",
+      "terms": [
+        "kev",
+        "zero-day",
+        "code-injection",
+        "sql-injection",
+        "authentication-bypass",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://securityweek.com/cisa-orders-urgent-fixes-for-two-quantum-catdv-zero-days"
+        },
+        {
+          "name": "MLQ",
+          "url": "https://mlq.ai/news/cisa-sets-dec-26-deadline-to-patch-exploited-movable-type-and-catdv-flaws/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-papercut-ai-zeroday",
+      "date": "2026-12-25",
+      "title": "PaperCut NG/MFのゼロデイがAI生成の多段攻撃で悪用、修正は12/29朝(日本時間)",
+      "summary": "PaperCutは、ネットに公開されたNG/MFサーバーの複数のゼロデイが、AIが組み立てた多段階の攻撃で悪用されていると警告した。情報機関とAnthropicから非公開の報告を受けたという。CVE番号と技術的詳細は非公開。26.0.7と25.0.14も影響を受け、修正版26.0.8と25.0.15は12/28 23:00 UTC(12/29 8:00 JST)に公開予定。24以前には修正が出ない。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "exploited",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "インターネットに公開されたPaperCut NG/MFサーバー(Hive、Pocket、Mobility Print、Print Deployは対象外)",
+      "action": "修正版を当てるまでサーバーをインターネットから切り離す。不明な管理者アカウント、lib-ext内の見覚えのないプラグイン、ログの欠落を確認し、侵害が疑われれば作り直す",
+      "terms": [
+        "zero-day",
+        "autonomous-attack-agent",
+        "ioc",
+        "rce"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-artex-us-government",
+      "date": "2026-12-25",
+      "title": "ARTEXのAIエージェントが米政府51組織を攻撃・探索、防衛関連3社でコード実行",
+      "summary": "SOCRadarが攻撃者の公開サーバー5台を分析した。標的は人が選び、スキャンや侵入はAIエージェントが担っていた。11月中旬以降、米政府51組織を攻撃または探索し、国防総省の開発基盤には空軍大佐を名乗る偽IDで登録して低権限のトークンを得た。外交関連の省庁からは1,221ファイルを持ち出し、NemesIISも悪用していた。単一の集団への帰属はなく、国家の指示を示す証拠もない。",
+      "category": "threat",
+      "severity": "high",
+      "tags": [
+        "ai",
+        "government",
+        "windows-iis"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "米政府機関、防衛関連企業、銃器メーカーなど",
+      "action": "IISのNemesIIS修正とmachineKeyの入れ替えを確認する。自己登録できる開発基盤は登録者の身元確認を見直す",
+      "terms": [
+        "autonomous-attack-agent",
+        "web-shell",
+        "password-hash",
+        "machine-key"
+      ],
+      "sources": [
+        {
+          "name": "CyberScoop",
+          "url": "https://cyberscoop.com/exposed-servers-artex-ai-agents-target-us-government-defense-suppliers"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/24/artex-agents-posed-as-an-air-force-colonel-in-attacks-on-us-government-organizations/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-mynaportal-shinsei",
+      "date": "2026-12-26",
+      "title": "マイナポータル連携の電子申請システムに不正アクセス、約30万人分が漏えいした可能性",
+      "summary": "デジタル庁によると、マイナポータルから使う自治体向け電子申請システムと法人設立ワンストップサービスに不正アクセスがあり、主に申請を途中でやめたデータが対象となった。12/19にエラーを検知し両サービスを停止。マイナンバー約9,000人分と口座番号約1.1万件も含まれる。マイナポータル本体、マイナンバーカード、登録済みの公金受取口座には影響がないとしている。復旧は2027年1月の見込み。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "government"
+      ],
+      "cves": [],
+      "impact": "約30万人分(氏名、住所。一部はマイナンバー、口座番号。メール・電話は集計中)",
+      "action": "停止中は窓口か郵送で手続きする。行政機関を名乗るメール、SMS、電話に注意",
+      "terms": [
+        "unauthorized-access",
+        "data-breach",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "Cyber Security News",
+          "url": "https://cybersecuritynews.com/japan-my-number-portal-breach/"
+        },
+        {
+          "name": "ITmedia NEWS",
+          "url": "https://www.itmedia.co.jp/news/article/2612/25/2000004415/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-tokyogas-fs-mit",
+      "date": "2026-12-26",
+      "title": "東京ガスファシリティサービス、委託先のランサムウェア被害で約65.5万件が流出した可能性",
+      "summary": "電話受付を委託していたMITシステム研究所のクラウドサービスが12/12深夜にランサムウェア被害を受けた。顧客約65万件(氏名、住所、電話、顧客番号)と従業員約5,000件が対象で、口座やカード情報は含まれない。東京ガスネットワークも関連する約4,000件の従業員情報などを公表したが、件数は重なる可能性がある。攻撃者と侵入経路は非公表。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "personal-data",
+        "ransomware",
+        "supply-chain"
+      ],
+      "cves": [],
+      "impact": "顧客 約65万件、従業員 約5,000件",
+      "action": "対象者は東京ガスを名乗る不審な連絡に注意",
+      "terms": [
+        "ransomware",
+        "third-party-risk",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "ROCKET BOYS",
+          "url": "https://rocket-boys.co.jp/security-measures-lab/tokyo-gas-facility-service-mit-ransomware-data-breach-risk-655000-20261225"
+        },
+        {
+          "name": "NHK",
+          "url": "https://news.web.nhk/newsweb/na/nd-20261225de97845"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-anacron-backdoor",
+      "date": "2026-12-26",
+      "title": "Debianのanacronに約1年間バックドア、ローカルからroot権限を取れる(CVE-2026-159651)",
+      "summary": "Googleの研究者がDebianパッケージの監査中に発見した。2025年12月にバグ修正を装ったコミットで2.3-46に入り、/tmpに特定のハッシュと一致するファイルを置くとその中身がrootで実行される。Debianのunstable/testing、Ubuntu 26.10、Kali Linuxが影響を受け、Debian 13の安定版は対象外。Debianは2.3-53.1で取り除いた。実際に悪用されたかは不明。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "supply-chain",
+        "linux"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-159651",
+          "cvss": 7
+        }
+      ],
+      "impact": "anacron 2.3-46〜2.3-53(Debian unstable/testing、Ubuntu 26.10、Kali Linux)",
+      "action": "anacronを修正版(Debian 2.3-53.1、Ubuntu 2.3-50ubuntu1.1)へ更新し、侵害の痕跡を確認",
+      "terms": [
+        "backdoor",
+        "supply-chain-attack",
+        "privilege-escalation"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/google-uncovers-linux-backdoor-hidden.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-korea-customs",
+      "date": "2026-12-26",
+      "title": "韓国関税庁の旅行者申告システムに侵入、約86万人分が漏えいした可能性",
+      "summary": "関税庁は火曜日に異常なアクセスを検知して遮断した。氏名、生年月日、旅券番号の先頭3文字、申告内容などが漏えいした可能性がある。当局はAIを使った攻撃を疑っているが、根拠は示していない。国家情報機関などと合同で侵入経路を調べている。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "personal-data",
+        "government",
+        "ai"
+      ],
+      "cves": [],
+      "impact": "旅行者 約86万人",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Reuters(CP24)",
+          "url": "https://www.cp24.com/news/world/2026/12/25/south-korea-says-suspected-ai-hack-exposes-data-of-860000-travellers/"
+        },
+        {
+          "name": "South China Morning Post",
+          "url": "https://scmp.com/news/asia/east-asia/article/3379330/south-korea-flags-suspected-ai-hack-exposed-data-860000-travellers"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-smb-signing",
+      "date": "2026-12-26",
+      "title": "Windows SMB 3.1.1の署名に未修正の欠陥、通信を傍受できれば署名を偽造できる(CVE-2026-126983)",
+      "summary": "Microsoftは12/23にアドバイザリADV260003を公開した。AES-GMAC署名のnonceがメッセージIDから作られ、セッションを新しい接続に結び直すとIDだけがリセットされるため、同じ鍵とnonceの組が繰り返される。通信を傍受できる攻撃者は署名付きの要求を偽造し、利用者の権限でファイルを読み書きできる。悪用は確認されていない。Windowsの修正はまだなく、Sambaは修正版を出した。",
+      "category": "vuln",
+      "severity": "high",
+      "tags": [
+        "windows-iis",
+        "crypto"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-126983",
+          "cvss": 7.4
+        }
+      ],
+      "impact": "Windows 11 23H2〜26H2、Windows Server 2022/2025、修正前のSamba 4.15以降",
+      "action": "SMB暗号化を必須にするか、署名アルゴリズムからAES-GMACを外す(再起動が必要、RDMA環境では暗号化の必須化のみ)。TCP 445は信頼できる区間に限る",
+      "terms": [
+        "nonce",
+        "network-segmentation",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "PC Watch",
+          "url": "https://pc.watch.impress.co.jp/docs/news/2167954.html"
+        },
+        {
+          "name": "ComputingForGeeks",
+          "url": "https://computingforgeeks.com/windows-smb-gmac-cve-2026-126983/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-coinbase",
+      "date": "2026-12-27",
+      "title": "Coinbase、入金処理のバグを突かれ会社の資金 推計約8,500万ドルが流出",
+      "summary": "Coinbaseは入金処理のソフトウェアの不具合が悪用され、会社の資金が盗まれたと認めた。顧客資金に影響はなく、システムやアカウントへの侵入もないとしている。同社は「少額」と説明しており、約8,000万〜8,560万ドルという額はLookonchainなどのブロックチェーン追跡による推計。バグは修正済み。",
+      "category": "incident-world",
+      "severity": "high",
+      "tags": [
+        "finance"
+      ],
+      "cves": [],
+      "impact": "Coinbaseの法人資金(顧客資金は影響なしと説明)",
+      "action": "",
+      "terms": [],
+      "sources": [
+        {
+          "name": "Security Affairs",
+          "url": "https://securityaffairs.com/206468/cyber-crime/attackers-exploit-coinbase-software-flaw-to-steal-85-million.html"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-coinbase-deposit.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-aqlife-eggnavi",
+      "date": "2026-12-27",
+      "title": "AQライフのWeb請求サービス「EGG-NAVI」で約78万件が漏えい、NemesIISの悪用と判断",
+      "summary": "ガス事業者向けの請求・顧客ポータルサービス。12/10に顧客情報を含むファイルが外部へ送られた記録が見つかり、サーバーを遮断した。外部の調査会社はMicrosoftが12/9に公表した.NET Frameworkの欠陥(CVE-2026-142748、NemesIIS)を悪用した攻撃と判断した。氏名、住所、電話、メール、ログインIDとパスワードが対象で、口座やカード情報は保有していない。パスワードは一斉にリセットされた。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "windows-iis",
+        "exploited"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-142748",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "約78万件(顧客の実人数ではない)",
+      "action": "EGG-NAVIと同じパスワードを使い回していれば変更する",
+      "terms": [
+        "data-breach",
+        "rce",
+        "machine-key"
+      ],
+      "sources": [
+        {
+          "name": "innovaTopia",
+          "url": "https://innovatopia.jp/cyber-security/cyber-security-news/124163/"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57168.html"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "約78万件という件数は1つの解説記事でしか確認できていません(ScanNetSecurityの記事は件数を載せていません)。"
+    },
+    {
+      "id": "2026-12-27-nexi",
+      "date": "2026-12-27",
+      "title": "伊Nexiで約4.2万件の取引分のカード情報が流出、一部はCVVも",
+      "summary": "欧州の決済大手Nexiが12/10にシステムへの不正アクセスを検知した。約4.2万件の取引に関わるカード情報が影響を受け、一部ではCVVも盗まれた。侵入経路と攻撃者は公表されていない。同社は強い本人認証があるため流出データだけでは決済できないとしている。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "finance",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "約4.2万件の取引分のカード情報(一部CVV)",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html"
+        },
+        {
+          "name": "Security Affairs",
+          "url": "https://securityaffairs.com/206405/cyber-crime/nexi-confirms-data-breach-involving-payment-card-details-and-some-cvvs.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-supre-webrtc-skimmer",
+      "date": "2026-12-27",
+      "title": "豪アパレルSupréの決済画面にWebRTCスキマー、3.2万人超のカード情報が盗まれた可能性",
+      "summary": "11/10〜12/24の間、外部の解析サービス経由で決済画面に不正なスクリプトが仕込まれていた。攻撃者とされるKghRtcはWebRTCのデータチャネルで本体のスクリプトを取得し、カード情報を暗号化して送っていたため、通常のWebログに残りにくい。被害は32,462人。Supréは問題のサービスを止めた。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "retail",
+        "personal-data",
+        "supply-chain",
+        "browser"
+      ],
+      "cves": [],
+      "impact": "オンライン顧客 32,462人のカード情報",
+      "action": "ECサイト側は決済ページに読み込む外部スクリプトを洗い出し、CSPで送信先を絞る",
+      "terms": [
+        "web-skimming",
+        "third-party-risk",
+        "csp"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html"
+        },
+        {
+          "name": "Beinsure",
+          "url": "https://beinsure.com/news/supre-data-breach-exposes-credit-card-details-of-32462-online-shoppers/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-vodafone-uk",
+      "date": "2026-12-28",
+      "title": "英Vodafoneに不正アクセス、2.5万人未満の連絡先や一部の銀行口座番号が漏えいした可能性",
+      "summary": "12/22に侵入を検知して該当システムを停止し、5日後に顧客へメールで通知した。連絡先、一部の銀行口座番号とソートコード、カード情報の一部、端末購入履歴などが対象で、PINやパスワードは含まれないとしている。原因は非公表。通信サービスへの影響はない。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "顧客 2万5,000人未満",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "TNW",
+          "url": "https://thenextweb.com/news/vodafone-uk-data-breach-bank-details-customers"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は1紙のみで、Vodafoneの公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-28-credit-saison",
+      "date": "2026-12-28",
+      "title": "クレディセゾンの社内監視基盤に侵入、トークン5,919件などを含むログが取られる",
+      "summary": "無効化しきれていなかった監視システムの組み込みIDから11/28に侵入されたとみられる。12/17〜21にログが取られ、12/24に把握して遮断した。サービス用トークンなど5,919件、顧客識別番号1,562人分などが含まれる。カード番号やセキュリティコードの漏えいは確認されていない。Netアンサー、SAISON ID、公式LINEの認証トークンは無効化された。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "finance",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "トークン等 5,919件、顧客識別番号 1,562人分など",
+      "action": "Netアンサーなどで再ログインを求められたら公式アプリかサイトから入る",
+      "terms": [
+        "unauthorized-access",
+        "session-hijacking"
+      ],
+      "sources": [
+        {
+          "name": "ROCKET BOYS",
+          "url": "https://rocket-boys.co.jp/security-measures-lab/credit-saison-monitoring-system-cyberattack-log-data-breach-5919-tokens-20261227/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は1社の解説記事のみで、クレディセゾンの公式発表は確認していません。"
+    },
+    {
+      "id": "2026-12-28-keirin-jp",
+      "date": "2026-12-28",
+      "title": "競輪の基幹システムへの不正アクセス、KEIRIN.JPはグランプリ期間中も停止",
+      "summary": "JKAが12/24、車両情報システム(2022VIS)の一部サーバーへの不正アクセスを公表し、同日の全開催を順延した。競輪公式投票CTCの会員情報が漏えいした可能性があり、範囲は調査中。CTCは12/27、KEIRINグランプリ2026(12/28〜30)の期間を含めてKEIRIN.JPを停止すると告知した。再開時期は未定。",
+      "category": "incident-jp",
+      "severity": "medium",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "競輪公式投票CTC会員(件数・項目は調査中)",
+      "action": "会員は競輪やCTCを名乗る不審な連絡に注意",
+      "terms": [
+        "unauthorized-access",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "innovaTopia",
+          "url": "https://innovatopia.jp/cyber-security/cyber-security-news/124511"
+        },
+        {
+          "name": "ITmedia NEWS",
+          "url": "https://www.itmedia.co.jp/news/article/2612/24/2000004368/"
         }
       ]
     }

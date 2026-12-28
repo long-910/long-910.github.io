@@ -969,6 +969,30 @@
         "public-dns-resolver",
         "private-key"
       ]
+    },
+    {
+      "id": "zero-day",
+      "term": "ゼロデイ",
+      "en": "Zero-day",
+      "kana": "ぜろでい",
+      "definition": "修正版が出る前、またはベンダーが知る前に悪用される脆弱性。防御側は修正を当てられないため、遮断や監視などの暫定策で守るしかない。",
+      "related": [
+        "cve",
+        "kev",
+        "oob-patch"
+      ]
+    },
+    {
+      "id": "web-skimming",
+      "term": "Webスキミング",
+      "en": "Web skimming (e-skimming)",
+      "kana": "うぇぶすきみんぐ",
+      "definition": "ECサイトの決済画面に不正なスクリプトを仕込み、入力されたカード情報を盗む手口。サイト本体でなく、読み込む外部スクリプトや解析タグが改ざんされることが多い。",
+      "related": [
+        "third-party-risk",
+        "supply-chain-attack",
+        "csp"
+      ]
     }
   ]
 }
