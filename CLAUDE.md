@@ -60,8 +60,12 @@ If a change to a remark/rehype plugin does not show up, delete the content cache
 **Design**
 
 - Global styles and design tokens: `src/styles/global.css` (dark default, `data-theme="light"` variant; toggle persisted in `localStorage`).
-- Home is a bento grid (`src/components/pages/HomePage.astro`); post covers are generated from a per-topic color theme (`themeOf()` in `src/lib/posts.ts`) unless a post has a specific image.
+- Home opens with a plain hero (who the site is by, main links) above a bento grid (`src/components/pages/HomePage.astro`); home and About show the same product screenshot (`SHOWCASE` in `src/data/profile.ts`). Put `:hover` rules inside `@media (hover: hover) and (pointer: fine)` and give controls an `:active` state; post covers are generated from a per-topic color theme (`themeOf()` in `src/lib/posts.ts`) unless a post has a specific image.
 - Tags are normalized when posts are loaded (`src/lib/tags.mjs`): ASCII tags are lowercased and `TAG_ALIASES` merges duplicates (e.g. `githubactions` → `github-actions`); old tag URLs redirect via `redirects` in `astro.config.mjs`. Add new duplicates there instead of editing posts (the Zenn sync rewrites them).
+
+**Agent skills**
+
+- `.claude/skills/` — third-party design skills, vendored from `emilkowalski/skills` and `Leonxlnx/taste-skill` (sources and versions in its `README.md`). Not part of the site; ignored by ESLint and Prettier. Do not edit them here. The rules in this file (design tokens, CSP, same layout in every language) win over a skill's advice.
 
 **Deployment**
 Pushes to `main` (and a daily schedule, to refresh HTB stats) run `.github/workflows/pages-deploy.yml`: `npm ci` → `astro check` → `npm run build` → link check → deploy to GitHub Pages. Pull requests run the same checks without deploying: a `lint` job (ESLint/Prettier, astro check, post lint, unit tests, zizmor) and a `build` job (build, link check, Playwright E2E, Lighthouse CI). Jobs use least-privilege `permissions`; `.github/zizmor.yml` allows GitHub's own `actions/*` to be pinned by tag. Dependabot (`.github/dependabot.yml`) opens weekly npm / GitHub Actions update PRs. GitHub Pages "Source" must be set to **GitHub Actions**.

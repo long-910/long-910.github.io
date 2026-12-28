@@ -99,6 +99,7 @@ const isProd = import.meta.env.PROD;
         }
         if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f7f7f8" : "#09090b";
       })();
     </script>
     {isProd && (
@@ -119,7 +120,7 @@ const isProd = import.meta.env.PROD;
     <slot name="head" />
   </head>
   <body>
-    <a class="visually-hidden" href="#main">
+    <a class="skip-link" href="#main">
       {t(lang).skip}
     </a>
     <Header />

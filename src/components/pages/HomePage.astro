@@ -7,8 +7,9 @@ import Icon from "../Icon.astro";
 import { getPosts, postUrl, themeOf, fmtDate, readingMinutes, yearOf, tagUrl } from "../../lib/posts";
 import { getHtbStats } from "../../lib/htb";
 import { CERTS } from "../../lib/certs";
-import { SITE, STACK, EXTENSIONS, LINKS, TAGLINE, DESCRIPTION } from "../../data/profile";
-import { localHref, type Lang } from "../../i18n";
+import { webpFor } from "../../lib/image-variants.mjs";
+import { SITE, EXTENSIONS, LINKS, TAGLINE, DESCRIPTION, SHOWCASE, descOf } from "../../data/profile";
+import { localHref, localizePath, type Lang } from "../../i18n";
 
 interface Props {
   lang: Lang;
@@ -19,8 +20,20 @@ const ja = lang === "ja" ? undefined : "ja";
 const TEXT = {
   ja: {
     profile: "プロフィール",
+    latest: "最新の記事",
+    read: "記事を読む",
+    about: "プロフィールを見る",
+    posts: "記事",
+    thisYear: (n: number, y: number | string) => `${y} 年に ${n} 件`,
+    ext: "VS Code 拡張機能",
+    extAlt: "VS Code に表示した Claude Status の使用量画面",
+    certs: "資格",
+    activityTitle: "執筆の記録",
+    lastYear: (n: number) => `直近1年間で ${n} 件`,
+    pinned: "固定記事",
+    recent: "最近の記事",
+    topics: "トピック",
     zenn: "記事は Zenn と同時公開",
-    zennNote: "RSS · X · GitHub でも更新をお知らせしています",
     newsTitle: "毎朝のセキュリティニュースと用語集",
     newsLead: "脆弱性・インシデント・攻撃キャンペーンを毎日まとめ、深刻度と対応、用語のつながりと一緒に貯めています。",
     newsAll: "ニュース一覧 →",
@@ -34,8 +47,20 @@ const TEXT = {
   },
   en: {
     profile: "Profile",
+    latest: "Latest post",
+    read: "Read the blog",
+    about: "About me",
+    posts: "Posts",
+    thisYear: (n: number, y: number | string) => `${n} in ${y}`,
+    ext: "VS Code extensions",
+    extAlt: "The Claude Status usage view in VS Code",
+    certs: "Certifications",
+    activityTitle: "Writing activity",
+    lastYear: (n: number) => `${n} posts in the last 12 months`,
+    pinned: "Pinned",
+    recent: "Recent posts",
+    topics: "Topics",
     zenn: "Also published on Zenn",
-    zennNote: "Updates are announced on RSS · X · GitHub",
     newsTitle: "Daily security news and glossary",
     newsLead:
       "Vulnerabilities, incidents and attack campaigns summarized every day, with severity, what to do and how the terms connect (in Japanese).",
@@ -50,8 +75,20 @@ const TEXT = {
   },
   zh: {
     profile: "个人简介",
+    latest: "最新文章",
+    read: "阅读博客",
+    about: "关于我",
+    posts: "文章",
+    thisYear: (n: number, y: number | string) => `${y} 年 ${n} 篇`,
+    ext: "VS Code 扩展",
+    extAlt: "VS Code 中的 Claude Status 用量页面",
+    certs: "证书",
+    activityTitle: "写作记录",
+    lastYear: (n: number) => `近一年 ${n} 篇`,
+    pinned: "置顶文章",
+    recent: "近期文章",
+    topics: "主题",
     zenn: "文章同步发布在 Zenn",
-    zennNote: "也会通过 RSS · X · GitHub 通知更新",
     newsTitle: "每日安全新闻与术语表",
     newsLead: "每天汇总漏洞、安全事件和攻击活动，并附上严重程度、应对措施以及术语之间的关联（日文）。",
     newsAll: "新闻列表 →",
@@ -101,6 +138,7 @@ const topTags = Object.entries(
 )
   .sort((a, b) => b[1] - a[1])
   .slice(0, 14);
+const shotWebp = webpFor(SHOWCASE.src);
 const zenn = LINKS.find((l) => l.icon === "zenn")!;
 import { homeLd } from "../../lib/jsonld";
 import {
@@ -125,31 +163,39 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
 
 <BaseLayout jsonLd={homeLd(lang)} description={DESCRIPTION[lang]}>
   <div class="container">
-    <section class="bento" aria-label={TEXT.profile}>
-      <div class="tile me">
-        <img class="avatar" src={SITE.avatar} alt="" width="88" height="88" />
-        <div>
-          <h1>
-            Automotive embedded
-            <br />× <span>offensive security</span>
-          </h1>
-          <p>{TAGLINE[lang]}</p>
-          <div class="me-links">
+    <section class="hero" aria-label={TEXT.profile}>
+      <div>
+        <h1>
+          Automotive embedded
+          <br />× <span>offensive security</span>
+        </h1>
+        <p>{TAGLINE[lang]}</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="/archives/">
+            {TEXT.read}
+          </a>
+          <a class="btn" href={localizePath("/about/", lang)}>
+            {TEXT.about}
+          </a>
+          <div class="hero-links">
             {LINKS.filter((l) => l.icon !== "rss").map((l) => (
-              <a href={l.url} target="_blank" rel="noopener me" aria-label={l.name} title={l.name}>
+              <a class="icon-btn" href={l.url} target="_blank" rel="noopener me" aria-label={l.name} title={l.name}>
                 <Icon name={l.icon} />
               </a>
             ))}
           </div>
         </div>
       </div>
+      <img class="avatar" src={SITE.avatar} alt="" width="168" height="168" />
+    </section>
 
+    <div class="bento">
       {latest && (
-        <a class="tile feat" href={postUrl(latest)} lang={ja}>
+        <a class="tile feat" href={postUrl(latest)}>
           <Cover theme={themeOf(latest)} class="feat-cover">
             <div class="feat-body">
-              <span class="eyebrow feat-eyebrow">Latest</span>
-              <h2>{latest.data.title}</h2>
+              <span class="eyebrow feat-eyebrow">{TEXT.latest}</span>
+              <h2 lang={ja}>{latest.data.title}</h2>
               <div class="feat-meta mono">
                 {fmtDate(latest.data.date)} · {readingMinutes(latest)} min read
               </div>
@@ -157,50 +203,6 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
           </Cover>
         </a>
       )}
-
-      <a class="tile stat" href="/archives/">
-        <span class="eyebrow">Posts</span>
-        <div class="big">
-          {posts.length}
-          <small>
-            +{thisYearCount} in {thisYear}
-          </small>
-        </div>
-      </a>
-
-      <a class="tile stat htb" href="https://app.hackthebox.com/users/698457" target="_blank" rel="noopener">
-        <span class="eyebrow">HackTheBox</span>
-        <div class="big mono">{htb.rank}</div>
-        <small class="mono">
-          Global {htb.global} · {htb.userOwns} user / {htb.systemOwns} root
-        </small>
-      </a>
-
-      <a class="tile certs" href={localHref("/certifications/", lang)}>
-        <span class="eyebrow">Certifications</span>
-        <div class="cert-badges">
-          {CERTS.map((c) => (
-            <img src={c.image} alt={c.short ?? c.name} title={c.name} loading="lazy" />
-          ))}
-        </div>
-      </a>
-
-      <a class="tile stat ext" href={localHref("/extensions/", lang)}>
-        <span class="eyebrow">VS Code Extensions</span>
-        <div class="big">
-          {EXTENSIONS.length}
-          <small>long-kudo</small>
-        </div>
-      </a>
-
-      <div class="tile stack">
-        <span class="eyebrow">Stack</span>
-        <div class="chips">
-          {STACK.map((s) => (
-            <span class="chip">{s}</span>
-          ))}
-        </div>
-      </div>
 
       {[second, third].filter(Boolean).map((p) => (
         <a class="tile mini-post" href={postUrl(p)} lang={ja}>
@@ -214,19 +216,56 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
         </a>
       ))}
 
-      <a class="tile zenn" href={zenn.url} target="_blank" rel="noopener">
-        <span class="eyebrow">Zenn</span>
-        <div class="big">
-          long910<small>{TEXT.zenn}</small>
+      <a class="tile ext" href={localHref("/extensions/", lang)}>
+        <picture>
+          {shotWebp && <source srcset={shotWebp} type="image/webp" />}
+          <img
+            src={SHOWCASE.src}
+            alt={TEXT.extAlt}
+            width={SHOWCASE.width}
+            height={SHOWCASE.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <h2>{TEXT.ext}</h2>
+        <ul>
+          {EXTENSIONS.map((e) => (
+            <li>
+              <b>{e.name}</b>
+              <span>{descOf(e, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      </a>
+
+      <a class="tile stat htb" href="https://app.hackthebox.com/users/698457" target="_blank" rel="noopener">
+        <span class="eyebrow">HackTheBox</span>
+        <div class="big">{htb.rank}</div>
+        <small>
+          Global {htb.global}
+          <br />
+          {htb.userOwns} user / {htb.systemOwns} root
+        </small>
+      </a>
+
+      <a class="tile stat" href="/archives/">
+        <span class="eyebrow">{TEXT.posts}</span>
+        <div class="big">{posts.length}</div>
+        <small>{TEXT.thisYear(thisYearCount, thisYear)}</small>
+      </a>
+
+      <a class="tile certs" href={localHref("/certifications/", lang)}>
+        <span class="eyebrow">{TEXT.certs}</span>
+        <div class="cert-badges">
+          {CERTS.map((c) => (
+            <img src={c.image} alt={c.short ?? c.name} title={c.name} loading="lazy" />
+          ))}
         </div>
-        <small>{TEXT.zennNote}</small>
       </a>
 
       <section class="tile secnews" aria-labelledby="secnews-title">
         <div class="sn-intro">
-          <span class="eyebrow sn-eyebrow">
-            <span class="sn-pulse" aria-hidden="true"></span>Security News · daily
-          </span>
           <h2 id="secnews-title">{TEXT.newsTitle}</h2>
           <p>{TEXT.newsLead}</p>
           <div class="sn-stats mono">
@@ -295,8 +334,11 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
 
       <div class="tile activity">
         <div class="activity-head">
-          <span class="eyebrow">Writing activity</span>
-          <small class="mono">{lastYearCount} posts in the last 12 months</small>
+          <h2>{TEXT.activityTitle}</h2>
+          <small>{TEXT.lastYear(lastYearCount)}</small>
+          <a href={zenn.url} target="_blank" rel="noopener">
+            {TEXT.zenn}
+          </a>
         </div>
         <div class="heatmap" role="img" aria-label={TEXT.activity(lastYearCount)}>
           {cells.map((c) => (
@@ -304,11 +346,11 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
           ))}
         </div>
       </div>
-    </section>
+    </div>
 
     {pinned.length > 0 && (
       <>
-        <h2 class="section-title">Pinned</h2>
+        <h2 class="section-title">{TEXT.pinned}</h2>
         <div class="post-list" lang={ja}>
           {pinned.map((p) => (
             <PostRow post={p} />
@@ -318,7 +360,7 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     )}
 
     <h2 class="section-title">
-      Latest posts <a href="/archives/">{TEXT.allPosts}</a>
+      {TEXT.recent} <a href="/archives/">{TEXT.allPosts}</a>
     </h2>
     <div class="post-list" lang={ja}>
       {rest.slice(0, 8).map((p) => (
@@ -327,7 +369,7 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     </div>
 
     <h2 class="section-title">
-      Topics <a href="/tags/">{TEXT.allTags}</a>
+      {TEXT.topics} <a href="/tags/">{TEXT.allTags}</a>
     </h2>
     <div class="chips">
       {topTags.map(([t, n]) => (
@@ -340,6 +382,58 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
 </BaseLayout>
 
 <style>
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(40px, 7vw, 80px) 0 clamp(36px, 5vw, 60px);
+  }
+  .hero > div {
+    flex: 1;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(33px, 6vw, 68px);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    color: var(--fg-strong);
+  }
+  .hero h1 span {
+    color: var(--accent);
+  }
+  .hero p {
+    max-width: 48em;
+    word-break: auto-phrase;
+    margin: 20px 0 0;
+    font-size: clamp(15px, 1.5vw, 17px);
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .hero-links {
+    display: flex;
+    gap: 8px;
+    margin-left: 10px;
+  }
+  .hero-links .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .avatar {
+    flex: none;
+    width: 168px;
+    height: 168px;
+    border-radius: 36px;
+    object-fit: cover;
+  }
+
   .bento {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -357,80 +451,21 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    transition:
-      border-color 0.15s,
-      transform 0.15s;
-  }
-  a.tile:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
   }
   .big {
     font-size: 40px;
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
     color: var(--fg-strong);
   }
-  .big small {
-    margin-left: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--accent);
+  .stat {
+    justify-content: space-between;
   }
   .tile > small {
     font-size: 12.5px;
     color: var(--faint);
-  }
-
-  .me {
-    grid-column: span 2;
-    grid-row: span 2;
-    justify-content: space-between;
-    background:
-      radial-gradient(520px 260px at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent),
-      var(--surface);
-  }
-  .avatar {
-    width: 88px;
-    height: 88px;
-    border-radius: 22px;
-    border: 2px solid var(--border-strong);
-    object-fit: cover;
-  }
-  .me h1 {
-    margin: 18px 0 0;
-    font-size: clamp(28px, 3.3vw, 38px);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    color: var(--fg-strong);
-  }
-  .me h1 span {
-    color: var(--accent);
-  }
-  .me p {
-    margin: 12px 0 0;
-    font-size: 14.5px;
-    color: var(--muted);
-  }
-  .me-links {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .me-links a {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-  .me-links a:hover {
-    color: var(--fg-strong);
-    border-color: var(--border-strong);
   }
 
   .feat {
@@ -472,18 +507,12 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     color: var(--cover-accent);
   }
 
-  .htb {
-    background: linear-gradient(160deg, color-mix(in srgb, #111927 70%, var(--surface)), var(--surface));
-  }
   .htb .big {
     color: var(--htb);
   }
-  :root[data-theme="light"] .htb {
-    background: var(--surface);
-  }
-
   .certs {
     grid-column: span 2;
+    justify-content: space-between;
   }
   .cert-badges {
     display: flex;
@@ -502,15 +531,53 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     border-radius: 10px;
   }
 
-  .ext .big {
-    color: #38bdf8;
+  .ext {
+    grid-column: span 2;
+    grid-row: span 2;
+    gap: 0;
+    padding: 0;
   }
-  .ext .big small {
-    color: #38bdf8;
+  /* Zoomed in on the top left of the screenshot, so its text can be read. */
+  .ext picture {
+    display: block;
+    height: 210px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
   }
-  :global([data-theme="light"]) .ext .big,
-  :global([data-theme="light"]) .ext .big small {
-    color: #0369a1;
+  .ext img {
+    display: block;
+    width: 190%;
+    max-width: none;
+  }
+  .ext h2,
+  .activity h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--fg-strong);
+  }
+  .ext h2 {
+    padding: 18px 20px 0;
+  }
+  .ext ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 20px 20px;
+    list-style: none;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .ext li {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 12px;
+  }
+  .ext b {
+    color: var(--fg-strong);
+  }
+  .ext li span {
+    color: var(--muted);
   }
 
   .mini-post {
@@ -540,32 +607,23 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     color: var(--fg-strong);
   }
 
-  .zenn {
-    grid-column: span 2;
-    background: linear-gradient(135deg, color-mix(in srgb, #0c2a4a 80%, var(--surface)), var(--surface));
-  }
-  :root[data-theme="light"] .zenn {
-    background: linear-gradient(135deg, #e0f2fe, var(--surface));
-  }
-  .zenn .big {
-    color: #3ea8ff;
-  }
-  .zenn .big small {
-    color: color-mix(in srgb, #3ea8ff 70%, var(--fg));
-  }
-
   .activity {
     grid-column: span 4;
   }
   .activity-head {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 12px;
+    gap: 2px 12px;
+    font-size: 13px;
   }
   .activity-head small {
-    font-size: 12px;
+    font-size: inherit;
     color: var(--faint);
+  }
+  .activity-head a {
+    margin-left: auto;
+    color: var(--accent);
   }
   .heatmap {
     display: grid;
@@ -605,35 +663,13 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
       #060a12;
     border-color: #1e293b;
   }
-  .secnews:hover {
-    border-color: #334155;
-  }
-  .sn-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: #2ee6d0;
-  }
-  .sn-pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #b6f34a;
-    box-shadow: 0 0 0 0 rgba(182, 243, 74, 0.6);
-    animation: sn-pulse 2s ease-out infinite;
-  }
-  @keyframes sn-pulse {
-    to {
-      box-shadow: 0 0 0 10px rgba(182, 243, 74, 0);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sn-pulse {
-      animation: none;
+  @media (hover: hover) and (pointer: fine) {
+    .secnews:hover {
+      border-color: #334155;
     }
   }
   .sn-intro h2 {
-    margin: 8px 0 0;
+    margin: 0;
     font-size: clamp(19px, 2vw, 23px);
     line-height: 1.4;
     color: #f1f5f9;
@@ -672,18 +708,22 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.7);
   }
-  .sn-btn:hover {
-    border-color: #2ee6d0;
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .sn-btn:hover {
+      border-color: #2ee6d0;
+      color: #fff;
+    }
   }
   .sn-btn.primary {
     color: #06210f;
     background: #b6f34a;
     border-color: #b6f34a;
   }
-  .sn-btn.primary:hover {
-    color: #06210f;
-    background: #c9ff63;
+  @media (hover: hover) and (pointer: fine) {
+    .sn-btn.primary:hover {
+      color: #06210f;
+      background: #c9ff63;
+    }
   }
   .sn-btn:focus-visible,
   .sn-latest a:focus-visible,
@@ -710,9 +750,11 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     border-radius: 10px;
     color: #dbe4ee;
   }
-  .sn-latest a:hover {
-    border-color: #1e293b;
-    background: rgba(15, 23, 42, 0.7);
+  @media (hover: hover) and (pointer: fine) {
+    .sn-latest a:hover {
+      border-color: #1e293b;
+      background: rgba(15, 23, 42, 0.7);
+    }
   }
   .sn-latest time {
     font-size: 11.5px;
@@ -750,8 +792,10 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     border-radius: 14px;
     background: radial-gradient(circle at 50% 45%, rgba(46, 230, 208, 0.1), transparent 70%);
   }
-  .sn-graph:hover {
-    border-color: #2ee6d0;
+  @media (hover: hover) and (pointer: fine) {
+    .sn-graph:hover {
+      border-color: #2ee6d0;
+    }
   }
   .sn-graph svg {
     width: 100%;
@@ -801,6 +845,10 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
   }
 
   @media (max-width: 960px) {
+    .hero-links {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
     .bento {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -821,16 +869,66 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     }
   }
   @media (max-width: 600px) {
+    .hero {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 20px;
+      padding-top: 28px;
+    }
+    /* "Automotive embedded" fits on one line down to 320px. */
+    .hero h1 {
+      font-size: min(8vw, 40px);
+    }
+    .hero p {
+      margin-top: 14px;
+    }
+    .hero-actions {
+      margin-top: 20px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+    }
+    .stat {
+      min-height: 0;
+    }
+    .ext picture {
+      height: 170px;
+    }
+    .ext img {
+      width: 250%;
+    }
+    .ext h2 {
+      padding: 16px 16px 0;
+    }
+    .ext ul {
+      padding: 10px 16px 16px;
+    }
+    .ext li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .cert-badges {
+      gap: 8px;
+    }
+    .cert-badges img {
+      height: 48px;
+      max-width: 56px;
+    }
+    .mini-post :global(.mini-cover) {
+      width: 72px;
+      min-height: 72px;
+    }
     .bento {
       grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
       gap: 10px;
     }
-    .me,
     .feat,
+    .ext,
     .certs,
     .mini-post,
-    .zenn,
-    .stack,
     .activity,
     .secnews {
       grid-column: span 2;
@@ -848,7 +946,8 @@ const my = (y: number) => Math.round(12 + y * (MH - 24));
     .tile {
       padding: 16px;
     }
-    .tile.feat {
+    .tile.feat,
+    .tile.ext {
       padding: 0;
     }
     .big {

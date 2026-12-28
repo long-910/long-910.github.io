@@ -42,8 +42,6 @@ export const LINKS = [
   { name: "RSS", url: "/feed.xml", icon: "rss" },
 ] as const;
 
-export const STACK = ["Rust", "C++", "TypeScript", "Python", "RTOS", "Arm"];
-
 export const EXTENSIONS = [
   {
     id: "vscode-claude-status",
@@ -68,6 +66,10 @@ export const EXTENSIONS = [
   },
 ];
 
+/** Screenshot of vscode-claude-status, shown on the home and About pages. */
+export const SHOWCASE = { src: "/assets/img/extensions/claude-status-webview.png", width: 2876, height: 1894 };
+
+/** The first project is shown large, with SHOWCASE. */
 export const PROJECTS = [
   {
     name: "vscode-claude-status",
