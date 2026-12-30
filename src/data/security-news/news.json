@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-28T07:44:00+09:00",
-  "headline": "PaperCutにAIが組んだゼロデイ攻撃、国内はドスパラやマイナポータルで大規模漏えい",
-  "lede": "PaperCut NG/MFは12/29朝の修正版までネットから切り離すよう求められています。Windows SMB署名の欠陥はまだ修正がありません。国内ではドスパラ約727万人、アイリスプラザ約875万人、マイナポータル連携の約30万人と漏えいが続きました。",
+  "updated": "2026-12-30T07:42:00+09:00",
+  "headline": "Citrixのクラウドからキーやトークンが流出、KEVには3件を追加",
+  "lede": "Citrix Endpoint Managementのクラウド利用者は、登録したキー、トークン、証明書の更新が必要です。KEVのSonicWall SMA1000などは米連邦機関の期限が12/31です。国内では政府共通基盤GSSのファイル共有で約6.1万件の漏えいが公表されました。",
   "categories": [
     {
       "id": "vuln",
@@ -3061,6 +3061,263 @@
         {
           "name": "ITmedia NEWS",
           "url": "https://www.itmedia.co.jp/news/article/2612/24/2000004368/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-gss-fileshare",
+      "date": "2026-12-29",
+      "title": "政府共通基盤GSSのファイル共有サービスに不正アクセス、約6.1万件が漏えいした可能性",
+      "summary": "デジタル庁は、ガバメントソリューションサービス(GSS)のファイル共有サービスに7/30〜11/12の間、正規の共有相手以外からのアクセスがあったと続報で公表した。11/12に検知してサービスを止めた。職員や業務に携わった公務員、事業者などの氏名約4.1万件、電話番号・住所 各約1.5万件などが対象で、非公開の行政文書も含まれる可能性がある。原因は示されていない。",
+      "category": "incident-jp",
+      "severity": "high",
+      "tags": [
+        "personal-data",
+        "government"
+      ],
+      "cves": [],
+      "impact": "約6.1万件(重複あり。氏名、電話番号、住所、メールアドレスなど)",
+      "action": "対象者には順次連絡される。デジタル庁や省庁を名乗る不審な連絡に注意",
+      "terms": [
+        "unauthorized-access",
+        "data-breach",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "KSB(ANN)",
+          "url": "https://news.ksb.co.jp/ann/article/17170687"
+        },
+        {
+          "name": "デジタル庁",
+          "url": "https://www.digital.go.jp/press/2d392f0d-68ee-4c04-af72-9902e8dad315"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-samsung-vendor-cert",
+      "date": "2026-12-29",
+      "title": "Samsung、取引先から盗まれた証明書で業務クラウドに侵入され従業員の連絡先が流出",
+      "summary": "攻撃者は社名非公表の取引先のソースコード保管庫に入り、そこにあったデジタル証明書を盗んで、12/6〜8にSamsungの業務用クラウドへアクセスした。半導体部門の職員らの携帯番号など計1,625件が取られ、氏名付きは145件。チップ設計や顧客データは含まれないとされる。韓国の議員が公表し、個人情報保護委員会が調べている。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "supply-chain",
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "連絡先 計1,625件(氏名付き145件)",
+      "action": "取引先に渡す証明書やアクセスキーをソースコードに置かせない。期限と利用元IPを絞る",
+      "terms": [
+        "third-party-risk",
+        "supply-chain-attack",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "SystemTek",
+          "url": "https://www.systemtek.co.uk/2026/12/hackers-breach-samsung-electronics-systems-after-compromising-third-party-supplier/"
+        },
+        {
+          "name": "TNW",
+          "url": "https://thenextweb.com/news/samsung-data-leak-chip-division-supplier-stolen-certificate"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-rogers",
+      "date": "2026-12-29",
+      "title": "カナダの通信大手Rogersで今年2度目の漏えい、ネット・TV顧客の氏名や住所など",
+      "summary": "12/20に、従業員がネットとTVの顧客対応に使う社内システムへの不正アクセスを検知した。オンタリオ州など3州の顧客の氏名、住所、メール、電話番号、アカウント番号が対象で、金融情報やパスワードは含まれないとしている。件数と侵入経路は非公表。3月の漏えいとの関連はわかっていない。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "オンタリオ、ニューブランズウィック、ニューファンドランド・ラブラドールの一部顧客(件数非公表)",
+      "action": "",
+      "terms": [
+        "unauthorized-access",
+        "data-breach",
+        "phishing"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026/"
+        },
+        {
+          "name": "BleepingComputer",
+          "url": "https://bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-citrix-cem-cloud",
+      "date": "2026-12-30",
+      "title": "Citrix Endpoint Managementのクラウドに侵入、顧客データとキー・トークンが持ち出される",
+      "summary": "12/24、攻撃者はApache Axis 1.4の既知の欠陥(CVE-2026-90436、11/18にKEV入り)を突いてクラウドのサーバー1台を乗っ取り、顧客DBやバックアップに届いた。利用者の名前、メール、携帯番号、端末の位置履歴、ディレクトリやゲートウェイの設定、サービスに登録した認証情報・トークン・証明書が対象。Citrixはクラウドの全顧客に、キーやトークンの更新を求めている。オンプレミス版は今回の窃取とは別で、修正版への更新が必要。",
+      "category": "incident-world",
+      "severity": "critical",
+      "tags": [
+        "cloud-hosting",
+        "exploited",
+        "kev",
+        "mobile"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-90436",
+          "cvss": 9.8
+        }
+      ],
+      "impact": "Citrix Endpoint Managementのクラウド利用組織(数は非公表)。オンプレミスのXenMobile Server 10.15 RP15/10.16 RP10より前も脆弱",
+      "action": "APIキー、アクセストークン(Apple VPP/DEP含む)、APNsなどの証明書、AD/Entra IDのバインド用アカウント、端末に配ったWi-Fi・VPNのパスワードを更新し、12/24以降の不審な動きを確認。XenMobile ServerはHotfixを適用",
+      "terms": [
+        "insecure-deserialization",
+        "rce",
+        "kev",
+        "third-party-risk",
+        "credential-theft"
+      ],
+      "sources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-kev-sonicwall-mt-rte",
+      "date": "2026-12-30",
+      "title": "CISAがSonicWall SMA1000、Movable Type、Rocket RTE Webの脆弱性をKEVに追加、期限は12/31",
+      "summary": "12/28の追加。SonicWall SMA1000は管理コンソールのREST APIの認証回避(CVE-2026-152654、12/18に公表された欠陥で、悪用が確認された)、Movable Typeは任意のPerlコードを実行されるコードインジェクション(CVE-2026-139968、12/25に追加された2件とは別)、Rocket Terminal Emulator Web Editionは重要機能の認証欠如(CVE-2026-155261)。いずれも悪用が確認され、修正版がある。米連邦機関の期限は12/31。",
+      "category": "vuln",
+      "severity": "critical",
+      "tags": [
+        "kev",
+        "exploited",
+        "network-device"
+      ],
+      "cves": [
+        {
+          "id": "CVE-2026-152654",
+          "cvss": 9.8
+        },
+        {
+          "id": "CVE-2026-139968",
+          "cvss": null
+        },
+        {
+          "id": "CVE-2026-155261",
+          "cvss": null
+        }
+      ],
+      "impact": "SonicWall SMA1000、Movable Type / Movable Type Premium、Rocket RTE Web",
+      "action": "Movable Typeは9.3.3/9.0.13/8.8.9(Premium 2.21)以降、RTE Webは10.3.1.5へ。SMA1000はSonicWallのアドバイザリで修正版を確認して更新",
+      "terms": [
+        "kev",
+        "authentication-bypass",
+        "code-injection",
+        "cvss"
+      ],
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/cisa-warns-of-active-exploitation-of.html"
+        },
+        {
+          "name": "SecurityOnline",
+          "url": "https://securityonline.info/cisa-kev-sonicwall-movable-type-rocket/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-phoenix-contact",
+      "date": "2026-12-30",
+      "title": "独の産業機器大手Phoenix Contactにサイバー攻撃、データが盗まれランサムウェアの準備とみられる痕跡",
+      "summary": "Phoenix Contactは攻撃を公表し、データが盗まれたと認めた。手口からランサムウェア攻撃の準備段階とみている。暗号化型マルウェアの実行や犯行声明は確認されていない。被害拡大を防ぐためITシステムの一部を止めており、業務の乱れは週末まで続く見込み。産業用製品が侵害された形跡はないとしている。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "ot-ics",
+        "ransomware"
+      ],
+      "cves": [],
+      "impact": "Phoenix Contactの社内IT(製品への影響は確認されていない)",
+      "action": "同社製品の利用者は、同社の公式発表とPSIRTの情報を確認する",
+      "terms": [
+        "ransomware",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/industrial-automation-giant-phoenix-contact-hit-by-cyberattack/"
+        },
+        {
+          "name": "Radio Lippe",
+          "url": "https://www.radiolippe.de/nachrichten/lippe/blomberg-cyberangriff-auf-phoenix-contact-betrieb-gestoert.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-indonesia-dukcapil",
+      "date": "2026-12-30",
+      "title": "インドネシアの住民登録システムにランサムウェア、身分証や出生証明の発行が全国で止まる",
+      "summary": "内務省の人口・民事登録総局(Dukcapil)で、一部の県・市の古いサーバーとデータセンターの支援サーバーが感染した。12/25に全国の登録事務所でシステム接続を止めたため、電子身分証、家族カード、出生・死亡・婚姻証明などの発行が止まった。12/29夕方時点で514事務所のうち489が再開。住民データの流出の兆候は今のところないとしている。",
+      "category": "incident-world",
+      "severity": "medium",
+      "tags": [
+        "government",
+        "ransomware"
+      ],
+      "cves": [],
+      "impact": "全国の住民登録事務所の窓口サービス",
+      "action": "",
+      "terms": [
+        "ransomware",
+        "network-segmentation"
+      ],
+      "sources": [
+        {
+          "name": "Breach News",
+          "url": "https://breachnews.com/cyber-attacks/indonesia-civil-registry-ransomware-id-cards-birth-certificates/"
+        }
+      ],
+      "unverified": true,
+      "unverified_note": "出典は1つだけで、インドネシア政府の発表や他の報道では確認していません。"
+    },
+    {
+      "id": "2026-12-30-japan-leaks-2026",
+      "date": "2026-12-30",
+      "title": "2026年の国内のサイバー攻撃による漏えいは約8.7億件、前年の約17.7倍",
+      "summary": "MM総研が12/25までに公表された事案を集計した。サイバー攻撃で漏えいした、または漏えいした可能性がある件数は約8億7,490万件で、2025年の4,953万件から大きく増えた。誤送信や紛失は含まず、同じ人の重複も数えている。",
+      "category": "policy",
+      "severity": "info",
+      "tags": [
+        "personal-data"
+      ],
+      "cves": [],
+      "impact": "",
+      "action": "",
+      "terms": [
+        "data-breach",
+        "unauthorized-access"
+      ],
+      "sources": [
+        {
+          "name": "NHK",
+          "url": "https://news.web.nhk/newsweb/na/nd-20261229de99254"
+        },
+        {
+          "name": "ケータイ Watch",
+          "url": "https://k-tai.watch.impress.co.jp/docs/news/2168556.html"
         }
       ]
     }
